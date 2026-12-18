@@ -1,0 +1,214 @@
+{
+ "note": "kazeta CPC: zavaděč originálu, tvar bloků, firmware a BASIC (tools/cpc/mktape.py)",
+ "loader": {
+  "target": 8192,
+  "count": 2162,
+  "pilotDelay": 22,
+  "settle": 1045,
+  "pilotB": 156,
+  "pilotLimit": 198,
+  "syncB": 201,
+  "syncLimit": 212,
+  "dataDelay": 8,
+  "firstB": 176,
+  "bitB": 178,
+  "bitLimit": 205,
+  "nextB": 176,
+  "sumFrom": 8192,
+  "sumCount": 2161,
+  "entry": 8192,
+  "level": 0
+ },
+ "program": {
+  "target": 8192,
+  "count": 34976,
+  "pilotDelay": 22,
+  "settle": 1045,
+  "pilotB": 156,
+  "pilotLimit": 198,
+  "syncB": 201,
+  "syncLimit": 212,
+  "dataDelay": 8,
+  "firstB": 176,
+  "bitB": 178,
+  "bitLimit": 205,
+  "nextB": 176,
+  "sumFrom": 8192,
+  "sumCount": 34975,
+  "entry": 8192,
+  "level": 1
+ },
+ "tape": {
+  "screen": {
+   "before": [
+    [
+     2268,
+     1
+    ],
+    [
+     4732,
+     63
+    ]
+   ],
+   "gap": 64554000,
+   "pilotPulses": 3222,
+   "pilotWidth": 4588,
+   "sync1": 1430,
+   "sync2": 1428,
+   "dataPulses": 34624,
+   "zeroWidth": 1276,
+   "oneWidth": 2504,
+   "onePulses": 16000,
+   "us": {
+    "motor": 30,
+    "pilot": 10342496,
+    "data": 11377172,
+    "end": 20523635
+   }
+  },
+  "program": {
+   "before": [],
+   "gap": 50125956,
+   "pilotPulses": 3222,
+   "pilotWidth": 4584,
+   "sync1": 1428,
+   "sync2": 1588,
+   "dataPulses": 559648,
+   "zeroWidth": 1280,
+   "oneWidth": 2492,
+   "onePulses": 230828,
+   "us": {
+    "motor": 30,
+    "pilot": 8237493,
+    "data": 9271284,
+    "end": 152027874
+   }
+  }
+ },
+ "basic": [
+  [
+   "MEMORY",
+   8191
+  ],
+  [
+   "PEN",
+   1
+  ],
+  [
+   "BORDER",
+   0,
+   0
+  ],
+  [
+   "INK",
+   0,
+   0
+  ],
+  [
+   "INK",
+   1,
+   15
+  ],
+  [
+   "INK",
+   5,
+   18
+  ],
+  [
+   "INK",
+   6,
+   2
+  ],
+  [
+   "INK",
+   9,
+   2
+  ],
+  [
+   "MODE",
+   1
+  ],
+  [
+   "LOCATE",
+   17,
+   12
+  ],
+  [
+   "PRINT",
+   "Loading"
+  ],
+  [
+   "LOAD",
+   "!"
+  ],
+  [
+   "MODE",
+   0
+  ],
+  [
+   "CALL",
+   8192
+  ]
+ ],
+ "file": {
+  "name": "PYJ",
+  "block": 1
+ },
+ "firmware": {
+  "mode": 1,
+  "border": 1,
+  "inks": [
+   1,
+   24,
+   20,
+   6,
+   26,
+   0,
+   2,
+   8,
+   10,
+   12,
+   14,
+   16,
+   18,
+   22
+  ],
+  "flashing": [
+   [
+    1,
+    11
+   ],
+   [
+    24,
+    16
+   ]
+  ],
+  "banner": [
+   "",
+   " Amstrad 64K Microcomputer  (v1)",
+   "",
+   " ©1984 Amstrad Consumer Electronics plc",
+   "           and Locomotive Software Ltd.",
+   "",
+   " BASIC 1.0",
+   "",
+   "Ready"
+  ],
+  "command": "RUN\"",
+  "pressPlay": "Press PLAY then any key:",
+  "loading": "Loading "
+ },
+ "us": {
+  "ready": 840001,
+  "command": 1500000,
+  "key": 2000000,
+  "found": 31120000,
+  "basic": 35540000,
+  "entry": 55260076,
+  "screenLoader": 55261735,
+  "screen": 75785370,
+  "programLoader": 75952931,
+  "start": 227980805,
+  "frame": 19968
+ }
+}

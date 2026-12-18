@@ -1,0 +1,56 @@
+{
+ "note": "kazeta C64: turbo zavaděč, tvar bloku, zprávy KERNAL (tools/c64/mktape.py)",
+ "loader": {
+  "start": 2516,
+  "end": 43776,
+  "entry": 2551,
+  "pilot": 240,
+  "pilotY0": 93,
+  "pilotY": 224,
+  "syncY0": 108,
+  "syncY": 176,
+  "bits": 8,
+  "bitY0": 165,
+  "bitY": 211,
+  "border": 14
+ },
+ "tape": {
+  "gapCycles": 4052810,
+  "pilotPulses": 1024,
+  "pilotWidth": 1632,
+  "syncWidth": 456,
+  "shortWidth": 456,
+  "longWidth": 816,
+  "dataPulses": 330080,
+  "longPulses": 163593,
+  "tailPulses": 8,
+  "tailWidth": 456,
+  "cycles": 211081584
+ },
+ "kernal": {
+  "name": "PYJAMARAMA",
+  "start": 2049,
+  "end": 2248,
+  "sys": "SYS2061",
+  "messages": {
+   "searching": "SEARCHING ",
+   "for": "FOR ",
+   "pressPlay": "PRESS PLAY ON TAPE",
+   "loading": "LOADING",
+   "found": "FOUND ",
+   "ok": "OK"
+  }
+ },
+ "cycles": {
+  "loader": 35114715,
+  "firstPulse": 39110456,
+  "data": 40784379,
+  "loaded": 251187981,
+  "start": 252302729,
+  "title": 252723497,
+  "unscramble": 1114748,
+  "perSecond": 985248,
+  "perLine": 63,
+  "lines": 312
+ }
+}

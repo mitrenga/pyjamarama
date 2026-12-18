@@ -1,0 +1,82 @@
+{
+ "note": "Zvuk hry (M6): bajty $8000-$9C31, ze kterých šum $AFE2 bere délky pulzů a které ostatní soubory data/zx/ nemají (segments = data; filler = úseky instrukcí programu, jen adresy), a úvodní melodie $F678 (tune). tools/dumpsound.py",
+ "noise": {
+  "address": 32768,
+  "end": 39986,
+  "step": 50
+ },
+ "filler": [
+  [
+   33280,
+   33294
+  ],
+  [
+   33357,
+   33388
+  ],
+  [
+   33730,
+   33937
+  ],
+  [
+   34036,
+   34101
+  ],
+  [
+   35215,
+   35280
+  ],
+  [
+   35282,
+   35917
+  ],
+  [
+   35941,
+   36010
+  ]
+ ],
+ "tune": {
+  "notes": {
+   "address": 63223,
+   "count": 90,
+   "bytes": "BAcCCQIMBBACDgIQBAwCCwIMBAkEBwEABAcCCQIMBBACDgIQBAwCCQILCAcBAAQHAgkCDAQQAg4CEAQMAgsCDAQJBAcBAAQHAgkCDAQQAg4CEAQMAgkCCwgMAQAEEAIOAhAEDAILAgwECQIHAgkEDAQOBBACDgIQBAwCCwIMBAkCBwIJCA4BAAQHAgkCDAQQAg4CEAQMAgsCDAQJBAcBAAQHAgkCDAQQAg4CEAQMAgkCCwgMAA=="
+  },
+  "table": {
+   "address": 63405,
+   "count": 17,
+   "bytes": "AAAAAOwAEgAAAAAAAAAAAAAAAAC7ABgAsQAYAKcAGgCdABwAlAAcAIoAHgCDACAAfAAkAHMAJgBuACgAZwAqAGIALAA="
+  }
+ },
+ "segments": [
+  {
+   "address": 32768,
+   "length": 512,
+   "what": "šum $AFE2: data, která hra nečte",
+   "bytes": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAN0hAEARARvNT4AhAEABABvNP4DdIQCCEaB6zU+AIQCCAZ96zT+Aw4n8PgCGXyMLeLF7IPe+yMMAAD4WMrCAPv83FAgVPg/T/tv+H+Yg9gJPv82vgDD7IRUEEP4rfLUg+c2rgDDsBpzNq4Aw5T7GuDDgJCDxBsnNr4Aw1nj+1DD0za+A0gAAPggysIB57gJPJgAGsBg4za+A0D4IPSD9pwTIPn/b/h+p5iAo9HkvT+YH9gjT/jfJCCAF3XUAGAnLEa15H08TGALdIxsIBrIuAc2rgNIAAD7GuMsVBrDS5YB8rWd6syDQyQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  },
+  {
+   "address": 33294,
+   "length": 2,
+   "what": "šum $AFE2: data, která hra nečte",
+   "bytes": "Bfk="
+  },
+  {
+   "address": 33297,
+   "length": 60,
+   "what": "šum $AFE2: data, která hra nečte",
+   "bytes": "j4msidKJ44lni4iLdotxi12/7Yk/iqyK0ortigGL5ooIixyLNYuAi12LTYKZ5yqLI4uVi7GLf+3h9Pu1"
+  },
+  {
+   "address": 34001,
+   "length": 35,
+   "what": "šum $AFE2: data, která hra nečte",
+   "bytes": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  },
+  {
+   "address": 35280,
+   "length": 2,
+   "what": "šum $AFE2: data, která hra nečte",
+   "bytes": "AAE="
+  }
+ ]
+}

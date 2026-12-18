@@ -1,0 +1,319 @@
+{
+ "note": "hra: skripty místností, tabulky a výchozí hodnoty proměnných (tools/c64/dumpgame.py)",
+ "scripts": [
+  3459,
+  3489
+ ],
+ "state": [
+  [
+   21,
+   8
+  ],
+  [
+   255,
+   32
+  ]
+ ],
+ "segments": [
+  {
+   "address": 3399,
+   "length": 60,
+   "what": "adresy rutin 9 podmínek a 21 akcí skriptů",
+   "bytes": "v+AJHYyzopdnDQ0ODg8PDw+BKFrB3fwT9BsyUKqGzwRCOsHXBxOtDg4ODg4PDg8PDw8PFxgPDw8PF40Q"
+  },
+  {
+   "address": 3459,
+   "length": 60,
+   "what": "ukazatele na skripty 30 místností",
+   "bytes": "OkptkbTW+jRevc7zEyNIYYGsyewNL0Vqg5/G6QkiGhoaGhoaGhsbGxsbHBwcHBwcHBwdHR0dHR0dHR4e"
+  },
+  {
+   "address": 4513,
+   "length": 1382,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "8GBAcBAgUOCgQAAGGAYeDCQABjDJQrtA3WL/nANqERISExMUFBUWFgEOFQEOFQINFAAOFQIMFAANFAILEwAMFAIKEwALEwIJEgAKEwIIEgAJEgIHEQAIEgMGEQAHEQMFEQAGEQQEEQAFEQUDEQAEEQYDEgADEQcDEwADEggDEwgDE/sCEwADE/sCE/sCE/4CE/4CE/4CE/4CE/4CE/0CE/8BDxUBDxUKEBQADxUKERQAEBQKEhMAERQKExMAEhMKFBIAExMKFRIAFBIKFhEAFRILFxEAFhELGBEAFxEMGREAGBENGhEAGREGGhIAGhEHGhMAGhIIGhMIGhP7GRQAGhP7GRT7GRT+GRT+GRT+GRT+GRT+GRT9GRT/AQ4VAQ4VDg4UAA4VDg4TAA4UAg0SAA4TAgwRAA0SAgsQAAwRAgoPAAsQAgkOAAoPAggNAAkOAgcMAAgNAgYLAAcMAwUKAAYLBAQKAAUKBQMKAAQKBgMLAAMKBwMMAAMLCAMMCAMM+wINAAMM+wIN+wIN/gIN/gIN/gIN/gIN/gIN/QIN/wEOFQEOFQEOFAAOFQEOEwAOFAEOEgAOEwEOEQAOEgEOEAAOEQEODwAOEAEODgAODwEODQAODgEODAAODQEOCwAODAEOCgAOCwEOCQAOCgEOCAAOCQEOBwAOCAEOBgAOBwQOBQAOBgUNBQAOBQYNBgANBQcNBwANBggNBwgNB/sMCAANB/sMCPsMCP4MCP4MCP4MCP4MCP4MCP0MCP8BDhUBDhUBDhQADhUPDhMADhQKDxIADhMKEBEADxIKERAAEBEKEg8AERAKEw4AEg8KFA0AEw4KFQwAFA0KFgsAFQwLFwoAFgsMGAoAFwoNGQoAGAoGGQsAGQoHGQwAGQsIGQwIGQz7GA0AGQz7GA37GA3+GA3+GA3+GA3+GA3+GA39GA3/AQ4VAQ4VAQ4UAA4VAQ4TAA4UAQ4SAA4TDg4RAA4SDg0QAA4RDg0PAA0QDgwOAA0PDgwNAAwODgsMAAwNDgsLAAsMDgoKAAsLDgoJAAoKDgkIAAoJDgkHAAkIDggGAAkHBAcFAAgGBQYFAAcFBgYGAAYFBwYHAAYGCAYHCAYH+wUIAAYH+wUI+wUI/gUI/gUI/gUI/gUI/gUI/QUI/wEOFQEOFQEOFAAOFQEOEwAOFAEOEgAOEw8OEQAOEg8PEAAOEQ8PDwAPEA8QDgAPDw8QDQAQDg8RDAAQDQ8RCwARDA8SCgARCw8SCQASCg8TCAASCQ8TBwATCA8UBgATBwwVBQAUBg0WBQAVBQYWBgAWBQcWBwAWBggWBwgWB/sVCAAWB/sVCPsVCP4VCP4VCP4VCP4VCP4VCP0VCP8ODhUODhUCDRQADhUCDBMADRQCCxIADBMCChEACxICCRAAChEDCA8ACRAEBw8ACA8FBg8ABw8GBhAABg8HBhEABhAIBhEIBhH7BRIABhH7BRL7BRL+BRL+BRL+BRL+BRL+BRL9BRL/Dw4VDw4VCg8UAA4VChATAA8UChESABATChIRABESChMQABIRCxQPABMQDBUPABQPDRYPABUPBhYQABYPBxYRABYQCBYRCBYR+xUSABYR+xUS+xUS/hUS/hUS/hUS/hUS/hUS/RUS/wEOFQEOFQEOFAAOFQEOEwAOFAEOEgAOEwEOEQAOEgEOEAAOEQEODwAOEAEODgAODwEODQAODg8ODAAODQ8PCwAODA8PCgAPCw8QCQAPCg8QCAAQCQEQBwAQCA8QBgAQBwwQBQAQBg0RBQAQBQYRBgARBQcRBwARBggRBwgRB/sQCAARB/sQCPsQCP4QCP4QCP4QCP4QCP4QCP0QCP8="
+  },
+  {
+   "address": 6714,
+   "length": 1024,
+   "what": "skripty místností: podmínky $FD akce $FE, konec $FF",
+   "bytes": "ATqI/QH+AAig/QIR6Jj+/wFImP0B/gDIiP0CAgiY/gAASP0CBdiY/gDoiAj9AgMumP7/AZiYAgv9Af4ACIj9AgHImP4A6Ij9AgQImP4AOIj9AgPomP7/Achw/QH+AOiICP0CAjiY/gAwiP0CAeiY/gAIiP0CBgiY/v8BeJj9Af4AeIgG/Qn+AOiY/QIJ6Jj+AAiIAgP9AgLomP7/AWiY/QH+AOiY/QIBEEj+ACiIAhT9AgwgmP4ACIj9AgromP7/AXiY/QH+ACiYAhD9Bv4ACIgCEP0G/gDomAIQ/Qb+ACiY/QIJCJj+AAiI/QIDCJj+AOiY/QIHEEj+/wFYmP0B/gAASP0CBt6Y/gDoiAgE/QII6JgMAv4AwpgCCAP9EAIZMIj+/wEFgAIO/QAO/gBNiP0KAwwA/gByiP0KAQwB/gCViP0KAAwC/gC1iP0KAgwD/gDoiAgFA/0LAhYImP4A6IgFAv0LAhAImP4A6IgFAf0LAg8ImP4A6IgFAP0LAgfomP7/Acgo/QH+AHCY/Q8CDmCY/v8Bhmj9Af4AUIgCAv0CCwiY/gDoiAj9AgUImP4ACIj9Ag3omP7/AUiY/QH+Ag0CHf0E/gAIiP0CClCY/gDoiP0CDCCY/v8BsJj9Af4AIIj9AgUomP7/AZh4Ahr9ABr+AOiI/QIKCJj+AAiI/QIO6Jj+AABI/QIQ1Jj+/wGMaP0B/gDoiP0CDQiY/gAIiP0CD+iY/v8BkHACE/0AE/4A6IgI/QIOCJj+AAiIBP0CCOiYDAH+/wEygP0B/gDomP0CDRBI/gAIiAT9AgjomAwD/gBoiP0CEeiY/gHAiP0S/v8BdHACDP0ADP4A6IgI/QIQaJj+ALGI/QISCJj+/wG/gAIF/QAF/gAIiP0CEbGY/gDoiP0CEwiY/gB4YAf9Dv7/AXiY/QH+AAiI/QIS6Jj+AOiI/QIUuZj+AhABWJj9A/7/ATiY/QH+AYqYAh/9FP4AuYj9AhPomP4A6IgI/QIVCJj+/wFgmP0B/gAIiP0CFOiY/gDUiP0T/v8B3pj9Af4ACIgE/QII6JgMAP4A6Ij9AhcYmP4AuIj9AhoImP7/AXho/QH+ABiI/QIW6Jj+ALRA/QIYMGj+/wFkaAIY/QAY/gAQaP0CF5hQ/gDhYP0CHIAo/v8BRoj9Af4A6Hj9Ah0QmP4AEogCCAIN/QX+ABKIAgj9EQgCB7CY/v8BaHD9Af4ACIj9Aha4mP4A6IgCCf0CGwiY/gIIATaY/Qf+/wGwcP0B/gINAh39BP4ACIj9AhromP4AmJj9AgQymP7/ATKI/QH+AOig/QIA8Cj+AACI/QIV0Jj+/wGrYP0B/gAIiP0CGeiI/gBAiAIE/Q3+/w=="
+  },
+  {
+   "address": 17032,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AA=="
+  },
+  {
+   "address": 17226,
+   "length": 76,
+   "what": "dno místnosti a místo návratu Wallyho, 2 × 38",
+   "bytes": "iJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYaIiYmIiYmJiYmJiYmJiAWBCwQKAQ4JCQEFBYWBBwkOBQaOAQEEBAMIgQgCARICg8SGSCyA=="
+  },
+  {
+   "address": 18058,
+   "length": 24,
+   "what": "skok: 12 × posun y, 12 × fáze",
+   "bytes": "/Pz8/Pz8BAQEBAQEAAIEBAYGCAgKCgwO"
+  },
+  {
+   "address": 18312,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "Aw=="
+  },
+  {
+   "address": 18617,
+   "length": 165,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "/nAgQyBPIE4gRyBSIEEgVCBVIEwgQSBUIEkgTyBOIFMgIfzhBf5AV0FMTFknUyBXT0tFTiBVUC4gRk9SIFRIRSBGSVJTVPzhBFRJTUUgIElOICBISVMgTElGRSBIRSAgV0lMTCAgQkX84QRFQVJMWSBGT1IgV09SSy78+AX+0E5PVyBXQVRDSCBPVVQgRk9S/PAE/jAnTElGRSBPRiBXQUxMWSf/"
+  },
+  {
+   "address": 18805,
+   "length": 283,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "/nBZT1UgRElQU1RJQ0shIEJFQ0FVU0UgWU9VIERJRE4nVPzgA1dBS0UgV0FMTFkgRk9SIFdPUkssICBISVMgR0FGRkVS/OADSEFTIEdJVkVOIEhJTSBUSEUgRUxCT1ch/OgF/tBJVCdTIEFMTCBZT1VSIEZBVUxULvzsBf5AWU9VJ0QgIEJFVFRFUiAgSEFWRSBBTk9USEVSICBHTyz84ANBTkQgTUFLRSAgU1VSRSBUSEFUIFlPVSBXQUtFIEhJTfzgA1VQIFRISVMgVElNRS7//kBXQUxMWSBIQVMgV0FMS0VE/PkFUEFDRVP88gVBTkQgIEhBUyAgU09MVkVE/PkE/hAl/kD89gRPRiBUSEUgQURWRU5UVVJF/w=="
+  },
+  {
+   "address": 19434,
+   "length": 32,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AAAEAgQDAQEDAgMCAgQDAgMCAQICAgEBAgECAwIDAQQ="
+  },
+  {
+   "address": 19533,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AA=="
+  },
+  {
+   "address": 19709,
+   "length": 858,
+   "what": "ukázková hra: skript – místnost, x, y a bajt na průchod; $FF konec úseku",
+   "bytes": "AQhIAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAAAAAAAAAAABAQEBAQEBAQECAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB/wPomAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8GCJgBAQEBAQEBAQEBAgEBAQEBAQIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAf8HCEgBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB/v8ZKIgBAQEBAQEBAQEBAQEBAgEBAQEAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP3/B8iYAQEBAQEBAQEBAQEBAQEBAQH/FgiYAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB/xcQmAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAQEBAQEBAQECAQEBAQIBAgEBAQEBAQEBAQEB/xgQcAEBAQEBAQEBAQEBAQIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgIBAQEBAQEBAQEBAQEBAQEBAQEBAQECAQH/E+iYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//"
+  },
+  {
+   "address": 20567,
+   "length": 20,
+   "what": "ukázková hra: adresy 10 úseků skriptu, 2 × 10",
+   "bytes": "/XngOp3R5lyY60xNTU5OTk5PT08="
+  },
+  {
+   "address": 20918,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AA=="
+  },
+  {
+   "address": 22936,
+   "length": 72,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AAAAAAAAAAAIHBwICAAIAAAAYHAwAAQAAABg+mAAAAAAADR4MQAAAAAABRAweDAAABAAEBA4OBAAABAoEAAAAAAAMERKCgAA"
+  },
+  {
+   "address": 23016,
+   "length": 198,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AAAGDgwAIAAAAAZfBgAAAAAALB6MAAAAAACgCAweDAAAYHAwCAACAAAGDgwQAEAAAwwMACJEzMwgIGBkBAQGBgCARGJiAgMDAAABAAQYGAAAAAgACBgYAAAAgAAgGBgA+15a/jAAAQIDBPz7AQUGBwgJ+5hZ/zC3tzC/sbexAP//AP8btbEA//8A/2kqSgD//wD/2aqKDO3tDP2dra29vbG/MLe3ALW1tf8A//8Aampp/wD//wCpqqr/AP//AK2tnf0M7e0A"
+  },
+  {
+   "address": 23478,
+   "length": 8,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "ADAwMDAAMDA="
+  },
+  {
+   "address": 23510,
+   "length": 8,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AObmDnzgzs4="
+  },
+  {
+   "address": 23526,
+   "length": 8,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "ABgYGDAAAAA="
+  },
+  {
+   "address": 23566,
+   "length": 8,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AAAAABgYGDA="
+  },
+  {
+   "address": 23582,
+   "length": 8,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AAAAAAAAODg="
+  },
+  {
+   "address": 23598,
+   "length": 80,
+   "what": "číslice 0–9 písma $5AAE (kroky a procenta konce hry)",
+   "bytes": "ADxmZmZmZjwAHDwsDAwMPgA8ZgYMGDJ+ADxmBhwGZjwADBwsTH4MDAB+YHwGBmY8AAwYMHxmZjwAfgYMGDAwMAA8ZmY8ZmY8ADxmZj4MGDA="
+  },
+  {
+   "address": 31565,
+   "length": 7,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "0EAQcFDgQA=="
+  },
+  {
+   "address": 32420,
+   "length": 74,
+   "what": "adresy rutin 37 místností (30 a 7 obrazovek vložené hry)",
+   "bytes": "7vL2AAQIDBAUGCImKjE1OUBKUVVZXWRob3N9hIuSYGBgYGBgYH5+fn9/f39/f39/f39/f39/f39/f39/f39/f39/f4qKioqKioo="
+  },
+  {
+   "address": 32782,
+   "length": 13,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AAAYGNy+3L7+/v7+AA=="
+  },
+  {
+   "address": 32960,
+   "length": 3,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AAgw"
+  },
+  {
+   "address": 33118,
+   "length": 9,
+   "what": "hlídač východu: místnost, ukazatel, seznam místností",
+   "bytes": "CAARDwMHAQr/"
+  },
+  {
+   "address": 33429,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "Ag=="
+  },
+  {
+   "address": 33840,
+   "length": 3,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "eDi4"
+  },
+  {
+   "address": 33849,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AQ=="
+  },
+  {
+   "address": 33992,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AQ=="
+  },
+  {
+   "address": 33995,
+   "length": 3,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "iKgC"
+  },
+  {
+   "address": 34115,
+   "length": 2,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "WHc="
+  },
+  {
+   "address": 34215,
+   "length": 13,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "ZNwwoFA6/gIC/v4CAQ=="
+  },
+  {
+   "address": 34380,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AQ=="
+  },
+  {
+   "address": 34554,
+   "length": 24,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AgkNEBQYGwxoQFagqIgg2qioqKioeJCK"
+  },
+  {
+   "address": 34579,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "BQ=="
+  },
+  {
+   "address": 34697,
+   "length": 42,
+   "what": "jídlo: 2 × 7 místností, sloupců a tvarů",
+   "bytes": "Ag8VEQkaFwkaFwIPFRHQoLBAqIhAqIhA0KCwQIaHiImKi4yGh4iJiouM"
+  },
+  {
+   "address": 34739,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AA=="
+  },
+  {
+   "address": 35048,
+   "length": 12,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "r5YURmh4bmgBAgIB"
+  },
+  {
+   "address": 35171,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AQ=="
+  },
+  {
+   "address": 35231,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AQ=="
+  },
+  {
+   "address": 35236,
+   "length": 2,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AQA="
+  },
+  {
+   "address": 35442,
+   "length": 2,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AAA="
+  },
+  {
+   "address": 35563,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "/w=="
+  },
+  {
+   "address": 35653,
+   "length": 5,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "dXZ1egA="
+  },
+  {
+   "address": 35971,
+   "length": 1,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "AQ=="
+  },
+  {
+   "address": 35973,
+   "length": 15,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "dXuTma2zu/96f5mbs7u/"
+  },
+  {
+   "address": 36338,
+   "length": 7,
+   "what": "proměnné hry: výchozí hodnoty",
+   "bytes": "/////////g=="
+  }
+ ]
+}

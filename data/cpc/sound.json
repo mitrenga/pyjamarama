@@ -1,0 +1,39 @@
+{
+ "note": "Pyjamarama (CPC): hudba titulky – úseky paměti originálu pro app/cpc/titleTune.js (tools/cpc/dumpsound.py)",
+ "tune": {
+  "frameUs": 19968,
+  "roundTicks": 1760
+ },
+ "segments": [
+  {
+   "address": 8320,
+   "length": 71,
+   "what": "seznam obálek: číslo a adresa, $FF konec (hlasitost, pak tón)",
+   "bytes": "AXenAnunA3+nBIOnBZOnBp2nB6GnCKinCa+nCrOnC7qnDDqnDcGn/wHFpwLMpwPTpwTapwXepwbipwfmpwjqpwk2pwrxp/8="
+  },
+  {
+   "address": 42339,
+   "length": 478,
+   "what": "hudba: tři seznamy nota – délka a tabulka period tónu",
+   "bytes": "DQoSChYKEgoPChQKFwoUChEKFgoZChYKDwoUChcKFAr/AKAZFBsKHgoiFCAKIgoeFB0KHgobFBkSAAIZFBsKHgoiFCAKIgoeFB0KHgoZFAAUGRQbCh4KIhQgCiIKHhQdCh4KGxQZEgACGRQbCh4KIhQgCiIKHhQbCh0KHh4ACiIUIAoiCh4UHQoeChsUGQobCh4UIBQiFCAKIgoeFB0KHgobFBkKGwogFAAUGRQbCh4KIhQgCiIKHhQdCh4KGxQZEgACGRQbCh4KIhQgCiIKHhQbCh0KHigiFAACIhIgFAACIBIeFAACHhIgHgAKIhQAAiISIBQAAiASHhQAAh4SICj/FhQAAhYSFBQAAhQSEhQAAhISFCgGKAsoDSgLKAYoCygNKAsoBigLKA0oCygGKAsoDSgLKAYoCygNKAsoBigLKA0oCygGKAsoDSgLKAYoCygNKAsoFhQAAhYSFBQAAhQSEhQAAhISFCgWFAACFhIUFAACFBISFAACEhIUKP8AAH4CWgI4AhgC+gHeAcMBqgGSAXsBZgFSAT8BLQEcAQwB/QDvAOEA1QDJAL4AswCpAJ8AlgCOAIYAfwB3AHEAagBkAF8AWQBUAFAASwBHAEMAPwABZAABAgoAAQ3/CA=="
+  },
+  {
+   "address": 42817,
+   "length": 54,
+   "what": "bloky SOUND QUEUE hudby: tři noty, tři ticha",
+   "bytes": "gQwJ9wAADgAAggAJ9wAADwAAhAAJ9wAADwAAgQAAAAAAAAAAggAAAAAAAAAAhAAAAAAAAAAA"
+  },
+  {
+   "address": 42871,
+   "length": 126,
+   "what": "obálky hlasitosti a tónu",
+   "bytes": "AQ//AwEP/wUBCAEGBQn/AQYBAQT+AQQBAQT+AQMKAAEK/wYD/wcBAQACAg4BDA7/DAIDAwEB8QEBAvsBAggAAQHxAQIHAQEB8QEBAQABAgA8AXgDAQIAMgFkAQECABQBZAABAWQAAQEEAAEBAgABAQn9AQICBAEF+gEBAQAB"
+  },
+  {
+   "address": 42997,
+   "length": 109,
+   "what": "bloky SOUND QUEUE zvuků hry (CPC-M6)",
+   "bytes": "gQEBAAAADwAAggIAAAAGDwAAhAMCAAAAAwAAgQQEwgEADwAAggUDAAAADwAAhAYA3AAUDwAAgQcAyAADAAAAgQgFeAAFBgAAhAkAeAAFDwAAggoHPAAADwAAggsIPAAACAAAgQ0K3gEADwAAAA=="
+  }
+ ]
+}

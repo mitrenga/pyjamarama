@@ -1,0 +1,523 @@
+{
+ "note": "místnosti: seznamy, prvky, znaky, předměty (tools/dumprooms.py)",
+ "lists": 36142,
+ "elements": 36010,
+ "objects": 34101,
+ "colours": 57845,
+ "operands": [
+  [
+   49457,
+   227
+  ],
+  [
+   49458,
+   210
+  ],
+  [
+   57795,
+   0
+  ],
+  [
+   57796,
+   193
+  ],
+  [
+   57803,
+   0
+  ],
+  [
+   57804,
+   193
+  ]
+ ],
+ "flags": [
+  [
+   61794,
+   [
+    4
+   ]
+  ],
+  [
+   61795,
+   [
+    9,
+    18
+   ]
+  ]
+ ],
+ "rooms": [
+  {
+   "room": 0,
+   "list": 36202,
+   "items": 8,
+   "codes": [],
+   "object": [
+    58,
+    136,
+    2
+   ]
+  },
+  {
+   "room": 1,
+   "list": 36227,
+   "items": 5,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    72,
+    152,
+    3
+   ]
+  },
+  {
+   "room": 2,
+   "list": 36244,
+   "items": 9,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    152,
+    152,
+    4
+   ]
+  },
+  {
+   "room": 3,
+   "list": 36273,
+   "items": 7,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    204,
+    112,
+    5
+   ]
+  },
+  {
+   "room": 4,
+   "list": 36296,
+   "items": 10,
+   "codes": [
+    "frame",
+    "endIfZero $F162"
+   ],
+   "object": [
+    120,
+    152,
+    6
+   ]
+  },
+  {
+   "room": 5,
+   "list": 36331,
+   "items": 7,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    104,
+    152,
+    7
+   ]
+  },
+  {
+   "room": 6,
+   "list": 36354,
+   "items": 9,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    120,
+    152,
+    8
+   ]
+  },
+  {
+   "room": 7,
+   "list": 36383,
+   "items": 7,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    96,
+    152,
+    9
+   ]
+  },
+  {
+   "room": 8,
+   "list": 36406,
+   "items": 7,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    8,
+    128,
+    10
+   ]
+  },
+  {
+   "room": 9,
+   "list": 36429,
+   "items": 6,
+   "codes": [
+    "frame",
+    "endIfZero $F163"
+   ],
+   "object": [
+    200,
+    40,
+    11
+   ]
+  },
+  {
+   "room": 10,
+   "list": 36452,
+   "items": 9,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    134,
+    104,
+    12
+   ]
+  },
+  {
+   "room": 11,
+   "list": 36481,
+   "items": 8,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    72,
+    152,
+    13
+   ]
+  },
+  {
+   "room": 12,
+   "list": 36507,
+   "items": 4,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    176,
+    152,
+    14
+   ]
+  },
+  {
+   "room": 13,
+   "list": 36521,
+   "items": 6,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    192,
+    120,
+    15
+   ]
+  },
+  {
+   "room": 14,
+   "list": 36541,
+   "items": 11,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    140,
+    104,
+    16
+   ]
+  },
+  {
+   "room": 15,
+   "list": 36576,
+   "items": 9,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    144,
+    112,
+    17
+   ]
+  },
+  {
+   "room": 16,
+   "list": 36605,
+   "items": 7,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    50,
+    128,
+    18
+   ]
+  },
+  {
+   "room": 17,
+   "list": 36628,
+   "items": 5,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    116,
+    112,
+    19
+   ]
+  },
+  {
+   "room": 18,
+   "list": 36645,
+   "items": 10,
+   "codes": [
+    "frame",
+    "endIfZero $F163"
+   ],
+   "object": [
+    192,
+    128,
+    20
+   ]
+  },
+  {
+   "room": 19,
+   "list": 36680,
+   "items": 8,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    120,
+    152,
+    21
+   ]
+  },
+  {
+   "room": 20,
+   "list": 36706,
+   "items": 7,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    56,
+    152,
+    22
+   ]
+  },
+  {
+   "room": 21,
+   "list": 36729,
+   "items": 10,
+   "codes": [
+    "frame",
+    "upsideDown",
+    "upright"
+   ],
+   "object": [
+    96,
+    152,
+    23
+   ]
+  },
+  {
+   "room": 22,
+   "list": 36763,
+   "items": 11,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    222,
+    152,
+    24
+   ]
+  },
+  {
+   "room": 23,
+   "list": 36798,
+   "items": 11,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    120,
+    104,
+    25
+   ]
+  },
+  {
+   "room": 24,
+   "list": 36833,
+   "items": 9,
+   "codes": [],
+   "object": [
+    100,
+    104,
+    26
+   ]
+  },
+  {
+   "room": 25,
+   "list": 36861,
+   "items": 7,
+   "codes": [],
+   "object": [
+    70,
+    136,
+    27
+   ]
+  },
+  {
+   "room": 26,
+   "list": 36883,
+   "items": 7,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    104,
+    112,
+    28
+   ]
+  },
+  {
+   "room": 27,
+   "list": 36906,
+   "items": 9,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    176,
+    112,
+    29
+   ]
+  },
+  {
+   "room": 28,
+   "list": 36935,
+   "items": 8,
+   "codes": [],
+   "object": [
+    50,
+    136,
+    30
+   ]
+  },
+  {
+   "room": 29,
+   "list": 36960,
+   "items": 3,
+   "codes": [
+    "frame"
+   ],
+   "object": [
+    168,
+    96,
+    31
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "address": 34101,
+   "length": 90,
+   "what": "předměty místností: x, y, předmět",
+   "bytes": "OogCSJgDmJgEzHAFeJgGaJgHeJgIYJgJCIAKyCgLhmgMSJgNsJgOwHgPjGgQkHARMoASdHATwIAUeJgVOJgWYJgX3pgYeGgZZGgaRogbaHAcsHAdMogeqGAf"
+  },
+  {
+   "address": 35917,
+   "length": 24,
+   "what": "tři znaky rámu místnosti",
+   "bytes": "//+IRCIR//9+gf////////////////8A"
+  },
+  {
+   "address": 36010,
+   "length": 132,
+   "what": "ukazatele na 66 prvků",
+   "bytes": "49I21qLTfNfU3jDYHNzd383gWeGn3kTgdeC91fzg49Wm4MjcdN2y17/Xo9xm2JXYu9gT3UXdUtcu2QTZGdnQ2ZrZgtoJ1qnWud3318zXjtVz1SbYK97l2kvbCuAc1YLUDNrp3X7cKtN626/UUt7g0/TT+NTT20jTVdM413PTSdwN3EjU"
+  },
+  {
+   "address": 36142,
+   "length": 60,
+   "what": "ukazatele na seznamy 30 místností",
+   "bytes": "ao2DjZSNsY3IjeuNAo4fjjaOTY5kjoGOm46pjr2O4I79jhSPJY9Ij2KPeY+bj76P4Y/9jxOQKpBHkGCQ"
+  },
+  {
+   "address": 36202,
+   "length": 769,
+   "what": "seznamy místností",
+   "bytes": "AhUfAAUfAAgfAAsfEAUgEAggEAsgEhUg//UACAQCFBUYDxEeDQUTBgD/9RcJJg4SBxIUPRAQJAUNIwkGIgAPBg8JJR8PCv/1Hg0FAA0DBwYAFAYAERIHBA0BDREI//UDCSUMCSUVCSUJBiIOEDMbEg0EDjEUDjEADzLeYvEPETv/9QMGIhkGJwANAxgSAgQNIxASDREOKP/1Cg4oEg4oBgYnEAYnGQYnAA0DGBICCRIHBBcp//UdBhMBDhQACAQfDgsBEg0ZBw4GEg//9QcQKwgGKg4GKhQGKhoGKh8OCwERG//1AA86DRINGxINBQsQDgsQ3mPxFwwV//UIBioWBioADQMeDQUIDSMEEQgREQgVEQgZEQj/9RIGKgcGKgUSLQANAx4NBRcNLBgNLBkNLP/1EBEvGw0uAg0BDgYA//UZBicACAQeDQUADwYXExADExD/9QAPBh8PCgkIDQQSDQkSDQYNDwwNDQ0SDxYTEBIRCBcNCP/1AA4MBBEIFxEICBIHHw8KFAgJFAwJBQgJBQwJ//URBgAYEgILDQEADgwGBicEFBUZBj7/9QEQIRERCBUNAR4NBQgGAP/1AA0DHg0FFg80BQYAEhEIFgYABRIHCA4oDgs83mPxDww7//UKEzcADQMfDwoEES8TEkEGCyYUCyUJBiL/9RcPER4NBRIGKgEQMAQICQQMCRASP//19AcSBwIRCBURCBoUFRoPDQAGAwYGAA8GABkGEfMaD0D/9QEGFB0GExYPER8PCgAODAUTEAYOEwgOFA0TEAYIEhQIEv/1Ag8RFQcSHQYTAQYUFxQTEg4VDhEVFREVCxQVERQVGRQV/wARFwASGAAUGAAWGBUOFgMHGhsOFgAKGQAMEv8DBhoDDBoDBQ4YBx0MCx4AFRwfDQr/9QgGNhcGNgcPNQAPBh4NBQwSBxkRCP/1CQY2FgY2BxEVBBQVChQVDhIHGxINAA0DEhcp/wAFHwAIHwALHwAVHxIFIBIIIBILIBAVIP/1AA8GBQ45FRA4/w=="
+  },
+  {
+   "address": 49795,
+   "length": 16,
+   "what": "řetězce prvků a znaky, které tisknou",
+   "bytes": "AAD/VVX/AAAAAAAAAAAAAA=="
+  },
+  {
+   "address": 49939,
+   "length": 32,
+   "what": "řetězce prvků a znaky, které tisknou",
+   "bytes": "ABw8LAwMDD4APGYGDBgyfgA8ZgYcBmY8AAwcLEx+DAw="
+  },
+  {
+   "address": 50067,
+   "length": 8,
+   "what": "řetězce prvků a znaky, které tisknou",
+   "bytes": "ADxmZn5mZmY="
+  },
+  {
+   "address": 50083,
+   "length": 56,
+   "what": "řetězce prvků a znaky, které tisknou",
+   "bytes": "ADxmYGBgZjwAeGxmZmZseAB+YGB4YGB+AHxgYHhgYGAAPGZgYG5mPABmZmZ+ZmZmADwYGBgYGDw="
+  },
+  {
+   "address": 50147,
+   "length": 48,
+   "what": "řetězce prvků a znaky, které tisknou",
+   "bytes": "AGZseHB4bGYAYGBgYGBgfgBmfn5mZmZmAGZmdn5uZmYAPGZmZmZmPAB8ZmZ8YGBg"
+  },
+  {
+   "address": 50203,
+   "length": 32,
+   "what": "řetězce prvků a znaky, které tisknou",
+   "bytes": "AHxmZnxobGYAPGJgPAZGPAB+GBgYGBgYAGZmZmZmZjw="
+  },
+  {
+   "address": 50259,
+   "length": 1360,
+   "what": "řetězce prvků a znaky, které tisknou",
+   "bytes": "AGZmPBgYGBgAfgYMGDBgfv/vbm5ubt/f39/f3+9ufgD/////////f/////////////////////4APj4+Pj4+PgD+/v7+/v7+APz8/Pz8/Pz49/f39/f3/wD+/v7+/v7+AP/////////z8/Pj6wP/////wNfHwP////8Y29sY/////wDg7wj6////AAf3EF////8D6+MD//8A///Ax9fHzwD//wDb29vbC/j/AP/////QH/8A/////wD//wPj6+Pzz8fXx8fXx8/bmb2lpb2Z2///////////8+Pr4+Pr4/PPz8/H18D//9vb25m9GP//////gaUA/////8DHz9/e3P//AM+fP378//8Dy5s7e/vZ08fP39/e3Pvz48ubO3v72dPHz8D//wD58+fPAP//APvz48sD//8AAP8AHx8AAAAA/wD//wABAAD/AP//AP8AAP8A//8AgAAA/wD4+AAAACwsLCwsLCwsWFhYWLy8vLwWFhYWLy8vLwAwMFhYWFhYAAwMFhYWFhYCAgICAgICAsDBztHK2trV/wDnH/vl2oECgnKK0traasDAwMDAwMDAAgICAgUFBQXAwMDA4ODg4AABAQICAgICAICAwMDAwMBYWFhYWFhcXBYWFhYWFjYuXF4vLxMMAwACAhn17B788MXlZX27x358vYG9gRgAAABiZWV5p59+GMDAmL84Rz8PLl7cvHjwwAD//wA/AA8PD///AP8A//////8A/ADw8PAA/15+ADwALCwsLCwsLCwsADwAfgA8ACwsLCwsXv//AP//f38APwAf///+/gD8APgQABAQEBAQEBAQEBAQEBAQGBgYGBgYGBg4ODg4ODg4OCgQKBAoECgQODg4ODgAOAAMDAwMDAYHBx8/cGbGxsbG//8AGBgYGBj4/A5mY2NjY8bGxsbGw8PDGBgYGBgYGBhjY2NjY8PDw8NjY2MzMzMgw8bGxszMzAQPPwD/////AP//AP////8A8PwA/////wDw8PBwYGBgYA8PDw4GBgYGMDAwMDBg4OAA/wB+PBgYGCwsLCxeXl5eLCwsPBgYGBgYGDw8Qv//AP8A////AAD/PyBfv7+AQD8AwDCM4/g+DwAAAAAAwDCMwzDM8/z////j+D4PwzAMAwAAAAAAAAAA8v09DcEyDAD//wD/////////AP///vzg////AAAAAAD+/v4ABwcAAP///wDAwAAAcHBQd1dVdVcADwvv7+vr71V1V1V1V3cA7+vr7+/r7wB8XF1dXXxcXADgcPBwuPi4XFx8XFxcfABcfFwuPi4cAD8/P5+Px+MAGBgYGBgYGBgYGCwsXl6/vwEBAQEBAQEBv7G9vb29sb+AgICAgICAgL+/vb+/vb+/AQUFDQ0dHT2AoKCwsLi4vD19ff39/f39vL6+v7+/v7/9/f39/f39/b+/v7+/v7+//Pz8+fHixgD/ZgD/b+/fAERERERDTDLBQ00ywiQUCwggEAgEAgEAAJBQLyBAQL+AwrJMQyQo0hAiIiIiwjJMgwkK9AQCAv0BBAgQIECAAAAAAAAgAAAAAAABBgwePz9/PP9+HAOXlw8AgODw+Pz8vlxMiJy+vl5cGAcPHx8fDwfaWonBwYECDkwkIhAIBgEABwYCABx//zwePDw4EGCAAP////////////////7+/f///OOff5/j/P8/x/n++cc//////39/v///493j/////////+Pd4///Bx8/f3////8+f39/f39/PmB8fn5/f39/AH7//////35+gYGBgYGBfgAHP3//////AP////////8A4Pz+/////w=="
+  },
+  {
+   "address": 51627,
+   "length": 6116,
+   "what": "řetězce prvků a znaky, které tisknou",
+   "bytes": "f0BfX19AfwD/AP///wD/AP8B/f39Af8A4Ojo6Ojo6Ojo6Ojo6Ojo6Ojp6+vr4eAA/////////wD4/v////78AAAAAAB+////AAAAAAAA/v8AAAAAAAD8/p+1qrWqtZ+A/1WqVapV/wDHOP/HOP/HOMc5/8c5/8c5n6Cnp6enIB//AP////8A///HOP//ACIiAF5eXl4sLCwsJBg8ZmY8GP/HOf//ACIi///////////u/+7/7v/u/wDA8Pz+/38AEBAQMTFx9vYAAADAwMB5e/fw8fP3cLcA+/v7+/t78QAAAAMPP////wd//u7u/+7/wPz/7+7/7v8AAMD+///u/wAAAADw/+//AAAAAQ/+/v8GDz//7//v/4CAwODw/P//7//v/+//7/8HBwcHBwYGBmBgYGAAAAAAf0BfX0B/AAD/AP//AP8AAP4C+voC/gAA4ODg4OBgYGAGBgYGAAAAAN/Q398AAAAA/wD//wAAAAD7C/v7AAAAAAAAAAEDBgwA/+9vdzcbBwD///7+/PjgADBgwIAAAAAALCwsGBgsLCxeXl5eXl5+AAAAAAA/NwA3AAAAAPz8APw3Nzc3Nzc/APz8/Pz8/PwAvL+9vb+8eAD/AH4APDwYGBgYGBgYGBgYLCwsLF5eXl4DDxw7e3f3/98/////////wPD4/P7+//8A/348AAAAAAAAAA8fGBgYAAAA//8AAAAYGBj//xgYGAAAAPD4GBgY///A3t7e3t7////g7+zr6v///wD/AP8A////B/c311f//wN7e3t7e97e3t7e3t7e3t7e3t7A//8A/////wD//3t7e3t7A///e3t7e3t7e3vq6urq6urq6urr7O/g////AP8A/wD///9X1zf3B////1dXV1dXV1dXAwwTL19fv7/AMMj0+vr9/b+/X18vEwwD/f36+vTIMMAAAAMDAAMDAwAA//8CB/UHAAD//0Dgr+AAAMDAAMDAwAMDAwMDAwMDwMDAwMDAwMAAAAAAAAD/////AAAAAAAAAQAPOWdvz/+AAPD8/v7//xjDvb3DGBgYAAIBAQICBQUA/wB//PDCwRjnAP8AGBgAAP8A/h/vY6MAQICAQECgoAsLCwsLCwsLgICAjo6AgICBAgQYGCAgQQEBAXFxAQEB0NDQ0NDQ0NAFBQICAQEAAsHB8fx/AP8AQJjYAP8A/wCDQw8//gD/AKCgQECAgABABwcPDx4cOHDgwIAAAAAAAAcDAQAAAAAA4ODw8Hg4HA4AAAAAAAAAAP9/v8Dv5+jt////AP//AP///v0D9+cXt7e3t7e3t7e37e3t7e3t7e0YGCTb2yQYGMDAwGBwOB8HGBgYMHDgwAAHDx8HGjp3bwCAwADA4HCw//78APDgAIAIGBgQCBgYEAAAAHfuAAAAAPz8zMzMzMzMzMzMzMzMzMzMzMzM/PwAjN7z7e2tVpYWFhYWFhYWDMzOzM7OzM7M/38/AA8HAAEAPz8zMzMzMzNzM3NzM3MzMzMzMzMzMzMwecu3t7t5WFhYWFhYWFgwMzMzMzMzf392dnZ2dnZ2dgZ2dnZ2dnB2wKCw2AwMDAwMDAwM2LCgwAMFDRswMDAwMDAwMBsNBQNaWlpaWlpaWgMLCwMDCwsDwNDQwMDQ0MD+/gD///8A/v7+/v7+/v7+PGbb21oYGBgYGBjb21pmPP78+vbu3r5+/v379+/fv3/+7ubGxu7u/v+Av7+/v7+//wD/////////Af39/f39/b+/v///v7+/v7+/v7+/gP////////8A//39/f39/QH/xdXt7e3t1cX9/f39/f39/f//////////o6u3t7e3q6P9/f3///39/b+/v7+/v7+//wD//zxCPP////////9m/w8QFy8vIC5e/wD///8A9/f/AP///wDv7/AI6PT0BHR6Xl5dXUBfX7/39/f3AP///+/v7+8A////enq6ugD6+v2Au7u7u7u7gADv7+/v7+8AAPf39/f39wAB3d3d3d3dAb9fX0BdXV5e////APf39/f///8A7+/v7/36+gK6unp6Xi4gLy8XEA/39wD///8A/+/vAP///wD/enQE9PToCPAfGAMDDB8TLOBgAADg8JhYLCwsLCwsLCwsLCwsLCx2AP///wAAAAAAf4C/vry4sLz+Af19PR0NPby8vLy8v4B/PT09PT39Af5/gL+8vLy8vP4B/T09PT09vLC4vL6/gH89DR09ff0B/uDwGExGQkBAf/8A/+vr6+v//wD///////7/AP//////QEBAQEBAQEDr6+vr6+vrf/////////////////////6wsLCwsLCwsEBA4KDgoOBAAAAAP3//AP8AAAD///8A/wAAAACY+AD4//8Af39QXy///wD//wD///j5A/DvX79/sHBwcDCg4PAvFwsFAgIBAf///////39//v79+/v39/f////z/fLh4fD4/P7//39/AQECAgUbc39/f////////8DAwMDg+P7/v79fJxgHAAAcPBsXDx8fAADg8PjQgAAAAAcPHwsBAAA4PNjo8Pj4AH/37+/v7+/3/v////////93ezsdDwMAAP///////3+H/////////uH+/vz48MAAAPh/Pz8XFxsLH/78/Pj4+PALCwsLCwsLC/Dw8PDw8PDwAAAAAAAAAwcXFz1vAP////j4/P4A////AAAAAAAAwOAAf///////fwD///////8AAP7///////7//vz48ODAgAAAAAADBw8HAPjw4MCAgAAAPw8HAwEBAAAAAADA4PDgbv/a21vn5n+2/yZqamom/7b/I+or6yL//2fe0lrm/3b/aqIqqqr/uv4j7yP6I/+2wPD4/P7+//8AAAAAAAAAAAMPHz9/f///AP8AfgAYJBgkJCRCQkKBgQABAQECAgIEgQAAAAAAAAAAgICAQEBAIAAAAAABAQABBAQICAjQ0JgAACBQYSEhIiAgEBFSisgIAIDA4AAAAAAAAAADBAhxMiQkIsFRSKSAJElJUlKipAAUJKRDRoqVAQ48bgAAwCAcEgQEDgoEAAD/7W11OhwHAP/////////////+/vz44AAcGAAAAAAAAAAAEDhsbDgUBAQEBDRy4qIAABg0KhQsICISEhIKCgoASExOh4iQkAD7i8X+BQABAgME/P0BBfz8Af4GCBES/gUF/gYREgn8+QEGDxD+BQX+Bg8QB/z5Af5HEwoLDA0OFPz5ARUWF/4FGP5HGRob//uLwf5HTElGVPz9A09O/kT788/8/v4AAfz+AQID//vzz/5EBAX8/gEGB//7i8H+R0hFTFD8/QNPTv5E+/PP/P7+AAH8/gECA//7W83+Rgz8/wEM/P8BDPz/AQz8/wEM/P8BDPz/AQz8/wEM/P8BDPz/AQz8/wEM//tbx/5EBf0EBAYH/kb8+gEACgAK/kQICQb+Rvz5AQEKAQoACv5ECP5G/PkBAgoCCgEKAPz5AQMKAwoCCgH/+8vP/kMAAfz+AQL8/wEC/P8BA//7y8/+RAQE/PwBBAT8/AEEBPz8AQQE/PwBBAT+Qvz+AQQE/P4BBAT8/gEEBPwI+v5EBAT8AAEEBPwAAQQE/AABBAT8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"
+  },
+  {
+   "address": 57845,
+   "length": 30,
+   "what": "barva místnosti při stírání",
+   "bytes": "BUZGR0ZGREdGRkZGRkZGRkZGRkNGRkdEQ0dGRwVG"
+  }
+ ]
+}

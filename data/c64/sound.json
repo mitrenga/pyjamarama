@@ -1,0 +1,31 @@
+{
+ "note": "Zvuk verze C64 (C64-M6): hudba úvodu, kterou hraje obsluha IRQ $0AB4 – tabulka kmitočtů $0B82 / $0BA5 a tři seznamy not. Efekty hry jsou konstanty v kódu. tools/c64/dumpsound.py",
+ "tune": {
+  "period": 16422,
+  "frequencies": {
+   "address": 2946,
+   "count": 35,
+   "bytes": "AEenDHfpYeFo948w2o9OGO/Sw8PR7x9gtR6cMd+lh4ai3z4ABgYHBwcICAkJCgsLDA0ODg8QERITFRYXGRocHR8hIyUnKg=="
+  },
+  "tracks": [
+   {
+    "address": 3016,
+    "notes": 16,
+    "ticks": 160,
+    "bytes": "DQoSChYKEgoPChQKFwoUChEKFgoZChYKDwoUChcKFAr/"
+   },
+   {
+    "address": 3049,
+    "notes": 112,
+    "ticks": 1760,
+    "bytes": "AKAZFBsKHgoiFCAKIgoeFB0KHgobFBkSAAIZFBsKHgoiFCAKIgoeFB0KHgoZFAAUGRQbCh4KIhQgCiIKHhQdCh4KGxQZEgACGRQbCh4KIhQgCiIKHhQbCh0KHh4ACiIUIAoiCh4UHQoeChsUGQobCh4UIBQiFCAKIgoeFB0KHgobFBkKGwogFAAUGRQbCh4KIhQgCiIKHhQdCh4KGxQZEgACGRQbCh4KIhQgCiIKHhQbCh0KHigiFAACIhIgFAACIBIeFAACHhIgHgAKIhQAAiISIBQAAiASHhQAAh4SICj/"
+   },
+   {
+    "address": 3274,
+    "notes": 62,
+    "ticks": 1760,
+    "bytes": "FhQAAhYSFBQAAhQSEhQAAhISFCgGKAsoDSgLKAYoCygNKAsoBigLKA0oCygGKAsoDSgLKAYoCygNKAsoBigLKA0oCygGKAsoDSgLKAYoCygNKAsoFhQAAhYSFBQAAhQSEhQAAhISFCgWFAACFhIUFAACFBISFAACEhIUKP8="
+   }
+  ]
+ }
+}
