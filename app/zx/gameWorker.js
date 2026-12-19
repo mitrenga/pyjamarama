@@ -136,6 +136,9 @@ function reset() {
     memory: new Uint8Array(0x10000),
     // the last write to port `$FE`, bits 0-2
     border: 0,
+    // the test flight: {keys: the keys of every pass ('', 'R', 'RJ' …), at,
+    // speed}, or null
+    flight: null,
     seed: 0,
     // the state of the generator, 32 bits, never nought
     random: 1,
@@ -264,6 +267,8 @@ function frame(shot) {
     end: state.logic.end,
     // ★ the original's demo runs (`$F834`)
     demo: state.logic.demo,
+    // the passes of the test flight played so far, or null
+    flight: state.flight ? state.flight.at : null,
     // ★ `($E538)`, `($AB55)`, `($F16A)`, the steps `$84EF` (BCD)
     room: memory[0xE538],
     lives: memory[0xAB55],
@@ -290,6 +295,14 @@ function post(shot) {
   // sound when that is longer
   var tick = state.logic.arcade && state.queue.length === 0 && !state.logic.end ? state.arcadeMs : state.passMs;
   state.holdMs = Math.max(tick, shot.beeperT/T_PER_MS);
+  if (state.flight && state.flight.speed > 1 && state.flight.at < state.flight.keys.length) {
+    // a test flight that goes faster is silent: the sound is placed by the
+    // game's clock, and that keeps the real time
+    shot.sounds = [];
+    shot.beeper = [];
+    shot.beeperT = 0;
+    state.holdMs = tick/state.flight.speed;
+  }
   var message = frame(shot);
   postMessage(message, [message.screen.buffer]);
 } // post
@@ -320,6 +333,12 @@ function pass() {
         snapshot();
       }
     } else {
+      var flight = state.flight;
+      if (flight && flight.at < flight.keys.length) {
+        // ★ the test flight: the keys of this pass of the solved game
+        var keys = flight.keys[flight.at++];
+        controls = {left: keys.indexOf('L') >= 0, right: keys.indexOf('R') >= 0, jump: keys.indexOf('J') >= 0};
+      }
       logic.controls = controls;
       state.elapsed = 0;
       logic.pass();
@@ -394,7 +413,19 @@ function newGame(initData) {
     }
     state.arcadeMs = initData.arcadeMs;
   }
-  state.immortal = !!initData.immortal;
+  // the test flight (testFlightPage.php, tools/mkflight.mjs), or null: the
+  // keys as runs `[passes, keys, …]`, the bytes of the register R
+  var flight = initData.flight || null;
+  if (flight) {
+    var spread = [];
+    for (var r = 0; r < flight.keys.length; r += 2) {
+      for (var n = flight.keys[r]; n > 0; n--) {
+        spread.push(flight.keys[r+1]);
+      }
+    }
+    state.flight = {keys: spread, at: 0, speed: Math.max(1, flight.speed || 1)};
+  }
+  state.immortal = !!initData.immortal && !flight;
   // ★ the game's border is black (`$B2FC`)
   state.border = 0;
   var data = initData.data || {};
@@ -421,7 +452,8 @@ function newGame(initData) {
   // generator. The tools hand
   // over the bytes the original drew (`test.random`), used up first
   var test = initData.test || {};
-  var fed = (test.random || []).slice();
+  // — and a test flight those of its game
+  var fed = (flight ? flight.random : test.random || []).slice();
   logic.random = function() {
     return fed.length ? fed.shift() : randomByte();
   };
@@ -446,7 +478,10 @@ function newGame(initData) {
   };
   // ? `?devRoom=`: the game starts in another room (the tools; R-058)
   var room;
-  if (initData.room !== undefined && initData.room !== null) {
+  if (flight) {
+    // ★ the solved game starts where the original does
+    room = flight.room;
+  } else if (initData.room !== undefined && initData.room !== null) {
     room = Number(initData.room);
     if (!(room >= 0 && room < ROOMS) || room !== Math.floor(room)) {
       throw new Error('room has to be 0 to '+(ROOMS-1));
@@ -456,15 +491,15 @@ function newGame(initData) {
   // place, and bytes written before the room is built
   // ? `?devPoke=`: the same for the developer (R-058)
   var prepare = function() {
-    (initData.pokes || []).concat(test.pokes || []).forEach(function(pair) {
+    (flight ? [] : (initData.pokes || []).concat(test.pokes || [])).forEach(function(pair) {
       state.memory[pair[0] & 0xFFFF] = pair[1] & 0xFF;
     });
   };
-  if (initData.demo) {
+  if (initData.demo && !flight) {
     // ★ the original's demo (`$F80E`) over the memory as the tape left it:
     // every tick a pass of its loop `$F834`, a byte of its script
     logic.demoF80E();
-  } else if (test.x !== undefined && test.x !== null) {
+  } else if (!flight && test.x !== undefined && test.x !== null) {
     logic.startB301(room, test.x, test.y, prepare);
   } else if (room === undefined) {
     logic.startB301(undefined, undefined, undefined, prepare);
