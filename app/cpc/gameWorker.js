@@ -129,6 +129,9 @@ function reset() {
     pass: 0,
     // the 64 KB of the machine
     memory: new Uint8Array(0x10000),
+    // the test flight: {keys: the keys of every pass ('', 'R', 'RJ' …), at,
+    // speed}, or null
+    flight: null,
     seed: 0,
     // the state of the generator, 32 bits, never nought
     random: 1,
@@ -226,6 +229,8 @@ function frame() {
     // the loop of the game within the game runs; a screen of the end waits for a key
     arcade: !!state.renderer.arcade,
     end: state.renderer.end || null,
+    // the passes of the test flight played so far, or null
+    flight: state.flight ? state.flight.at : null,
     sounds: state.sounds,
     // how many of the pass's sounds had been made when this screen was taken
     soundCount: state.sounds.length,
@@ -291,7 +296,14 @@ function runPass() {
       logic.endKey();
     }
   } else {
-    logic.onKey = keyboard(readControls());
+    var held = readControls();
+    var flight = state.flight;
+    if (flight && flight.at < flight.keys.length) {
+      // ★ the test flight: the keys of this pass of its game
+      var keys = flight.keys[flight.at++];
+      held = {left: keys.indexOf('L') >= 0, right: keys.indexOf('R') >= 0, jump: keys.indexOf('J') >= 0};
+    }
+    logic.onKey = keyboard(held);
     if (logic.arcade) {
       tick = state.arcadeMs;
     }
@@ -359,6 +371,12 @@ function step() {
     var message = state.queue.shift();
     // how many screens of the pass are still to come
     message.queued = state.queue.length;
+    if (state.flight && state.flight.speed > 1 && state.flight.at < state.flight.keys.length) {
+      // a test flight that goes faster is silent: the sound is placed by
+      // the game's clock, and that keeps the real time
+      message.sounds = [];
+      message.holdMs /= state.flight.speed;
+    }
     // ★ where the screen is on the game's clock: its sounds are placed by it
     message.clock = state.clock;
     state.clock += message.holdMs;
@@ -425,7 +443,20 @@ function newGame(initData) {
     }
     state.arcadeMs = initData.arcadeMs;
   }
-  state.immortal = !!initData.immortal;
+  // the test flight (testFlightPage.php, tools/cpc/mkflight.mjs), or null:
+  // the keys as runs `[passes, keys, …]`, the bytes of the register R
+  var flight = initData.flight || null;
+  if (flight) {
+    var spread = [];
+    for (var r = 0; r < flight.keys.length; r += 2) {
+      for (var n = flight.keys[r]; n > 0; n--) {
+        spread.push(flight.keys[r+1]);
+      }
+    }
+    state.flight = {keys: spread, at: 0, speed: Math.max(1, flight.speed || 1)};
+    state.demo = false;
+  }
+  state.immortal = !!initData.immortal && !flight;
   var renderer = new GameRules(state.memory);
   ['cpc/rooms', 'cpc/sprites', 'cpc/panel', 'cpc/game'].forEach(function(key) {
     var file = data[key];
@@ -442,8 +473,9 @@ function newGame(initData) {
   var test = initData.test || {};
   // ? `?devRoom=`: the game starts in another room (the tools; R-058)
   // ? `?devPoke=`: bytes written into the original's data before the room is built
-  var pokes = (initData.pokes || []).concat(test.pokes || []);
-  if (initData.room !== undefined && initData.room !== null) {
+  // ★ a test flight is a game from the original's start
+  var pokes = flight ? [] : (initData.pokes || []).concat(test.pokes || []);
+  if (!flight && initData.room !== undefined && initData.room !== null) {
     var room = Number(initData.room);
     if (!(room >= 0 && room < ROOMS) || room !== Math.floor(room)) {
       throw new Error('room has to be 0 to '+(ROOMS-1));
@@ -452,7 +484,7 @@ function newGame(initData) {
   }
   // ★ the register R is the game's own generator, over the bytes the
   // original read (`test.random`, the tools), used up first
-  var fed = (test.random || []).slice();
+  var fed = (flight ? flight.random : test.random || []).slice();
   renderer.random = function() {
     var own = randomByte();
     return fed.length ? fed.shift() & 0xFF : own;
@@ -470,8 +502,8 @@ function newGame(initData) {
     renderer.demo3509();
   } else {
     // the tools: a record of the game without the enemies (CPC-M3)
-    renderer.enemies = test.enemies !== false;
-    renderer.game33D0({pokes: pokes, late: test.late});
+    renderer.enemies = flight ? true : test.enemies !== false;
+    renderer.game33D0({pokes: pokes, late: flight ? undefined : test.late});
   }
   renderer.calls.length = 0;
 } // newGame

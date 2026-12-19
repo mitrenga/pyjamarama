@@ -135,6 +135,7 @@ modelu jen zprávy poslední relace.
 | `immortal` | ? `true` (`?devImmortal=1`): sklenice mléka se po každém průchodu vyprázdní, život se neztrácí (★ balon místnosti 0 bere život přímo, mimo sklenici – ten se ztrácí i tak) |
 | `pokes` | ? dvojice `[adresa, bajt]` zapsané do dat po startu hry před vstupem do místnosti (`?devPoke=34:1,8A78:1F`, šestnáctkově) |
 | `test` | jen nástroje – start jako záznam originálu: `x`, `y` (Wally, `$13` / `$14`), `pokes`, `random` (pole bajtů místo generátoru) |
+| `flight` | test flight (`?testFlight`, `testFlightPage.php` → `window.appIconSprite` → `GameModel`): celá dohraná hra od startu originálu z `tools/c64/mkflight.mjs` – `{room, keys, random, speed, source, passes, outcome}`. `keys` = průchody jako běhy `[počet, klávesy, …]` s písmeny `L`, `R`, `J`; `random` = bajty řádku rastru místo `test.random`; `room` = místnost startu záznamu. Dokud průchody letu nedojdou, bere průchod klávesy z letu místo ovládání hráče; `room`, `immortal`, `pokes`, `demo` a `test` se neberou. `speed` > 1 (`?speed=N`, 1–32): každý snímek stojí `holdMs / speed` a je beze zvuku. Obrazovky konce odklepává hráč. Snímek nese `flight` = kolik průchodů letu proběhlo (jinak `null`) |
 
 ## Worker → model
 

@@ -3,7 +3,7 @@
  * Data pro test flight verze ZX: celá dohraná hra od startu originálu jako
  * vstupy workeru.
  *
- *   ./tools/mkflight.mjs [--out testFlight.json]
+ *   ./tools/mkflight.mjs [--out testFlightPage.php]
  *
  * Bere záznam `fullgame` (`build/entities/fullgame.json` –
  * `tools/mkfullgame.py` našel klávesy, `tools/traceentities.py` je nahrál
@@ -14,6 +14,9 @@
  * v atrapě workeru, `initData.flight`): poslední obraz každého průchodu
  * musí nést videopaměť originálu bajt po bajtu a po posledním průchodu musí
  * přijít obrazovky konce a `gameOver` s výhrou.
+ *
+ * Data jdou rovnou do stránky `testFlightPage.php` (konstanta `FLIGHTS`,
+ * `tools/flightPage.mjs`), jiný soubor let nemá.
  *
  * Tvar (`testFlightPage.php` ho schová do `appIconSprite`,
  * `app/zx/WORKER-PROTOCOL.md`, `flight`):
@@ -26,6 +29,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import {writeFlight} from './flightPage.mjs';
 import url from 'node:url';
 import vm from 'node:vm';
 
@@ -59,7 +63,7 @@ function newWorker() {
 function main() {
   const args = process.argv.slice(2);
   const arg = (name, value) => (args.includes(name) ? args[args.indexOf(name)+1] : value);
-  const out = path.resolve(ROOT, arg('--out', 'testFlight.json'));
+  const out = path.resolve(ROOT, arg('--out', 'testFlightPage.php'));
   if (!fs.existsSync(path.join(ROOT, RECORD))) {
     console.error(`chybí ${RECORD} – spusť ./tools/traceentities.py fullgame`);
     process.exit(1);
@@ -134,7 +138,7 @@ function main() {
   }
   if (!over || over.won !== record.won) { fail('po obrazovkách konce '+JSON.stringify(over)+', originál výhra '+record.won); }
 
-  fs.writeFileSync(out, JSON.stringify(flight)+'\n');
+  writeFlight(out, 'zx', flight);
   console.log(`mkflight: ${record.name}, ${played} průchodů → ${over.won ? 'výhra' : 'konec'} ${over.percent} %, ${over.steps} kroků, `
               +`videopaměť po ${compared} průchodech / 0 rozdílů, ${keys.length/2} běhů kláves, ${random.length} bajtů náhody `
               +`→ ${path.relative(ROOT, out)}`);

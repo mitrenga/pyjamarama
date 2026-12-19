@@ -5,6 +5,7 @@ const { CPCColor } = await import('../svision/js/platform/canvas2D/cpc/cpcColor.
 const { Tool } = await import('../svision/js/tool.js?ver='+window.srcVersion);
 const { GameAreaEntity } = await import('./gameAreaEntity.js?ver='+window.srcVersion);
 const { ScreenLayout } = await import('./screenLayout.js?ver='+window.srcVersion);
+const { SpriteTool } = await import('../svision/js/spriteTool.js?ver='+window.srcVersion);
 // begin code
 
 /**
@@ -157,7 +158,11 @@ export class GameModel extends AbstractModel {
     GameModel.DATA_FILES.forEach((key) => {
       gameData[key] = files[key];
     });
-    this.app.startWorkerSession({headless: false, seed: seed, passMs: ScreenLayout.PASS_MS, arcadeMs: ScreenLayout.ARCADE_MS, room: room === null ? null : Number(room), immortal: immortal !== null && immortal != '0', pokes: pokes, data: gameData});
+    // the test flight (testFlightPage.php): its script sets this.flight —
+    // a game of the original played by itself (tools/cpc/mkflight.mjs)
+    this.flight = null;
+    SpriteTool.scriptedSprite(this, this.app.appIconSprite);
+    this.app.startWorkerSession({headless: false, seed: seed, passMs: ScreenLayout.PASS_MS, arcadeMs: ScreenLayout.ARCADE_MS, room: room === null ? null : Number(room), immortal: immortal !== null && immortal != '0', pokes: pokes, flight: this.flight, data: gameData});
     this.sendControls();
   } // initData
 

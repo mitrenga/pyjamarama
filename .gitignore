@@ -20,7 +20,6 @@ source/
 
 # test flight: local only
 /testFlightPage.php
-/testFlight.json
 
 # notes and settings for working with Claude
 CLAUDE.md

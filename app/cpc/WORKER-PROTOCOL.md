@@ -126,6 +126,7 @@ programu, stav titulky `$34E5` a start ukázky `$3509`; průchod je smyčka
 | `data` | datové soubory hry: `{'cpc/rooms', 'cpc/sprites', 'cpc/panel', 'cpc/game'}`; bez nich zpráva `error` |
 | `demo` | `true`: ukázková hra originálu místo hry |
 | `test` | nástroje: `random` = bajty registru R, které četl originál; start hry jako záznam – `pokes` = zápisy `[adresa, bajt]` před stavbou místnosti (`$340A`), `late` = před kreslením Wallyho (`$341C`); `enemies` = false: hra bez nepřátel (CPC-M3) |
+| `flight` | test flight (`?testFlight`, `testFlightPage.php` → `window.appIconSprite` → `GameModel`): hra od startu originálu do konce z `tools/cpc/mkflight.mjs` – `{keys, random, speed, source, passes, outcome}`. `keys` = průchody jako běhy `[počet, klávesy, …]` s písmeny `L`, `R`, `J`; `random` = bajty registru R místo `test.random`. Let je celá dohraná hra `fullgame` (`tools/cpc/mkfullgame.py`, 9 474 průchodů do závěru); ★ klávesy letu jsou to, co hra viděla z `KM TEST KEY`. Dokud průchody letu nedojdou, bere průchod klávesy z letu místo ovládání hráče; `room`, `immortal`, `pokes`, `demo` a `test` se neberou. `speed` > 1 (`?speed=N`, 1–32): každý snímek stojí `holdMs / speed` a je beze zvuku. Obrazovky konce odklepává hráč. Snímek nese `flight` = kolik průchodů letu proběhlo (jinak `null`) |
 | `room` | ? start v jiné místnosti, 0–29 (`?devRoom=`, nástroje): zapíše se do `$4456` před stavbou místnosti |
 
 ## Worker → model

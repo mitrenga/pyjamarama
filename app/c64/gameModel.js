@@ -5,6 +5,7 @@ const { C64Color } = await import('../svision/js/platform/canvas2D/c64/c64Color.
 const { Tool } = await import('../svision/js/tool.js?ver='+window.srcVersion);
 const { GameAreaEntity } = await import('./gameAreaEntity.js?ver='+window.srcVersion);
 const { ScreenLayout } = await import('./screenLayout.js?ver='+window.srcVersion);
+const { SpriteTool } = await import('../svision/js/spriteTool.js?ver='+window.srcVersion);
 // begin code
 
 /**
@@ -159,7 +160,11 @@ export class GameModel extends AbstractModel {
     // (`$23`, `$24`), the flags (`$8A70`-`$8A7A`) …
     var pokes = String(Tool.devParam('devPoke', '') || '').split(',').map((item) => item.split(':').map((part) => parseInt(part, 16)))
       .filter((pair) => pair.length == 2 && pair[0] >= 0 && pair[1] >= 0);
-    this.app.startWorkerSession({headless: false, seed: seed, passMs: ScreenLayout.PASS_MS, room: room === null ? null : Number(room), immortal: immortal !== null && immortal != '0', pokes: pokes, data: files});
+    // the test flight (testFlightPage.php): its script sets this.flight —
+    // a game of the original played by itself (tools/c64/mkflight.mjs)
+    this.flight = null;
+    SpriteTool.scriptedSprite(this, this.app.appIconSprite);
+    this.app.startWorkerSession({headless: false, seed: seed, passMs: ScreenLayout.PASS_MS, room: room === null ? null : Number(room), immortal: immortal !== null && immortal != '0', pokes: pokes, flight: this.flight, data: files});
     this.sendControls();
   } // initData
 
