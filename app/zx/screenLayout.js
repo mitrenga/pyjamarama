@@ -39,24 +39,12 @@ export const ScreenLayout = {
   LOCK_BITS: 0x2C,
   LOCK_ATTRIBUTE: 0x46,
 
-  // ? a trial (the operator, 2026-12-14): Wally's layer is XORed over the
-  // scenery as the original does it — he makes holes where he crosses it —
-  // and still keeps his own yellow, the cells under him are not recoloured.
-  // **To go back: false** — he is then laid over the scenery (OR), no holes.
-  WALLY_XOR: true,
-
-  // ? the enemies and the devices of the rooms are XORed over the scenery
-  // too (the operator, 2026-12-14), each in one colour — that of the cells
-  // it is in right now. **To go back: false** — laid over it (OR).
-  SPRITES_XOR: true,
-
-  // ? the colour of the enemies and devices (the operator, 2026-12-14):
-  // as in the original — every point in the ink and BRIGHT of the cell it
-  // is in, so a sprite across two cells has two colours. **In the rooms
-  // listed here the attribute effect is taken away**: the whole sprite has
-  // the colour most of the cells under it have right now. The numbers are
-  // decimal, as the readout in the border shows them. Wally lying keeps
-  // his yellow everywhere.
+  // ? the colour of the enemies and devices: their own, always the same
+  // (GameLogic.SPRITE_COLOURS, the operator 2026-12-19). A sprite that
+  // table does not know is coloured as in the original — every point in
+  // the ink and BRIGHT of the cell it is in — except in the rooms listed
+  // here, where it has the colour most of the cells under it have right
+  // now. The numbers are decimal, as the readout in the border shows them.
   // ★ Room 29: the bars of the magnetic lock are no sprites — the original
   // XORs them line by line into the bitmap (`$E746`) and they go green
   // where they cross the steps. Listed here, they keep their yellow.

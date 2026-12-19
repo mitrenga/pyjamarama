@@ -164,7 +164,15 @@ class GameLogic extends RoomRenderer {
       result[at+2] = (key >> 16) & 0xFF;
       // ★ bit 7 marks a colour taken from the cells: the display may then
       // colour the sprite cell by cell instead (ScreenLayout.SINGLE_COLOUR_ROOMS)
-      result[at+3] = colour === null ? logic.colourAt(key & 0xFF, (key >> 8) & 0xFFFF) | 0x80 : colour;
+      if (colour === null) {
+        // ? its own colour, always the same (GameLogic.SPRITE_COLOURS); a
+        // sprite the table does not know has the colour of its cells
+        colour = GameLogic.ownColour(memory[0xE538], sprite);
+        if (colour === undefined) {
+          colour = logic.colourAt(key & 0xFF, (key >> 8) & 0xFFFF) | 0x80;
+        }
+      }
+      result[at+3] = colour;
       result.set(memory.subarray(0x91EB+sprite*32, 0x91EB+sprite*32+32), at+4);
       at += 36;
     });
@@ -1332,6 +1340,40 @@ class GameLogic extends RoomRenderer {
   } // passB33F
 
 } // GameLogic
+
+/**
+ * ? The own colours of the enemies and the devices of the rooms for
+ * COLOURS: NO CLASH (the operator, 2026-12-19): the sprite's number in hex
+ * -> the attribute, ink and BRIGHT. ★ The original gives them no colour:
+ * they take the ink of the cells they cross. The table is the remake's:
+ * tools/spritecolours.mjs fills it with the colour each sprite is in most
+ * often in the original's pictures, and it may be changed by hand.
+ *
+ * The keys, the first one found counts (the room in decimal, as the
+ * readout in the border shows it): `'room:SPRITE'`, `'SPRITE'` — so a
+ * sprite may have another colour in one room: `'25:7B': 0x44`.
+ */
+GameLogic.SPRITE_COLOURS = {
+  '72': 0x05, '73': 0x46, '74': 0x46, '75': 0x46, '76': 0x46, '77': 0x46, '78': 0x46, '79': 0x46,
+  '7A': 0x46, '7B': 0x47, '7C': 0x47, '7D': 0x47, '7E': 0x47, '7F': 0x46, '80': 0x46, '81': 0x05,
+  '82': 0x05, '83': 0x05, '84': 0x05, '85': 0x05, '8D': 0x46, '8E': 0x46, '8F': 0x46, '90': 0x46,
+  '91': 0x46, '92': 0x46, '93': 0x46, '94': 0x46, '95': 0x46, '96': 0x46, '97': 0x46, '98': 0x46,
+  '99': 0x46, '9A': 0x46, 'AD': 0x46, 'AE': 0x46, 'AF': 0x46, 'B0': 0x46, 'B1': 0x46, 'B2': 0x46,
+  'B3': 0x46, 'B4': 0x46, 'B5': 0x46, 'B6': 0x46, 'B7': 0x46, 'B8': 0x46, 'B9': 0x46, 'BA': 0x46,
+  'BB': 0x46, 'BC': 0x46, 'BD': 0x46, 'BE': 0x46, 'C7': 0x46
+};
+/**
+ * ? The own colour of a sprite ({@link GameLogic.SPRITE_COLOURS}).
+ * @param {number} room - `($E538)`.
+ * @param {number} sprite
+ * @returns {number|undefined} The attribute, or undefined when it has none.
+ */
+GameLogic.ownColour = function(room, sprite) {
+  var table = GameLogic.SPRITE_COLOURS;
+  var name = sprite.toString(16).toUpperCase();
+  var own = table[room+':'+name];
+  return own !== undefined ? own : table[name];
+};
 
 if (typeof self !== 'undefined') { self.GameLogic = GameLogic; }
 if (typeof module !== 'undefined' && module.exports) { module.exports = GameLogic; }

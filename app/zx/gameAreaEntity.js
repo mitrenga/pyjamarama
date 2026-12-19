@@ -28,13 +28,12 @@ const { ScreenLayout } = await import('./screenLayout.js?ver='+window.srcVersion
  * ? **The enemies and the devices of the rooms likewise** (the operator,
  * 2026-12-14). ★ The original XORs their sprites in with no colour at all:
  * they take the ink of the cells they cross, cell by cell. With COLOURS:
- * NO CLASH the display takes them out too (`frame.sprites`) and XORs each back
- * in through the ink plane, **coloured as in the original** — every point
- * in the ink and BRIGHT of its cell; only the cells under Wally count as
- * they were before he made them yellow. **In the rooms of
- * ScreenLayout.SINGLE_COLOUR_ROOMS the attribute effect is taken away**:
- * the whole sprite has the colour most of its cells have right now
- * (GameLogic.colourAt). Wally lying,
+ * NO CLASH the display takes them out too (`frame.sprites`) and lays each
+ * back over the scenery through the ink plane, **in a colour of its own,
+ * always the same** (GameLogic.SPRITE_COLOURS — the operator, 2026-12-19;
+ * a sprite that table does not know is coloured by its cells as before,
+ * ScreenLayout.SINGLE_COLOUR_ROOMS). Nothing is XORed in the display any
+ * more: neither Wally nor the sprites make holes in the scenery. Wally lying,
  * rising after a life is lost and coming back is of that layer too, in his
  * yellow. The game within the game is left as it is — it has no scenery.
  */
@@ -101,9 +100,8 @@ export class GameAreaEntity extends ZXVideoRAMEntity {
     for (i = 0; i < bars.length; i++) {
       this.videoRAM.pokeOffset(bars[i], ScreenLayout.LOCK_BITS, 'xor');
     }
-    // the sprites of the layer into the scenery, each in its colour:
-    // ? ScreenLayout.SPRITES_XOR — XORed in as in the original, or laid over
-    var spritesMode = ScreenLayout.SPRITES_XOR ? 'xor' : 'or';
+    // the sprites of the layer laid over the scenery, each in its colour
+    // (? no XOR as in the original: no holes — the operator, 2026-12-19)
     for (k = 0; k < enemies.length; k++) {
       // ★ bit 7: the colour is the cells' (GameLogic.layeredShown)
       var byCells = (enemies[k].colour & 0x80) !== 0 && !singleColour;
@@ -115,15 +113,13 @@ export class GameAreaEntity extends ZXVideoRAMEntity {
           var attribute = screen[ScreenLayout.ATTRIBUTES+((at >> 3) & 0x300)+(at & 0xFF)];
           this.videoRAM.setPen(attribute & 0x47);
         }
-        this.videoRAM.pokeOffset(at, enemies[k].bytes[i].bits, spritesMode);
+        this.videoRAM.pokeOffset(at, enemies[k].bytes[i].bits, 'or');
       }
     }
     // and Wally over them, in his own
-    // ? ScreenLayout.WALLY_XOR: XORed in as in the original, or laid over
-    var mode = ScreenLayout.WALLY_XOR ? 'xor' : 'or';
     this.videoRAM.setPen(ScreenLayout.WALLY_ATTRIBUTE);
     for (i = 0; i < layer.length; i++) {
-      this.videoRAM.pokeOffset(layer[i].offset, layer[i].bits, mode);
+      this.videoRAM.pokeOffset(layer[i].offset, layer[i].bits, 'or');
     }
     this.videoRAM.setPen(null);
     this.invalidate();
