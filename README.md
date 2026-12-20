@@ -30,7 +30,7 @@ a percentage; the hall of fame takes the percentage.
 
 - **ZX Spectrum 48K** — the sound is the beeper, write by write to the port
   in T states of the Z80. Wally, the enemies and the devices are drawn as a
-  layer of their own colour (`COLOURS: TRUE / ORIGINAL` in SETTINGS >
+  layer of their own colour (`COLOURS: NO CLASH / ORIGINAL` in SETTINGS >
   DISPLAY).
 - **Commodore 64** — a hires bitmap with hardware sprites; the original
   only writes to the SID and the chip plays by itself, and so does the
