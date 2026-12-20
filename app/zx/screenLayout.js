@@ -28,6 +28,8 @@ export const ScreenLayout = {
 
   // ★ `$AEF8`: the cells under Wally are made `$46`, bright yellow on black
   WALLY_ATTRIBUTE: 0x46,
+  // ? the ink of Wally's silhouette (GameAreaEntity.silhouette): black
+  SILHOUETTE_ATTRIBUTE: 0x00,
 
   // ★ `$E746`, the magnetic lock of room 29: bars of `$2C` in six columns
   // from column 17 (the table `$906B` starts at column 2), from the line

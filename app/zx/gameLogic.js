@@ -68,6 +68,9 @@ class GameLogic extends RoomRenderer {
     // and where), or null when he is rubbed out: for the display, which
     // shows him as a layer of his own (ZADANI chap. 10/3)
     this.shown = null;
+    // ? the cells printed over him since he was drawn (the balloon of
+    // room 0, GameRules.balloonE9B6), or null
+    this.covered = null;
     // ★ `$BE35`: the last life is gone (`JP $B293`)
     this.gameOver = false;
     // the sprites the display shows as a layer of their own, as they are in
@@ -146,7 +149,9 @@ class GameLogic extends RoomRenderer {
   /**
    * The sprites of the layer as they are in the video memory right now:
    * 36 bytes a sprite — x, the line (a word), the colour (bit 7: taken
-   * from the cells it is in) and the 32 bytes of the sprite (`$91EB`).
+   * from the cells it is in; bit 5: shown with a silhouette, bit 4: none
+   * of it under the sprite) and the 32
+   * bytes of the sprite (`$91EB`).
    * @returns {Uint8Array|null} Null when there are none.
    */
   layeredShown() {
@@ -157,7 +162,23 @@ class GameLogic extends RoomRenderer {
     var result = new Uint8Array(this.layered.size*36);
     var at = 0;
     var logic = this;
+    // ? the enemies and the devices first, Wally's own figures (lying,
+    // rising, coming back — a colour given) after them: he is in front,
+    // whichever the room's routine drew last (the fire of room 28 goes on
+    // burning while he lies and rises)
+    var order = [];
     this.layered.forEach(function(colour, key) {
+      if (colour === null) {
+        order.push(key);
+      }
+    });
+    this.layered.forEach(function(colour, key) {
+      if (colour !== null) {
+        order.push(key);
+      }
+    });
+    order.forEach(function(key) {
+      var colour = logic.layered.get(key);
       var sprite = Math.floor(key/0x1000000);
       result[at] = key & 0xFF;
       result[at+1] = (key >> 8) & 0xFF;
@@ -170,6 +191,14 @@ class GameLogic extends RoomRenderer {
         colour = GameLogic.ownColour(memory[0xE538], sprite);
         if (colour === undefined) {
           colour = logic.colourAt(key & 0xFF, (key >> 8) & 0xFFFF) | 0x80;
+        }
+      }
+      // ? bit 5: the sprite has a silhouette (GameLogic.SILHOUETTES)
+      if (GameLogic.silhouette(memory[0xE538], sprite)) {
+        colour |= 0x20;
+        // ? bit 4: none of it under the sprite's lowest line
+        if (GameLogic.STANDING.indexOf(sprite.toString(16).toUpperCase()) >= 0) {
+          colour |= 0x10;
         }
       }
       result[at+3] = colour;
@@ -407,8 +436,9 @@ class GameLogic extends RoomRenderer {
    * him as a layer of his own (ZADANI chap. 10/3): where he is, the 64
    * bytes of his two sprites (`$91EB`) and the 15 attributes the original
    * keeps from under him (`$AE2B`).
-   * @returns {Object|null} {x, y, sprites, attributes}, or null when he is
-   *          not drawn.
+   * @returns {Object|null} {x, y, sprites, attributes, hidden}, or null
+   *          when he is not drawn; `hidden` (when there is any) the cells
+   *          something was printed over him in.
    */
   wallyShown() {
     var shown = this.shown;
@@ -419,7 +449,13 @@ class GameLogic extends RoomRenderer {
     var sprites = new Uint8Array(64);
     sprites.set(memory.subarray(0x91EB+shown.top*32, 0x91EB+shown.top*32+32), 0);
     sprites.set(memory.subarray(0x91EB+shown.bottom*32, 0x91EB+shown.bottom*32+32), 32);
-    return {x: shown.x, y: shown.y, sprites: sprites, attributes: memory.slice(0xAE2B, 0xAE2B+15)};
+    var wally = {x: shown.x, y: shown.y, sprites: sprites, attributes: memory.slice(0xAE2B, 0xAE2B+15)};
+    // ? the cells printed over him since (the balloon of room 0): he is
+    // not in them any more — row * 32 + column
+    if (this.covered && this.covered.size > 0) {
+      wally.hidden = Array.from(this.covered);
+    }
+    return wally;
   } // wallyShown
 
   /**
@@ -1373,6 +1409,31 @@ GameLogic.ownColour = function(room, sprite) {
   var name = sprite.toString(16).toUpperCase();
   var own = table[room+':'+name];
   return own !== undefined ? own : table[name];
+};
+
+/**
+ * ? The sprites shown with a silhouette with COLOURS: NO CLASH (the
+ * operator, 2026-12-20): black behind them and a point round them
+ * (GameAreaEntity.silhouette). ★ The original has no masks. The keys as
+ * those of GameLogic.SPRITE_COLOURS: 'room:SPRITE' (the room in decimal,
+ * the sprite in hex) or 'SPRITE'. ★ The axe turning across the rooms 5,
+ * 10, 18, 21 and 29, the sprites `$B3`–`$BA`; the lying Wally rising after a
+ * life is lost, `$4D` and `$4E`; the ghosts `$BB`–`$BE` of rooms 22 and 23; the arrows `$90`–`$92` of rooms 4, 8 and 19; the ghosts `$93`–`$98` going up and
+ * down in rooms 2, 11, 12, 14 and 17; the chickens `$7B`–`$7E` of room 3; the falling drops `$72` of room 28 (not its
+ * fire: Wally lies and rises in front of it anyway).
+ */
+GameLogic.SILHOUETTES = ['B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'BA', '4D', '4E', '72',
+                         'BB', 'BC', 'BD', 'BE', '90', '91', '92',
+                         '93', '94', '95', '96', '97', '98', '7B', '7C', '7D', '7E'];
+/**
+ * ? The sprites of GameLogic.SILHOUETTES whose silhouette has no points
+ * under their lowest line — they stand on something it would blacken
+ * (Wally himself likewise). None for now.
+ */
+GameLogic.STANDING = [];
+GameLogic.silhouette = function(room, sprite) {
+  var name = sprite.toString(16).toUpperCase();
+  return GameLogic.SILHOUETTES.indexOf(room+':'+name) >= 0 || GameLogic.SILHOUETTES.indexOf(name) >= 0;
 };
 
 if (typeof self !== 'undefined') { self.GameLogic = GameLogic; }

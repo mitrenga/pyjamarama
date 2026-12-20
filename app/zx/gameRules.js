@@ -383,6 +383,10 @@ class GameRules extends GameLogic {
       for (var b = 0; b < 7; b++) {
         if (col < 0x20) {
           this.charC100(memory[characters], row, col, 0x05);
+          // ? what the balloon printed over is not Wally's any more
+          if (this.covered) {
+            this.covered.add(row*32+col);
+          }
         }
         row = (row+1) & 0xFF;
         characters++;
@@ -403,6 +407,9 @@ class GameRules extends GameLogic {
       memory[0xE9B5]--;
       return;
     }
+    // ? the cells the balloon prints over, for the display: ★ it is whole
+    // characters, Wally under them is gone for good (GameLogic.wallyShown)
+    this.covered = new Set();
     for (var i = 0; i < 0x26; i++) {
       var col = memory[0xF175];
       memory[0xF175] = (col+1) & 0xFF;
@@ -416,6 +423,7 @@ class GameRules extends GameLogic {
     memory[0xE9B5] = 0xC8;
     // the wipe takes the picture with Wally in it
     this.shown = null;
+    this.covered = null;
     this.wipeE21B();
     this.roomE539();
     this.returnBE14();

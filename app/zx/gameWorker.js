@@ -96,6 +96,10 @@ var SCREEN_LENGTH = 6912;
 
 // ★ 30 rooms (`$8D2E`)
 var ROOMS = 30;
+// ? `?devRoom=`: the room's variables as the way into a room sets them
+// (`$E9F5`, GameLogic.changeE9F5) — the start of a game does not
+var ROOM_VARIABLES = [[0xF175, 0], [0xF167, 0], [0xF177, 0], [0xF176, 0], [0xE745, 1],
+                      [0xF23C, 0x30], [0xF166, 0x30], [0xE9B5, 0xC8]];
 
 // the data files the memory is filled with; the sound's come first (the
 // bytes of the noise the game itself does not use)
@@ -506,7 +510,21 @@ function newGame(initData) {
   } else {
     // ★ where Wally comes back in that room after a life is lost
     // (`$C058`, `$C032`): a place he can stand at
-    logic.startB301(room, state.memory[0xC058+room], state.memory[0xC032+room], prepare);
+    // ★ the start of a game leaves the room's variables as they are — the
+    // original sets them on the way into a room (`$E9F5`) and never starts
+    // in a room that needs them. Left at zero, the bars of the lock of
+    // room 29 would go from the top of the screen, not from the line `$30`
+    logic.startB301(room, state.memory[0xC058+room], state.memory[0xC032+room], function() {
+      ROOM_VARIABLES.forEach(function(pair) {
+        state.memory[pair[0]] = pair[1];
+      });
+      // ★ and the room's colour: the wipe on the way in gives it to the
+      // attributes of rows 5-23 (`$E21B`, the table `$E1F5`) — the start
+      // of a game leaves them the `$46` of the cleared screen, right only
+      // for the rooms that are yellow (room 3 is white, room 28 cyan)
+      state.memory.fill(state.memory[0xE1F5+room], 0x58A0, 0x58A0+0x260);
+      prepare();
+    });
   }
   snapshot();
 } // newGame

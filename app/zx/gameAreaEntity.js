@@ -36,6 +36,10 @@ const { ScreenLayout } = await import('./screenLayout.js?ver='+window.srcVersion
  * more: neither Wally nor the sprites make holes in the scenery. Wally lying,
  * rising after a life is lost and coming back is of that layer too, in his
  * yellow. The game within the game is left as it is — it has no scenery.
+ *
+ * ? **Wally covers what is behind him** (the operator, 2026-12-20): his
+ * silhouette — his shape a point wider all round, filled — is shown black
+ * under him ({@link GameAreaEntity.silhouette}); COLOURS: NO CLASH only.
  */
 export class GameAreaEntity extends ZXVideoRAMEntity {
 
@@ -65,7 +69,18 @@ export class GameAreaEntity extends ZXVideoRAMEntity {
       return;
     }
     var wally = data.wally;
-    var layer = wally ? GameAreaEntity.layer(wally) : [];
+    // ? the cells printed over Wally (the balloon of room 0 — whole
+    // characters, as the original): he is gone from them, the balloon is
+    // in front of what is left of him
+    var hidden = {};
+    (wally && wally.hidden ? wally.hidden : []).forEach(function(cell) {
+      hidden[cell] = true;
+    });
+    var visible = function(item) {
+      // the cell a byte of the bitmap is in: row * 32 + column
+      return !hidden[((item.offset >> 3) & 0x300)+(item.offset & 0xFF)];
+    };
+    var layer = wally ? GameAreaEntity.layer(wally).filter(visible) : [];
     var enemies = data.sprites ? GameAreaEntity.spriteLayers(data.sprites) : [];
     var screen = data.screen;
     var i, k;
@@ -88,7 +103,7 @@ export class GameAreaEntity extends ZXVideoRAMEntity {
       for (var row = 0; row < rows; row++) {
         for (var col = 0; col < 3; col++) {
           var offset = cell+row*ScreenLayout.COLS+col;
-          if (offset < screen.length) {
+          if (offset < screen.length && !hidden[offset-ScreenLayout.ATTRIBUTES]) {
             screen[offset] = wally.attributes[row*3+col];
           }
         }
@@ -102,19 +117,45 @@ export class GameAreaEntity extends ZXVideoRAMEntity {
     }
     // the sprites of the layer laid over the scenery, each in its colour
     // (? no XOR as in the original: no holes — the operator, 2026-12-19)
-    for (k = 0; k < enemies.length; k++) {
-      // ★ bit 7: the colour is the cells' (GameLogic.layeredShown)
-      var byCells = (enemies[k].colour & 0x80) !== 0 && !singleColour;
-      this.videoRAM.setPen(enemies[k].colour & 0x7F);
-      for (i = 0; i < enemies[k].bytes.length; i++) {
-        var at = enemies[k].bytes[i].offset;
-        if (byCells) {
-          // the ink and BRIGHT of the cell this byte of the bitmap is in
-          var attribute = screen[ScreenLayout.ATTRIBUTES+((at >> 3) & 0x300)+(at & 0xFF)];
-          this.videoRAM.setPen(attribute & 0x47);
+    // ? bit 5 of the colour: black behind the sprite and a point round
+    // it, laid just before the sprite — so it covers the sprites before
+    // it too (the lying Wally over the fire). Sprites side by side (his
+    // two halves) are one shape with one silhouette.
+    var groups = GameAreaEntity.groups(enemies);
+    for (var g = 0; g < groups.length; g++) {
+      var group = groups[g];
+      if ((enemies[group[0]].colour & 0x20) !== 0) {
+        var parts = [];
+        for (i = 0; i < group.length; i++) {
+          parts.push({x: enemies[group[i]].x, y: enemies[group[i]].y, sprites: data.sprites, from: group[i]*36+4, lines: 16});
         }
-        this.videoRAM.pokeOffset(at, enemies[k].bytes[i].bits, 'or');
+        var shape = GameAreaEntity.silhouette(parts, (enemies[group[0]].colour & 0x10) !== 0);
+        this.videoRAM.setPen(ScreenLayout.SILHOUETTE_ATTRIBUTE);
+        for (i = 0; i < shape.length; i++) {
+          this.videoRAM.pokeOffset(shape[i].offset, shape[i].bits, 'or');
+        }
       }
+      for (var m = 0; m < group.length; m++) {
+        k = group[m];
+        // ★ bit 7: the colour is the cells' (GameLogic.layeredShown)
+        var byCells = (enemies[k].colour & 0x80) !== 0 && !singleColour;
+        this.videoRAM.setPen(enemies[k].colour & 0x47);
+        for (i = 0; i < enemies[k].bytes.length; i++) {
+          var at = enemies[k].bytes[i].offset;
+          if (byCells) {
+            // the ink and BRIGHT of the cell this byte of the bitmap is in
+            var attribute = screen[ScreenLayout.ATTRIBUTES+((at >> 3) & 0x300)+(at & 0xFF)];
+            this.videoRAM.setPen(attribute & 0x47);
+          }
+          this.videoRAM.pokeOffset(at, enemies[k].bytes[i].bits, 'or');
+        }
+      }
+    }
+    // ? Wally's silhouette: black behind him and a point round him
+    var silhouette = wally ? GameAreaEntity.silhouette([{x: wally.x, y: wally.y, sprites: wally.sprites, from: 0, lines: 32}], true).filter(visible) : [];
+    this.videoRAM.setPen(ScreenLayout.SILHOUETTE_ATTRIBUTE);
+    for (i = 0; i < silhouette.length; i++) {
+      this.videoRAM.pokeOffset(silhouette[i].offset, silhouette[i].bits, 'or');
     }
     // and Wally over them, in his own
     this.videoRAM.setPen(ScreenLayout.WALLY_ATTRIBUTE);
@@ -184,6 +225,127 @@ export class GameAreaEntity extends ZXVideoRAMEntity {
     GameAreaEntity.spriteBytes(wally.x, wally.y, wally.sprites, 0, 32, result);
     return result;
   } // layer
+
+  /**
+   * ? Wally's silhouette (the operator, 2026-12-20): ★ the original has no
+   * masks — Wally is XORed into the scenery, which shows through him. With
+   * COLOURS: NO CLASH he covers what is behind him: his shape a point
+   * wider all round, with what it encloses filled, is shown black under
+   * his own points — not under his feet, where it would blacken the floor.
+   * The sprites of GameLogic.SILHOUETTES likewise; sprites side by side
+   * are one shape.
+   * @param {Object[]} parts - {x, y, sprites, from, lines}: the sprites of
+   *        the shape — two bytes a line from `from` of `sprites`.
+   * @param {boolean} [standing] - No points under the shape's lowest
+   *        line: Wally's feet (and the fire of room 28) do not blacken what
+   *        they stand on.
+   * @returns {Object[]} {offset, bits} - The points of the silhouette
+   *        outside the shape's own, as bytes of the bitmap.
+   */
+  static silhouette(parts, standing) {
+    var x, y, at, n;
+    var left = 0x7FFF, top = 0x7FFF, right = 0, bottom = 0;
+    for (n = 0; n < parts.length; n++) {
+      left = Math.min(left, parts[n].x);
+      top = Math.min(top, parts[n].y);
+      right = Math.max(right, parts[n].x+16);
+      bottom = Math.max(bottom, parts[n].y+parts[n].lines);
+    }
+    // the shape with two points of room round it
+    var W = right-left+4, H = bottom-top+4;
+    // 0 empty, 1 its point, 2 a point beside one, 3 outside
+    var state = new Uint8Array(W*H);
+    var lowest = -1;
+    for (n = 0; n < parts.length; n++) {
+      var part = parts[n];
+      for (y = 0; y < part.lines; y++) {
+        var bits = (part.sprites[part.from+y*2] << 8) | part.sprites[part.from+y*2+1];
+        for (x = 0; x < 16; x++) {
+          if ((bits & (0x8000 >> x)) !== 0) {
+            state[(part.y-top+y+2)*W+part.x-left+x+2] = 1;
+            lowest = Math.max(lowest, part.y+y);
+          }
+        }
+      }
+    }
+    for (at = 0; at < W*H; at++) {
+      if (state[at] !== 1) {
+        continue;
+      }
+      for (var dy = -1; dy <= 1; dy++) {
+        for (var dx = -1; dx <= 1; dx++) {
+          if (state[at+dy*W+dx] === 0) {
+            state[at+dy*W+dx] = 2;
+          }
+        }
+      }
+    }
+    // what is reached from the edge over empty points is outside
+    var queue = [0];
+    state[0] = 3;
+    while (queue.length > 0) {
+      at = queue.pop();
+      var steps = [];
+      if (at % W > 0) { steps.push(at-1); }
+      if (at % W < W-1) { steps.push(at+1); }
+      if (at >= W) { steps.push(at-W); }
+      if (at < (H-1)*W) { steps.push(at+W); }
+      for (n = 0; n < steps.length; n++) {
+        if (state[steps[n]] === 0) {
+          state[steps[n]] = 3;
+          queue.push(steps[n]);
+        }
+      }
+    }
+    var bytes = {};
+    for (at = 0; at < W*H; at++) {
+      if (state[at] !== 0 && state[at] !== 2) {
+        continue;
+      }
+      x = left+(at % W)-2;
+      y = top+Math.floor(at/W)-2;
+      if (standing && y > lowest) {
+        continue;
+      }
+      if (x < 0 || x >= ScreenLayout.COLS*8 || y < 0 || y >= ScreenLayout.HEIGHT) {
+        continue;
+      }
+      var offset = (((y & 0xC0) << 5) | ((y & 0x07) << 8) | ((y & 0x38) << 2))+(x >> 3);
+      bytes[offset] = (bytes[offset] || 0) | (0x80 >> (x & 7));
+    }
+    var result = [];
+    for (var key in bytes) {
+      result.push({offset: Number(key), bits: bytes[key]});
+    }
+    return result;
+  } // silhouette
+
+  /**
+   * The sprites of the layer in the order they are laid, those of one
+   * shape together: sprites with a silhouette that lie exactly side by
+   * side or one over the other (the two halves of the lying Wally).
+   * @param {Object[]} enemies - {@link GameAreaEntity.spriteLayers}.
+   * @returns {number[][]} Groups of indexes into `enemies`.
+   */
+  static groups(enemies) {
+    var result = [], of = [];
+    for (var k = 0; k < enemies.length; k++) {
+      var found = -1;
+      for (var j = 0; j < k && found < 0 && (enemies[k].colour & 0x20) !== 0; j++) {
+        var dx = Math.abs(enemies[k].x-enemies[j].x), dy = Math.abs(enemies[k].y-enemies[j].y);
+        if ((enemies[j].colour & 0x30) === (enemies[k].colour & 0x30) && ((dx == 16 && dy == 0) || (dx == 0 && dy == 16))) {
+          found = of[j];
+        }
+      }
+      if (found < 0) {
+        found = result.length;
+        result.push([]);
+      }
+      of[k] = found;
+      result[found].push(k);
+    }
+    return result;
+  } // groups
 
   /**
    * The other sprites of the layer as bytes of the bitmap.
