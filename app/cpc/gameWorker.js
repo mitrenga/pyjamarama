@@ -105,6 +105,10 @@ var VIDEO_LENGTH = 0x4000;
 
 // ★ 30 rooms (`$2D4A`)
 var ROOMS = 30;
+// ? `?devRoom=`: the room's variables as the way into a room sets them
+// (`$4978`, RoomRenderer.change4978) — the start of a game does not
+var ROOM_VARIABLES = [[0x30C7, 0], [0x51BA, 0], [0x51AC, 0], [0x51BC, 0], [0x51BB, 0], [0x51B3, 0],
+                      [0x4669, 1], [0x5291, 0x30], [0x51AB, 0x31], [0x4821, 0x78]];
 
 var query = (typeof self !== 'undefined' && self.location) ? self.location.search : '';
 if (typeof importScripts === 'function') {
@@ -481,6 +485,14 @@ function newGame(initData) {
       throw new Error('room has to be 0 to '+(ROOMS-1));
     }
     pokes.unshift([0x4456, room]);
+    if (!initData.test) {
+      // ★ the start of a game leaves the room's variables as they are — the
+      // original sets them on the way into a room (`$4978`) and never
+      // starts in a room that needs them. Left at zero, the bars of the
+      // lock of room 29 would go from the top of the screen, not from the
+      // line `$31`
+      pokes = ROOM_VARIABLES.concat(pokes);
+    }
   }
   // ★ the register R is the game's own generator, over the bytes the
   // original read (`test.random`, the tools), used up first
