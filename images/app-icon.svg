@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 640 640">
+ <title>Pyjamarama – application icon</title>
+ <defs>
+  <linearGradient id="blue" x1="0" y1="0" x2=".85" y2="1">
+   <stop stop-color="#4ca7ff"/><stop offset=".45" stop-color="#1854d7"/><stop offset="1" stop-color="#172889"/>
+  </linearGradient>
+  <linearGradient id="white" x2=".65" y2="1">
+   <stop stop-color="#fffefa"/><stop offset=".55" stop-color="#fdf9f2"/><stop offset="1" stop-color="#b6bcdf"/>
+  </linearGradient>
+  <linearGradient id="skin" x1=".2" y1="0" x2=".8" y2="1">
+   <stop stop-color="#fff1ba"/><stop offset=".55" stop-color="#ffc16e"/><stop offset="1" stop-color="#eb744d"/>
+  </linearGradient>
+  <linearGradient id="nose" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#ffe4ba"/><stop offset=".55" stop-color="#ffae83"/><stop offset="1" stop-color="#f06c66"/></linearGradient>
+  <linearGradient id="red" x2=".7" y2="1">
+   <stop stop-color="#ff735b"/><stop offset=".45" stop-color="#e62832"/><stop offset="1" stop-color="#a3113a"/>
+  </linearGradient>
+ </defs>
+ <!-- Neutral grey background -->
+ <path fill="#363636" d="M0 0H640V640H0Z"/>
+ <g transform="translate(320 320) scale(.935) translate(-605 -770)" stroke="#211626" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <clipPath id="back-pants"><path d="M462 815Q490 810 548 830Q551 870 521 900Q473 943 406 943Q373 933 375 901Q375 878 388 862Q420 867 442 847Z"/></clipPath>
+  <clipPath id="left-sleeve"><path d="M567 625Q504 620 443 648L414 664Q402 676 418 697L447 739Q489 718 524 706Q563 700 584 677Z"/></clipPath>
+  <clipPath id="jacket"><path d="M558 625Q593 623 639 656L680 690Q686 728 653 771Q638 791 613 812Q573 774 516 770Q461 774 420 801Q414 777 440 745Q462 719 496 691Q525 664 558 625Z"/></clipPath>
+  <clipPath id="right-sleeve"><path d="M675 685Q694 700 716 707Q744 721 771 720L787 767L757 804Q713 791 667 758Q655 725 675 685Z"/></clipPath>
+  <clipPath id="front-pants"><path d="M463 774Q497 759 548 768Q604 766 627 809Q639 840 657 896Q660 911 643 918L530 951Q510 948 517 929Q522 896 529 855Q491 857 463 838Q429 818 439 796Q444 784 463 774Z"/></clipPath>
+  <clipPath id="hat"><path d="M438 594Q439 550 478 520Q514 486 579 487Q638 485 680 507L555 622Q535 608 505 600Q481 594 471 581Q454 605 438 594Z"/></clipPath>
+ </defs>
+ <!-- Back foot -->
+ <path fill="url(#skin)" stroke-width="7" d="M374 875Q351 867 338 882Q324 899 325 922L338 965Q361 980 395 964L411 936Q381 918 374 875Z"/>
+ <!-- Back slipper -->
+ <path fill="url(#red)" stroke-width="7" d="M327 898Q309 885 305 912Q297 948 316 971Q332 992 356 1000Q392 1014 420 997Q436 985 423 967Q413 954 388 950Q367 949 348 961Q335 939 333 916Q332 901 327 898Z"/>
+ <path fill="#852139" stroke-width="4" d="M308 946Q322 978 354 989Q388 1002 428 984L426 995Q392 1017 355 1005Q319 992 308 966Z"/>
+ <path fill="none" stroke="#ffe0bb" stroke-width="4" d="M318 911Q313 937 329 953M328 969Q354 994 385 994"/>
+ <path fill="none" stroke="#94132e" stroke-width="3" d="M337 964Q360 949 378 953"/>
+ <!-- Back trouser leg -->
+ <path fill="url(#blue)" stroke="none" d="M462 815Q490 810 548 830Q551 870 521 900Q473 943 406 943Q373 933 375 901Q375 878 388 862Q420 867 442 847Z"/>
+ <g clip-path="url(#back-pants)" fill="none" stroke="url(#white)" stroke-width="19">
+  <path d="M368 871Q435 895 468 833"/>
+  <path d="M371 907Q476 925 510 843"/>
+  <path d="M388 943Q500 933 543 861"/>
+ </g>
+ <path fill="none" stroke-width="7" d="M462 815Q490 810 548 830Q551 870 521 900Q473 943 406 943Q373 933 375 901Q375 878 388 862Q420 867 442 847Z"/>
+ <path fill="none" stroke-width="4" d="M397 862Q391 911 414 942"/>
+ <!-- Rear slipper pom-pom -->
+ <path fill="url(#white)" stroke-width="4" d="M374 941l6-6 7 3 6-4 6 6 7-1 3 7 8 3-1 8 6 6-5 7-1 7-8 1-5 6-7-3-7 4-5-5-8 1-3-7-7-4 2-7-5-6 6-5 1-7Z"/>
+ <!-- Rear hand: thumb + four fingers -->
+ <path fill="url(#skin)" stroke-width="6.5" d="M417 680Q400 678 381 679Q362 670 341 667Q331 665 327 672Q324 680 338 682L359 689Q340 685 323 691Q311 695 315 704Q317 711 332 707L354 704Q336 712 327 723Q320 733 329 736Q337 740 349 730L367 719Q353 735 348 746Q344 756 354 759Q362 761 371 750L390 733Q401 725 413 733Q414 743 401 754Q390 766 396 774Q405 783 416 769Q437 748 443 725L449 708Z"/>
+ <path fill="none" stroke="#b65c42" stroke-width="3.5" d="M386 707Q404 701 414 713M403 735Q416 729 424 717"/>
+ <!-- Rear sleeve -->
+ <path fill="url(#blue)" stroke="none" d="M567 625Q504 620 443 648L414 664Q402 676 418 697L447 739Q489 718 524 706Q563 700 584 677Z"/>
+ <g clip-path="url(#left-sleeve)" fill="none" stroke="url(#white)" stroke-width="20">
+  <path d="M415 666Q488 631 572 624"/>
+  <path d="M420 699Q511 650 588 655"/>
+  <path d="M433 731Q503 692 591 678"/>
+ </g>
+ <path fill="none" stroke-width="7" d="M567 625Q504 620 443 648L414 664Q402 676 418 697L447 739Q489 718 524 706Q563 700 584 677Z"/>
+ <path fill="url(#white)" stroke-width="6" d="M417 661Q444 663 461 697Q479 726 460 739Q452 745 439 744Q451 717 434 691Q425 678 403 676Q406 666 417 661Z"/>
+ <!-- Neck -->
+ <path fill="url(#skin)" stroke-width="7" d="M582 620L579 664Q597 675 620 702L652 694L672 660L639 622Z"/>
+ <!-- Torso -->
+ <path fill="url(#blue)" stroke="none" d="M558 625Q593 623 639 656L680 690Q686 728 653 771Q638 791 613 812Q573 774 516 770Q461 774 420 801Q414 777 440 745Q462 719 496 691Q525 664 558 625Z"/>
+ <g clip-path="url(#jacket)" fill="none" stroke="url(#white)" stroke-width="21">
+  <path d="M546 622Q536 669 493 704Q446 744 431 804"/>
+  <path d="M575 636Q565 683 522 721Q488 750 463 808"/>
+  <path d="M610 648Q596 698 559 735Q526 772 511 819"/>
+  <path d="M644 665Q642 716 604 755Q572 787 552 828"/>
+  <path d="M676 690Q664 750 622 784Q603 808 593 834"/>
+ </g>
+ <path fill="none" stroke-width="7" d="M558 625Q593 623 639 656L680 690Q686 728 653 771Q638 791 613 812Q573 774 516 770Q461 774 420 801Q414 777 440 745Q462 719 496 691Q525 664 558 625Z"/>
+ <path fill="url(#white)" stroke-width="4.5" d="M637 686Q624 714 607 739L580 774L600 791Q632 758 651 716L658 702Z"/>
+ <path fill="#f3ebdc" stroke-width="3.5" d="M630 709a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM619 729a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM605 748a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM590 767a6 6 0 1 0 0 12a6 6 0 1 0 0-12Z"/>
+ <!-- Reaching hand: thumb, index, middle, ring and little finger -->
+ <path fill="url(#skin)" stroke-width="6.5" d="M758 735Q778 727 790 717Q799 704 811 707L820 711Q838 685 863 677Q875 672 880 682Q885 691 872 698L846 713Q874 704 895 712Q909 717 905 727Q901 738 885 733L852 730Q875 739 893 751Q906 760 897 770Q890 779 876 767L848 752Q855 764 867 779Q874 789 866 798Q858 806 847 794L825 769Q810 784 793 777Q779 772 764 766Z"/>
+ <path fill="url(#skin)" stroke-width="4" d="M782 752Q779 738 788 723Q803 704 815 710Q828 714 826 724Q822 735 805 736Q816 750 806 758Q795 764 784 755"/>
+ <path fill="none" stroke="#b65c42" stroke-width="3.5" d="M829 739Q838 753 829 766"/>
+ <!-- Reaching sleeve -->
+ <path fill="url(#blue)" stroke="none" d="M675 685Q694 700 716 707Q744 721 771 720L787 767L757 804Q713 791 667 758Q655 725 675 685Z"/>
+ <g clip-path="url(#right-sleeve)" fill="none" stroke="url(#white)" stroke-width="15">
+  <path d="M672 688Q720 729 784 729"/>
+  <path d="M662 715Q711 754 786 753"/>
+  <path d="M661 741Q708 780 779 779"/>
+ </g>
+ <path fill="none" stroke-width="7" d="M675 685Q694 700 716 707Q744 721 771 720L787 767L757 804Q713 791 667 758Q655 725 675 685Z"/>
+ <path fill="url(#white)" stroke-width="6" d="M767 719Q749 740 748 774Q748 793 760 800Q775 805 787 775Q767 786 764 767Q760 745 787 723Z"/>
+ <path fill="#251836" stroke="none" d="M768 766Q771 779 786 771Q775 795 761 793Q756 780 768 766Z"/>
+ <!-- Collar -->
+ <path fill="url(#white)" stroke-width="5.5" d="M579 632Q586 670 624 685L629 706L607 695L595 704Q581 691 576 664Z M658 672L679 685Q674 706 661 721L646 700Q658 692 658 672Z"/>
+ <!-- Foreground bare ankle -->
+ <path fill="url(#skin)" stroke-width="7" d="M549 908L535 967Q527 986 524 1005Q518 1026 539 1032Q558 1040 586 1020L625 984L632 896Z"/>
+ <path fill="none" stroke="#bb6445" stroke-width="3.5" d="M549 965Q538 980 548 989"/>
+ <!-- Slipper: long upturned rounded toe, angled sole -->
+ <path fill="url(#red)" stroke-width="7" d="M525 1017Q505 1019 505 1036Q507 1051 529 1054Q563 1058 600 1044L695 1014Q727 1006 718 986Q706 960 680 955Q651 947 622 960Q587 978 567 1024Q544 1034 527 1024Z"/>
+ <path fill="#9d1835" stroke-width="5" d="M511 1041Q536 1049 571 1030Q613 1003 686 984Q709 980 720 990L719 1005Q699 1019 657 1034L599 1049Q542 1070 513 1050Z"/>
+ <path fill="none" stroke="#ffb5a2" stroke-width="4" d="M521 1036Q543 1044 562 1032M582 1015Q618 973 664 964Q685 960 698 972"/>
+ <path fill="none" stroke="#67172b" stroke-width="3" d="M585 1040Q637 1006 704 995M605 1045Q656 1027 698 1010"/>
+ <!-- Forward bent trouser leg -->
+ <path fill="url(#blue)" stroke="none" d="M463 774Q497 759 548 768Q604 766 627 809Q639 840 657 896Q660 911 643 918L530 951Q510 948 517 929Q522 896 529 855Q491 857 463 838Q429 818 439 796Q444 784 463 774Z"/>
+ <g clip-path="url(#front-pants)" fill="none" stroke="url(#white)" stroke-width="19">
+  <path d="M444 789Q470 807 520 815Q551 821 548 866L541 953"/>
+  <path d="M451 767Q490 790 555 795Q585 805 583 846L582 940"/>
+  <path d="M492 758Q544 764 587 784Q613 803 616 846L624 924"/>
+  <path d="M550 754Q614 765 637 811L652 914"/>
+ </g>
+ <path fill="none" stroke-width="7" d="M463 774Q497 759 548 768Q604 766 627 809Q639 840 657 896Q660 911 643 918L530 951Q510 948 517 929Q522 896 529 855Q491 857 463 838Q429 818 439 796Q444 784 463 774Z"/>
+ <path fill="none" stroke-width="4" d="M518 913Q570 873 648 870M524 855Q527 841 538 832"/>
+ <path fill="#251836" stroke="none" d="M530 940Q582 911 645 904L641 919L528 951Z"/>
+ <!-- Foreground slipper pom-pom, curved oval -->
+ <path fill="url(#white)" stroke-width="4.5" d="M602 927l8-5 6 2 6-6 8 4 7-5 7 5 7-3 6 6 8 1 3 7 8 3-2 7 5 7-5 6-2 8-8 1-5 6-8-2-7 5-7-4-7 2-5-6-8 1-4-7-7-3 1-7-5-6 5-6Z"/>
+ <!-- Face follows reference contour -->
+ <path fill="url(#skin)" stroke-width="7" d="M569 575Q582 545 615 531Q644 519 678 523Q706 524 717 545Q726 558 730 578L751 594L746 619L726 629Q717 638 716 648L702 656Q699 664 694 675Q675 698 642 696Q615 695 598 672Q584 655 581 642Q563 634 557 620Q549 597 569 575Z"/>
+ <!-- Temple hair -->
+ <path fill="#603020" stroke-width="3" d="M589 553Q610 535 630 533L620 545L629 547L614 554L624 557L609 564L621 568L605 575L615 579L600 586L612 593L596 594L602 603L580 599Q579 573 589 553Z"/>
+ <!-- Eyes -->
+ <path fill="#fffdf3" stroke-width="5" d="M663 576Q664 552 682 548Q702 543 708 568Q712 590 695 600Q675 610 666 593Q662 586 663 576Z"/>
+ <path fill="#fffdf3" stroke-width="4.5" d="M704 562Q702 547 712 545Q724 543 729 563Q733 579 721 585Q710 591 705 576Z"/>
+ <path fill="#241926" stroke="none" d="M692 571Q697 565 702 572Q705 579 700 584Q694 588 691 581Q689 575 692 571ZM716 560Q720 556 724 561Q727 568 723 572Q718 575 715 568Q713 563 716 560Z"/>
+ <!-- Black brow and strands -->
+ <path fill="#271925" stroke="none" d="M653 544Q660 527 674 526Q681 526 683 534Q666 535 659 550Z"/>
+ <path fill="none" stroke-width="4" d="M699 529Q707 524 715 524M700 529L711 518M702 530L720 529"/>
+ <!-- Round elongated pink nose -->
+ <path fill="url(#nose)" stroke-width="6.5" d="M709 584Q727 572 744 577Q767 583 770 599Q775 616 756 623Q737 632 716 619Q705 615 704 604Q703 592 709 584Z"/>
+ <path fill="#ed755c" stroke="none" d="M708 606Q731 626 759 609L767 603Q767 619 750 624Q725 630 711 615Z"/>
+ <path fill="#fff5ce" stroke="none" d="M739 581Q748 578 754 584Q760 590 750 594Q739 596 736 590Q733 585 739 581Z"/>
+ <!-- Cheek and open mouth, with visible lower lip -->
+ <path fill="#ee7560" stroke="none" opacity=".75" d="M645 611Q652 600 667 602Q686 605 683 616Q676 629 658 628Q646 625 645 611Z"/>
+ <path fill="none" stroke="#c95b4b" stroke-width="2.5" d="M652 613L658 605M658 619L669 605M666 623L677 610"/>
+ <path fill="#281524" stroke-width="4.5" d="M668 661Q680 644 699 644Q713 639 706 649L696 655Q693 668 681 670Q674 668 668 671Q662 667 668 661Z"/>
+ <path fill="#f28770" stroke="none" d="M669 666Q681 660 690 661Q688 669 676 669Z"/>
+ <!-- Soft hanging cap, fitted over forehead -->
+ <path fill="url(#blue)" stroke="none" d="M438 594Q439 550 478 520Q514 486 579 487Q638 485 680 507L555 622Q535 608 505 600Q481 594 471 581Q454 605 438 594Z"/>
+ <g clip-path="url(#hat)" fill="none" stroke="url(#white)" stroke-width="19">
+  <path d="M448 609Q436 561 502 499"/>
+  <path d="M469 611Q467 550 546 488"/>
+  <path d="M492 614Q507 547 587 484"/>
+  <path d="M523 626Q552 546 631 489"/>
+  <path d="M553 629Q593 547 678 495"/>
+ </g>
+ <path fill="none" stroke-width="7" d="M438 594Q439 550 478 520Q514 486 579 487Q638 485 680 507L555 622Q535 608 505 600Q481 594 471 581Q454 605 438 594Z"/>
+ <path fill="url(#white)" stroke-width="6" d="M545 615Q566 552 634 516Q662 502 683 505Q696 507 699 522Q667 519 630 542Q586 567 572 603Q563 616 568 624Q555 626 545 615Z"/>
+ <path fill="none" stroke="#fff" stroke-width="4.5" d="M555 611Q582 550 662 519"/>
+ <!-- Rounded ear, visible in front of the cap edge -->
+ <path fill="url(#skin)" stroke-width="5.5" d="M594 599Q586 588 572 591Q553 593 552 609Q550 625 565 637Q578 647 591 637Q598 632 601 622"/>
+ <path fill="none" stroke="#a44c34" stroke-width="4.5" d="M574 626Q563 618 568 607Q574 600 583 606Q589 610 587 617Q581 608 576 614"/>
+ <!-- Bobble on cap tip -->
+ <path fill="url(#white)" stroke-width="4.5" d="M441 588l6-4 6 4 7-2 2 8 7 3-2 8 4 6-5 6 1 8-7 4-3 8-8 1-4 8-8-3-7 3-5-6-8 2-3-8-8 1-1-8-8-4 3-8-4-6 6-6 1-8 7-1 4-7 7 3 5-7Z"/>
+ </g>
+</svg>
