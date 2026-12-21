@@ -1,3 +1,5 @@
+![](/images/app-icon-256x256.png)
+
 Pyjamarama
 =====================
 The 1984 ZX Spectrum 48K game, being rebuilt for modern web browsers.
