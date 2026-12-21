@@ -186,7 +186,7 @@ stretches of memory the converted routines read are there.
 | `tools/` | extraction (`dump*`, `mk*`), recording (`trace*`) and verification (`match*`) tools |
 | `db/` | PHP endpoints: game data, hall of fame, statistics |
 | `config/` | nginx, database, bundle configuration |
-| `images/` | icons (not supplied yet) |
+| `images/` | poster and cover; the application icon is not supplied yet |
 
 
 ## Credits
