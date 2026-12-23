@@ -9,6 +9,9 @@ const { C64DialogProperties } = await import('../svision/js/platform/canvas2D/c6
 const { MenuModel } = await import('./menuModel.js?ver='+window.srcVersion);
 const { AboutModel } = await import('./aboutModel.js?ver='+window.srcVersion);
 const { HallOfFameModel } = await import('./hallOfFameModel.js?ver='+window.srcVersion);
+const { SettingsModel } = await import('./settingsModel.js?ver='+window.srcVersion);
+const { VolumeModel } = await import('./volumeModel.js?ver='+window.srcVersion);
+const { PlayerNameModel } = await import('./playerNameModel.js?ver='+window.srcVersion);
 const { GameModel } = await import('./gameModel.js?ver='+window.srcVersion);
 const { MainModel } = await import('./mainModel.js?ver='+window.srcVersion);
 const { GameOverModel } = await import('./gameOverModel.js?ver='+window.srcVersion);
@@ -341,6 +344,12 @@ export class GameApp extends AbstractApp {
         selectionItem = 'showAbout';
       } else if (this.model.id == 'HallOfFameModel') {
         selectionItem = 'showHallOfFame';
+      } else if (this.model.id == 'SettingsModel') {
+        selectionItem = 'setSettings';
+      } else if (this.model.id in VolumeModel.KINDS) {
+        selectionItem = VolumeModel.KINDS[this.model.id].menuEvent;
+      } else if (this.model.id in PlayerNameModel.KINDS) {
+        selectionItem = PlayerNameModel.KINDS[this.model.id].menuEvent;
       }
       this.model.shutdown();
       needResizeApp = true;
@@ -367,6 +376,18 @@ export class GameApp extends AbstractApp {
         break;
       case 'HallOfFameModel':
         this.model = new HallOfFameModel(this);
+        break;
+      case 'SettingsModel':
+        this.model = new SettingsModel(this);
+        break;
+      case 'SoundsModel':
+        // the volume's screen (volumeModel.js)
+        this.model = new VolumeModel(this, model);
+        break;
+      case 'PlayerNameModel':
+      case 'NewPlayerModel':
+        // one screen for both ways in (playerNameModel.js)
+        this.model = new PlayerNameModel(this, model);
         break;
       case 'MainModel':
         // ★ the original's title with its tune (START GAME of the menu)

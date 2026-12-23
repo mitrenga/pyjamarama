@@ -101,7 +101,7 @@ for (const key of MenuScene.DATA_FILES) { store['pj.'+key] = fs.readFileSync(ROO
 app.loadDataFiles = (keys, cb) => { const f = {}; keys.forEach((k) => { f[k] = store['pj.'+k] ? JSON.parse(store['pj.'+k]) : {}; }); cb(f, undefined, 'storage'); };
 app.fetchData = () => '';
 app.bootDone();
-const menu = app.model;
+let menu = app.model;
 check(menu.id == 'MenuModel', 'menu after the boot: '+menu.id);
 check(menu.menuItems.length == 8 && menu.menuItems[5].event.id == 'switchPlatform' && menu.menuItems[5].t1 == 'SWITCH TO', 'SWITCH TO is the sixth item of eight');
 check(menu.getMenuData(menu, 't2', 5) == 'ZX' && menu.menuEntity.menuEntities[5][1].text == 'ZX', 'its value is the other version: '+menu.getMenuData(menu, 't2', 5));
@@ -227,21 +227,31 @@ check(Array.isArray(frames) && frames.length > 0, 'the scene is played into its 
   check(seen.size == frames.length && wrapped, 'every frame is shown and the scene starts again: '+seen.size);
 }
 
-// --- the dialogs open and close
-const dialogs = [['setSounds', 'C64VolumeEntity'], ['setSettings', 'C64SettingsEntity'], ['setPlayerName', 'C64PlayerNameEntity']];
-for (const [event, id] of dialogs) {
+// --- SOUNDS, SETTINGS and PLAYER NAME are screens of their own on SceneryModel
+const screens = [['setSounds', 'SoundsModel', 'volumeEntity', 'C64VolumeEntity', 'SOUNDS'], ['setSettings', 'SettingsModel', 'settingsEntity', 'C64SettingsEntity', 'SETTINGS'], ['setPlayerName', 'PlayerNameModel', 'playerNameEntity', 'C64PlayerNameEntity', 'PLAYER NAME']];
+const sceneryChecks = (m, what) => {
+  const texts = [];
+  const walk = (entity) => { if (typeof entity.text == 'string') { texts.push(entity.text); } (entity.entities || []).forEach(walk); };
+  walk(m.desktopEntity);
+  check(m.titleEntity && m.titleEntity.id == 'SpriteEntity' && m.titleEntity.spriteWidth == MenuTitle.WIDTH && m.titleEntity.y == 0 && m.titleEntity.x == (320-MenuTitle.WIDTH)/2, what+': the name of the game as the menu has it');
+  check(m.panelEntity && m.panelEntity.x == 16 && m.panelEntity.y == MenuTitle.HEIGHT && m.panelEntity.width == 288 && m.panelEntity.y+m.panelEntity.height == 200, what+': the panel under it, down to the bottom edge');
+  check(!texts.some((text) => /P Y J A M A R A M A|MIKRO-GEN|Mikro-Gen$/.test(text)), what+': no spaced title and no copyright line');
+  return texts;
+};
+for (const [event, model, member, id, heading] of screens) {
   let failed = false;
-  try { menu.handleEvent({id: event}); } catch (e) { failed = e; }
-  const d = menu.desktopEntity.modalEntity;
-  check(!failed && d && d.id == 'DialogEntity' && d.contentEntity && d.contentEntity.id == id, event+' opens '+id+(failed ? ': '+failed.stack.split('\n').slice(0, 3).join(' | ') : ''));
-  check(menu.sceneEntity.hide === true && menu.titleEntity.hide === true && menu.menuEntity.hide === true && menu.remakeEntity.hide === true, event+': the scene and the texts hidden under the dialog');
-  const stood = menu.sceneIndex;
-  for (let n = 0; n < 20; n++) { pump(); }
-  check(menu.sceneIndex === stood, event+': the scene stands under the dialog');
-  if (d) { d.close(); }
-  pump();
-  check(!menu.desktopEntity.modalEntity && menu.dialogEntity === null && menu.sceneEntity.hide === false && menu.titleEntity.hide === false && menu.menuEntity.hide === false && menu.remakeEntity.hide === false, event+': closed, the scene and the texts back');
+  try { app.model.handleEvent({id: event}); } catch (e) { failed = e; }
+  const m = app.model;
+  check(!failed && m.id == model && m[member] && m[member].id == id && m[member].parentEntity === m.panelEntity, event+' -> '+m.id+' with '+id+(failed ? ': '+failed.stack.split('\n').slice(0, 3).join(' | ') : ''));
+  if (m.id == model) {
+    const texts = sceneryChecks(m, model);
+    check(texts.includes(heading) && m.panelFonts() === app.fonts.menuFont, model+': the heading '+heading+' in the menu font');
+    for (let n = 0; n < 5; n++) { pump(); }
+    m.handleEvent({id: 'destroy', entity: m[member]});
+  }
+  check(app.model.id == 'MenuModel' && app.model.menuItems[app.model.menuOptions.selection].event.id == event, model+' back to the menu on its item');
 }
+menu = app.model;
 // the version is the value of the ABOUT GAME row; a newer one on the server turns the row into UPGRADE !
 {
   const rows = menu.menuItems, about = rows.findIndex((item) => item.event.id == 'showAbout'), tape = rows.findIndex((item) => item.event.id == 'startTapeLoading');
@@ -267,8 +277,10 @@ for (const [event, id] of dialogs) {
 // START GAME without a name asks for it; with one and no gesture asks for the gesture
 app.playerName = '';
 menu.handleEvent({id: 'startGame'});
-check(menu.desktopEntity.modalEntity && menu.desktopEntity.modalEntity.contentEntity.id == 'C64PlayerNameEntity', 'START GAME without a name: PLAYER NAME');
-menu.desktopEntity.modalEntity.close(); pump();
+check(app.model.id == 'NewPlayerModel' && app.model.playerNameEntity && app.model.playerNameEntity.id == 'C64PlayerNameEntity', 'START GAME without a name: PLAYER NAME');
+app.model.handleEvent({id: 'destroy', entity: app.model.playerNameEntity});
+check(app.model.id == 'MenuModel' && app.model.menuItems[app.model.menuOptions.selection].event.id == 'startGame', 'CANCEL there: the menu on START GAME');
+menu = app.model;
 app.playerName = 'TESTER';
 app.inputEventsManager.needEventForAudio = () => true;
 menu.handleEvent({id: 'startGame'});
@@ -317,6 +329,7 @@ globalThis.document = realDocument; window.location = realLocation;
 for (const [event, id, back] of [['showAbout', 'AboutModel', 'showAbout'], ['showHallOfFame', 'HallOfFameModel', 'showHallOfFame']]) {
   app.model.handleEvent({id: event});
   check(app.model.id == id, event+' -> '+app.model.id);
+  if (app.model.id == id) { sceneryChecks(app.model, id); }
   app.model.handleEvent({id: id == 'AboutModel' ? 'closeAbout' : 'closeHallOfFame'});
   check(app.model.id == 'MenuModel' && app.model.menuItems[app.model.menuOptions.selection].event.id == back, id+' back to the menu on its item');
 }

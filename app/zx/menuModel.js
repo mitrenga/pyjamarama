@@ -4,11 +4,8 @@ const { MenuScene } = await import('./menuScene.js?ver='+window.srcVersion);
 const { MenuTitle } = await import('../menuTitle.js?ver='+window.srcVersion);
 const { MenuFont } = await import('../menuFont.js?ver='+window.srcVersion);
 const { ZXVideoRAMEntity } = await import('../svision/js/platform/canvas2D/zx/zxVideoRAMEntity.js?ver='+window.srcVersion);
-const { TextEntity } = await import('../svision/js/platform/canvas2D/textEntity.js?ver='+window.srcVersion);
 const { MenuEntity } = await import('../svision/js/platform/canvas2D/menuEntity.js?ver='+window.srcVersion);
-const { ZXPlayerNameEntity } = await import('../svision/js/platform/canvas2D/zx/zxPlayerNameEntity.js?ver='+window.srcVersion);
 const { ZXVolumeEntity } = await import('../svision/js/platform/canvas2D/zx/zxVolumeEntity.js?ver='+window.srcVersion);
-const { ZXSettingsEntity } = await import('../svision/js/platform/canvas2D/zx/zxSettingsEntity.js?ver='+window.srcVersion);
 const { ZXWaitForAudioEventEntity } = await import('../svision/js/platform/canvas2D/zx/zxWaitForAudioEventEntity.js?ver='+window.srcVersion);
 const { ZXColor } = await import('../svision/js/platform/canvas2D/zx/zxColor.js?ver='+window.srcVersion);
 const { ZXDialogEntity } = await import('../svision/js/platform/canvas2D/zx/zxDialogEntity.js?ver='+window.srcVersion);
@@ -42,6 +39,10 @@ const { DialogTheme } = await import('../svision/js/platform/canvas2D/dialogs/di
  * choosing a version there writes the cookie and restarts the page
  * (AbstractApp.switchPlatform).
  * With one version the item is not there.
+ *
+ * PLAYER NAME, HALL OF FAME, SOUNDS, SETTINGS and ABOUT GAME are screens
+ * of their own on a common background (sceneryModel.js; the operator,
+ * 2026-12-23, as in Three Weeks in Paradise) — the menu only goes to them.
  *
  * The menu itself never touches the audio buses (R-024); items that need
  * sound go through ZXWaitForAudioEventEntity first when the browser wants a
@@ -111,6 +112,28 @@ export class MenuModel extends AbstractModel {
       return {t1: MenuModel.PLATFORM_NAMES[platform] || String(platform).toUpperCase(), event: {id: 'switchTo', platform: platform}, penColor: choice};
     });
     this.switchItems.push({t1: 'BACK', event: {id: 'closeSwitch'}, penColor: about});
+    // the look of the dialogs (MenuModel.dialogs): dialogProperties, settingsProperties, soundsProperties, playerNameProperties
+    Object.assign(this, MenuModel.dialogs());
+
+    this.sceneEntity = null;
+    this.titleEntity = null;
+    // the frames of the scene (MenuScene.compose), when it started and the frame shown
+    this.sceneFrames = null;
+    this.sceneStart = null;
+    this.sceneIndex = -1;
+    this.remakeEntity = null;
+    this.menuEntity = null;
+    this.newVersionAvailable = false;
+    this.gameInfoEntity = null;
+  } // constructor
+
+  /**
+   * The properties of the dialogs of the menu — and of the screens that took
+   * their place (SettingsModel, VolumeModel, PlayerNameModel).
+   * @returns {Object} `{dialogProperties, settingsProperties, soundsProperties, playerNameProperties}`.
+   */
+  static dialogs() {
+    var p = {};
     // the dialogs opened from the menu: a black window with the title in
     // bright red over the black screen below the panel. The contents come from svision and are
     // laid out for 200 x 124 px; the window has no frame, only the title bar,
@@ -119,7 +142,7 @@ export class MenuModel extends AbstractModel {
     // height. It fills cells 4-27 in width and has the title on the row of
     // the menu's first item (y 42), with the bottom edge at 168. What is not set here is the default of
     // ZXDialogProperties (the look of Manic Miner)
-    this.dialogProperties = ZXDialogProperties.merge({
+    p.dialogProperties = ZXDialogProperties.merge({
       x: 32,
       y: 42,
       width: 192,
@@ -187,7 +210,7 @@ export class MenuModel extends AbstractModel {
     // (24-176), so that the title is where the hall of fame and the about
     // screen have their heading and the bottom buttons end at 174, as their
     // buttons do
-    this.settingsProperties = DialogTheme.mergeDeep(this.dialogProperties, {
+    p.settingsProperties = DialogTheme.mergeDeep(p.dialogProperties, {
       y: 24,
       height: 152,
       // and the settings window all the width of the desktop
@@ -217,7 +240,7 @@ export class MenuModel extends AbstractModel {
     // the volume dialog: rows 3-22 as well, its labels in the proportional
     // ROM font too, and the window 240 px wide (8-248) instead of 192, because
     // CHANGE VOLUME FOR GAME SOUNDS is 226 px in that font
-    this.soundsProperties = DialogTheme.mergeDeep(this.dialogProperties, {
+    p.soundsProperties = DialogTheme.mergeDeep(p.dialogProperties, {
       y: 24,
       height: 152,
       x: 8,
@@ -234,7 +257,7 @@ export class MenuModel extends AbstractModel {
     // moved 5 px down to stay where the window of 34-176 had them. A plain
     // deep merge over the menu's properties: ZXDialogProperties.merge would
     // fill them in from the ZX defaults again (the yellow window of Manic Miner)
-    this.playerNameProperties = DialogTheme.mergeDeep(this.dialogProperties, {
+    p.playerNameProperties = DialogTheme.mergeDeep(p.dialogProperties, {
       y: 24,
       height: 152,
       theme: {
@@ -243,21 +266,8 @@ export class MenuModel extends AbstractModel {
         keyboardButtonsShiftColor: ZXColor.brightYellow
       }
     });
-
-    this.sceneEntity = null;
-    this.titleEntity = null;
-    // the frames of the scene (MenuScene.compose), when it started and the frame shown
-    this.sceneFrames = null;
-    this.sceneStart = null;
-    this.sceneIndex = -1;
-    this.copyrightEntity = null;
-    this.remakeEntity = null;
-    this.menuEntity = null;
-    this.newVersionAvailable = false;
-    // the window of the dialog open from the menu (openDialog), while it lasts
-    this.dialogEntity = null;
-    this.gameInfoEntity = null;
-  } // constructor
+    return p;
+  } // dialogs
 
   newBorderEntity() {
     return new BorderEntity(false, false);
@@ -317,10 +327,6 @@ export class MenuModel extends AbstractModel {
     // the remake's line under the floor of the scene, exactly as wide as the floor (menuTitle.js)
     this.remakeEntity = MenuTitle.remakeEntity(this.desktopEntity, this.app.fonts.fonts5x5, this.desktopWidth, MenuModel.REMAKE_Y, ZXColor.white);
     this.desktopEntity.addEntity(this.remakeEntity);
-    // the copyright line of the original's screen on row 23, shown under an open dialog only
-    this.copyrightEntity = new TextEntity(this.desktopEntity, MenuFont.of(this.app), MenuModel.MENU_X, 23*8, this.desktopWidth-MenuModel.MENU_X, 8, '©1984 Mikro-Gen', ZXColor.brightWhite, false, {align: 'left', leftMargin: MenuModel.TEXT_X});
-    this.copyrightEntity.hide = true;
-    this.desktopEntity.addEntity(this.copyrightEntity);
 
     // the flash clock of the ZX attributes (app.stack.flashState, 330 ms like
     // the ROM's 16 frames): the blinking cursor of the remap dialog and of the
@@ -426,39 +432,6 @@ export class MenuModel extends AbstractModel {
   } // volumeText
 
   /**
-   * Opens a dialog from the menu: the window with the title (ZXDialogEntity)
-   * over the black screen below the panel, placed and coloured by the dialog
-   * properties, and the contents the factory makes for it, as the modal of
-   * the desktop.
-   * @param {string} title - The text of the title bar.
-   * @param {Function} contentFactory - Called with the window, returns the contents entity.
-   */
-  openDialog(title, contentFactory, properties) {
-    var p = properties || this.dialogProperties;
-    this.dialogEntity = new ZXDialogEntity(this.desktopEntity, p.x, p.y, p.width, p.height, title, p, contentFactory);
-    this.desktopEntity.addModalEntity(this.dialogEntity);
-    // while the dialog is open the bottom band shows the copyright line of
-    // the original's screen on row 23, like the hall of fame and the about
-    // screen do; the title, the items, the scene and the remake's line, which
-    // the dialogs would cover only in part, go away, and showMenu() brings
-    // everything back when the dialog closes (handleEvent, 'destroy' of the
-    // window)
-    this.showMenu(false);
-  } // openDialog
-
-  /**
-   * Shows the menu (the scene, the title, the items, the remake's line),
-   * or hides it and shows the copyright line under a dialog instead.
-   * @param {boolean} visible
-   */
-  showMenu(visible) {
-    [this.sceneEntity, this.titleEntity, this.menuEntity, this.remakeEntity].forEach((entity) => {
-      entity.hide = !visible;
-    });
-    this.copyrightEntity.hide = visible;
-  } // showMenu
-
-  /**
    * Asks for the browser's gesture for audio before an action that plays
    * sound: ZXWaitForAudioEventEntity in a window without a title, centred on
    * the screen, coloured by the `waitForAudioEvent` dialog properties.
@@ -470,12 +443,6 @@ export class MenuModel extends AbstractModel {
   } // openWaitForAudioEvent
 
   handleEvent(event) {
-    // the dialog's window closing — the desktop removes it in super.handleEvent
-    // and returns true, so the menu has to come back before that
-    if (event.id == 'destroy' && event.entity === this.dialogEntity) {
-      this.dialogEntity = null;
-      this.showMenu(true);
-    }
     if (super.handleEvent(event)) {
       return true;
     }
@@ -483,7 +450,8 @@ export class MenuModel extends AbstractModel {
     switch (event.id) {
       case 'startGame':
         if (!this.app.playerName.length) {
-          this.openDialog('PLAYER NAME', (dialog) => new ZXPlayerNameEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, true, this.playerNameProperties), this.playerNameProperties);
+          // a screen of its own (playerNameModel.js), OK there starts the game
+          this.app.setModel('NewPlayerModel');
           return true;
         } else {
           if (this.app.inputEventsManager.needEventForAudio()) {
@@ -498,7 +466,8 @@ export class MenuModel extends AbstractModel {
         return true;
 
       case 'setPlayerName':
-        this.openDialog('PLAYER NAME', (dialog) => new ZXPlayerNameEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, false, this.playerNameProperties), this.playerNameProperties);
+        // a screen of its own (playerNameModel.js)
+        this.app.setModel('PlayerNameModel');
         return true;
 
       case 'showHallOfFame':
@@ -508,12 +477,13 @@ export class MenuModel extends AbstractModel {
         return true;
 
       case 'setSounds':
-        // the sample is AudioManager.volumeSample
-        this.openDialog('SOUNDS', (dialog) => new ZXVolumeEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, 'sounds', 'audioBusSoundsLevel', 'volumeSample', this.soundsProperties), this.soundsProperties);
+        // a screen of its own (volumeModel.js); the sample is AudioManager.volumeSample
+        this.app.setModel('SoundsModel');
         return true;
 
       case 'setSettings':
-        this.openDialog('SETTINGS', (dialog) => new ZXSettingsEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, this.app.controlsOptions, this.settingsProperties), this.settingsProperties);
+        // a screen of its own (settingsModel.js)
+        this.app.setModel('SettingsModel');
         return true;
 
       case 'startTapeLoading':
@@ -587,8 +557,7 @@ export class MenuModel extends AbstractModel {
   } // loopModel
 
   /**
-   * The frame of the scene that belongs to the time (menuScene.js); it
-   * stands while a dialog hides it.
+   * The frame of the scene that belongs to the time (menuScene.js).
    * @param {number} timestamp - The time of the model's loop, ms.
    */
   showScene(timestamp) {
@@ -636,8 +605,6 @@ export class MenuModel extends AbstractModel {
 /** the items start 16 pixels from the left edge, under the name of the game (MenuTitle.HEIGHT is 16) */
 MenuModel.MENU_X = 16;
 MenuModel.MENU_Y = 28;
-/** the left edge of the items' texts in the menu (leftMargin + t1LeftMargin) */
-MenuModel.TEXT_X = 7;
 /** the pixel row of the remake's line: under the floor of the scene, which ends on row 183 */
 MenuModel.REMAKE_Y = 186;
 /** the colour of the ABOUT GAME row while it reads UPGRADE ! */

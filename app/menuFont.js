@@ -41,6 +41,8 @@ export class MenuFont {
       }
       font.setFontsData(data);
       font.charsSpacing = 1;
+      // the hard space of the about text (`ZX␣Spectrum`)
+      font.addSpace('␣', {width: 3, breaking: false, stretch: false});
       app.fonts.menuFont = font;
     }
     return app.fonts.menuFont;

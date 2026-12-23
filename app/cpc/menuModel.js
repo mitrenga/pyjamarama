@@ -6,11 +6,7 @@ const { MenuFont } = await import('../menuFont.js?ver='+window.srcVersion);
 const { GameAreaEntity } = await import('./gameAreaEntity.js?ver='+window.srcVersion);
 const { ScreenLayout } = await import('./screenLayout.js?ver='+window.srcVersion);
 const { MenuEntity } = await import('../svision/js/platform/canvas2D/menuEntity.js?ver='+window.srcVersion);
-const { CPCPlayerNameEntity } = await import('../svision/js/platform/canvas2D/cpc/cpcPlayerNameEntity.js?ver='+window.srcVersion);
-const { CPCVolumeEntity } = await import('../svision/js/platform/canvas2D/cpc/cpcVolumeEntity.js?ver='+window.srcVersion);
-const { CPCSettingsEntity } = await import('../svision/js/platform/canvas2D/cpc/cpcSettingsEntity.js?ver='+window.srcVersion);
 const { CPCColor } = await import('../svision/js/platform/canvas2D/cpc/cpcColor.js?ver='+window.srcVersion);
-const { CPCDialogProperties } = await import('../svision/js/platform/canvas2D/cpc/cpcDialogProperties.js?ver='+window.srcVersion);
 const { DialogEntity } = await import('../svision/js/platform/canvas2D/dialogs/dialogEntity.js?ver='+window.srcVersion);
 const { WaitForAudioEventEntity } = await import('../svision/js/platform/canvas2D/dialogs/waitForAudioEventEntity.js?ver='+window.srcVersion);
 const { VolumeControl } = await import('../svision/js/platform/canvas2D/dialogs/volumeControl.js?ver='+window.srcVersion);
@@ -42,9 +38,9 @@ const { VolumeControl } = await import('../svision/js/platform/canvas2D/dialogs/
  * (AbstractApp.switchPlatform).
  * With one version the item is not there.
  *
- * The dialogs are svision's CPC contents (CPCPlayerNameEntity,
- * CPCVolumeEntity, CPCSettingsEntity) in its window (DialogEntity) over the
- * menu, coloured by `GameApp.dialogProperties`.
+ * PLAYER NAME, HALL OF FAME, SOUNDS, SETTINGS and ABOUT GAME are screens
+ * of their own on a common background (sceneryModel.js; the operator,
+ * 2026-12-23, as in Three Weeks in Paradise) — the menu only goes to them.
  *
  * The menu itself never touches the audio buses (R-024); items that need
  * sound go through WaitForAudioEventEntity first when the browser wants a
@@ -126,8 +122,6 @@ export class MenuModel extends AbstractModel {
     this.remakeEntity = null;
     this.menuEntity = null;
     this.newVersionAvailable = false;
-    // the window of the dialog open from the menu (openDialog), while it lasts
-    this.dialogEntity = null;
   } // constructor
 
   newBorderEntity() {
@@ -293,34 +287,6 @@ export class MenuModel extends AbstractModel {
   } // volumeText
 
   /**
-   * Opens a dialog from the menu: svision's window with the title
-   * (DialogEntity), placed and coloured by the dialog properties, and the
-   * contents the factory makes for it, as the modal of the desktop.
-   * @param {string} title - The text of the title bar.
-   * @param {Function} contentFactory - Called with the window, returns the contents entity.
-   */
-  openDialog(title, contentFactory) {
-    var p = this.dialogProperties;
-    this.dialogEntity = new DialogEntity(this.desktopEntity, p.x, p.y, p.width, p.height, title, p, contentFactory);
-    this.desktopEntity.addModalEntity(this.dialogEntity);
-    // the window would cover the texts only in part, so they go away with it
-    this.showTexts(false);
-  } // openDialog
-
-  /**
-   * Shows or hides what the menu shows: the scene, the title, the items
-   * and the remake's line.
-   * @param {boolean} visible
-   */
-  showTexts(visible) {
-    [this.sceneEntity, this.titleEntity, this.menuEntity, this.remakeEntity].forEach((entity) => {
-      if (entity) {
-        entity.hide = !visible;
-      }
-    });
-  } // showTexts
-
-  /**
    * Asks for the browser's gesture for audio before an action that plays
    * sound: WaitForAudioEventEntity in a window without a title, centred on
    * the screen, coloured by the `waitForAudioEvent` dialog properties.
@@ -333,12 +299,6 @@ export class MenuModel extends AbstractModel {
   } // openWaitForAudioEvent
 
   handleEvent(event) {
-    // the dialog's window closing — the desktop removes it in super.handleEvent
-    // and returns true, so the texts have to come back before that
-    if (event.id == 'destroy' && event.entity === this.dialogEntity) {
-      this.dialogEntity = null;
-      this.showTexts(true);
-    }
     if (super.handleEvent(event)) {
       return true;
     }
@@ -346,7 +306,8 @@ export class MenuModel extends AbstractModel {
     switch (event.id) {
       case 'startGame':
         if (!this.app.playerName.length) {
-          this.openDialog('PLAYER NAME', (dialog) => new CPCPlayerNameEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, true, this.dialogProperties));
+          // a screen of its own (playerNameModel.js), OK there starts the game
+          this.app.setModel('NewPlayerModel');
           return true;
         } else {
           if (this.app.inputEventsManager.needEventForAudio()) {
@@ -360,7 +321,8 @@ export class MenuModel extends AbstractModel {
         return true;
 
       case 'setPlayerName':
-        this.openDialog('PLAYER NAME', (dialog) => new CPCPlayerNameEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, false, this.dialogProperties));
+        // a screen of its own (playerNameModel.js)
+        this.app.setModel('PlayerNameModel');
         return true;
 
       case 'showHallOfFame':
@@ -370,12 +332,13 @@ export class MenuModel extends AbstractModel {
         return true;
 
       case 'setSounds':
-        // the sample is AudioManager.volumeSample
-        this.openDialog('SOUNDS', (dialog) => new CPCVolumeEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, 'sounds', 'audioBusSoundsLevel', 'volumeSample', this.dialogProperties));
+        // a screen of its own (volumeModel.js); the sample is AudioManager.volumeSample
+        this.app.setModel('SoundsModel');
         return true;
 
       case 'setSettings':
-        this.openDialog('SETTINGS', (dialog) => new CPCSettingsEntity(dialog, dialog.innerX, dialog.innerY, dialog.innerWidth, dialog.innerHeight, this.app.controlsOptions, this.dialogProperties));
+        // a screen of its own (settingsModel.js)
+        this.app.setModel('SettingsModel');
         return true;
 
       case 'startTapeLoading':
@@ -444,8 +407,7 @@ export class MenuModel extends AbstractModel {
   } // loopModel
 
   /**
-   * The frame of the scene that belongs to the time (menuScene.js); it
-   * stands while a dialog hides it.
+   * The frame of the scene that belongs to the time (menuScene.js).
    * @param {number} timestamp - The time of the model's loop, ms.
    */
   showScene(timestamp) {

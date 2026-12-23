@@ -9,6 +9,9 @@ const { MenuModel } = await import('./menuModel.js?ver='+window.srcVersion);
 const { MainModel } = await import('./mainModel.js?ver='+window.srcVersion);
 const { AboutModel } = await import('./aboutModel.js?ver='+window.srcVersion);
 const { HallOfFameModel } = await import('./hallOfFameModel.js?ver='+window.srcVersion);
+const { SettingsModel } = await import('./settingsModel.js?ver='+window.srcVersion);
+const { VolumeModel } = await import('./volumeModel.js?ver='+window.srcVersion);
+const { PlayerNameModel } = await import('./playerNameModel.js?ver='+window.srcVersion);
 const { GameModel } = await import('./gameModel.js?ver='+window.srcVersion);
 const { GameOverModel } = await import('./gameOverModel.js?ver='+window.srcVersion);
 const { TapeLoadingModel } = await import('./tapeLoadingModel.js?ver='+window.srcVersion);
@@ -20,7 +23,9 @@ const { ZXColor } = await import('../svision/js/platform/canvas2D/zx/zxColor.js?
 /**
  * Pyjamarama application shell of the ZX version, a ZX game on ZXPlatform.
  * LoadingModel -> MenuModel -> GameModel (the game) -> GameOverModel, plus
- * TapeLoadingModel, HallOfFameModel and AboutModel off the menu.
+ * TapeLoadingModel, and the screens on SceneryModel off the menu:
+ * PlayerNameModel, HallOfFameModel, VolumeModel (SOUNDS), SettingsModel and
+ * AboutModel.
  *
  * **One game, three versions** (R-065): the server picks the platform from
  * the player's cookie and loads the entry point of its directory
@@ -293,6 +298,12 @@ export class GameApp extends AbstractApp {
         selectionItem = 'showAbout';
       } else if (this.model.id == 'HallOfFameModel') {
         selectionItem = 'showHallOfFame';
+      } else if (this.model.id == 'SettingsModel') {
+        selectionItem = 'setSettings';
+      } else if (this.model.id in VolumeModel.KINDS) {
+        selectionItem = VolumeModel.KINDS[this.model.id].menuEvent;
+      } else if (this.model.id in PlayerNameModel.KINDS) {
+        selectionItem = PlayerNameModel.KINDS[this.model.id].menuEvent;
       }
       this.model.shutdown();
       needResizeApp = true;
@@ -312,6 +323,18 @@ export class GameApp extends AbstractApp {
         break;
       case 'HallOfFameModel':
         this.model = new HallOfFameModel(this);
+        break;
+      case 'SettingsModel':
+        this.model = new SettingsModel(this);
+        break;
+      case 'SoundsModel':
+        // the volume's screen (volumeModel.js)
+        this.model = new VolumeModel(this, model);
+        break;
+      case 'PlayerNameModel':
+      case 'NewPlayerModel':
+        // one screen for both ways in (playerNameModel.js)
+        this.model = new PlayerNameModel(this, model);
         break;
       case 'MainModel':
         this.model = new MainModel(this);
