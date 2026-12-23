@@ -127,7 +127,12 @@ export class MenuScene {
     var logic = MenuScene.logic(GameLogic, files);
     var memory = logic.memory;
     var frames = [];
-    var shoot = () => frames.push(MenuScene.raise({video: logic.video(), mode: logic.mode, inks: logic.inks.slice(), border: logic.border}));
+    // ? Wally — the pens 8 to 15, the game's bright yellow — in the colour of
+    // the remake's line under the floor (the operator, 2026-12-23)
+    var shoot = () => {
+      var inks = logic.inks.slice().fill(MenuScene.WALLY_COLOUR, 8);
+      frames.push(MenuScene.raise({video: logic.video(), mode: logic.mode, inks: inks, border: logic.border}));
+    };
     // ★ what the program does once after it is loaded: the unpacked
     // character sets, mode 0 and the sixteen pens
     logic.init2000();
@@ -156,12 +161,6 @@ export class MenuScene {
     for (i = 0; i < MenuScene.REST; i++) {
       shoot();
     }
-    // ★ the walk: the step `$5B54` to the right
-    while (memory[0x5873] < MenuScene.STOP) {
-      memory[0x51B2] = 1;
-      logic.walk5B54();
-      shoot();
-    }
     // ★ the glove of the guard `$4023`: the shapes `$A5`-`$AC` at
     // (`$8C`, `$98`), 16 pixels wide in the mask `$88`, each XORed out as
     // the next one comes
@@ -173,12 +172,45 @@ export class MenuScene {
       logic.width(6);
       memory[0x21E9] = 0x82;
     };
-    var sprite = 0xA5;
-    glove(sprite);
-    shoot();
-    while (sprite < 0xA5+MenuScene.HIT) {
+    var sprite = 0;
+    var punch = () => {
+      if (sprite === 0) {
+        sprite = 0xA5;
+      } else {
+        glove(sprite++);
+      }
       glove(sprite);
-      glove(++sprite);
+    };
+    var reached = () => sprite >= 0xA5+MenuScene.HIT;
+    // ★ the walk: the step `$5B54` to the right. The glove starts while he
+    // still walks (the operator, 2026-12-23): its shape that reaches him
+    // comes with his last step, so he does not stand at the door
+    // ? he turns his head — the original's second set of shapes, six steps
+    // of it from the first shape of a walk on — at a third and at three
+    // quarters of the way, not by chance (the operator, 2026-12-23):
+    // the turn starts with the walk's first shape nearest to the place; the
+    // counter `($5B0C)` is at nought only there and until the head is back
+    var from = 0;
+    var pace = 0;
+    var turns = MenuScene.TURNS.map((part) => MenuScene.LEFT+(MenuScene.STOP-MenuScene.LEFT)*part);
+    var turned = 0;
+    while (memory[0x5873] < MenuScene.STOP) {
+      from = memory[0x5873];
+      if (memory[0x51B9] === 0 && turned === 1) {
+        turns.shift();
+      }
+      turned = memory[0x51B9];
+      memory[0x5B0C] = turned === 1 || (turns.length > 0 && from >= turns[0]-4*pace) ? 0 : 0xFF;
+      memory[0x51B2] = 1;
+      logic.walk5B54();
+      pace = pace || memory[0x5873]-from;
+      if (pace <= 0 || Math.ceil((MenuScene.STOP-memory[0x5873])/pace) <= MenuScene.HIT) {
+        punch();
+      }
+      shoot();
+    }
+    while (!reached()) {
+      punch();
       shoot();
     }
     // ? the flight back to the left edge; the glove goes on to its last
@@ -233,6 +265,10 @@ MenuScene.TICK_MS = 60;
 MenuScene.LEFT = 0x04;
 MenuScene.STOP = 0x88;
 MenuScene.LINE = 0x98;
+/** Wally's colour: white (13 of the 27), as the remake's line of the menu */
+MenuScene.WALLY_COLOUR = 13;
+/** ? where on his way Wally turns his head: parts of the way */
+MenuScene.TURNS = [1/3, 0.75];
 /** the glove's shape that reaches Wally: he stands until it is shown (0 = the first, 7 = the last) */
 MenuScene.HIT = 5;
 /** ? the flight: points a frame and the height of the arc, lines */

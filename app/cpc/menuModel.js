@@ -453,7 +453,9 @@ export class MenuModel extends AbstractModel {
       return;
     }
     if (this.sceneStart === null) {
-      this.sceneStart = timestamp;
+      // the first round starts with the walk: the frames Wally stands for
+      // at the left edge (MenuScene.REST) belong after his standing up
+      this.sceneStart = timestamp-MenuScene.REST*MenuScene.TICK_MS;
     }
     var index = MenuScene.frameAt(this.sceneFrames, timestamp-this.sceneStart);
     if (index !== this.sceneIndex) {

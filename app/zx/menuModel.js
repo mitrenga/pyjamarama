@@ -293,6 +293,7 @@ export class MenuModel extends AbstractModel {
     // behind everything the scene: the floor and the right door of room 8
     // where the room has them, and Wally with the guard's glove (menuScene.js)
     this.sceneEntity = new ZXVideoRAMEntity(this.desktopEntity, 0, 0);
+    this.sceneEntity.videoRAM.enableInkPlane(true);
     this.desktopEntity.addEntity(this.sceneEntity);
     if (files) {
       // the classes of the worker's scripts come by fetch and the scene is
@@ -595,12 +596,26 @@ export class MenuModel extends AbstractModel {
       return;
     }
     if (this.sceneStart === null) {
-      this.sceneStart = timestamp;
+      // the first round starts with the walk: the frames Wally stands for
+      // at the left edge (MenuScene.REST) belong after his standing up
+      this.sceneStart = timestamp-MenuScene.REST*MenuScene.TICK_MS;
     }
     var index = MenuScene.frameAt(this.sceneFrames, timestamp-this.sceneStart);
     if (index !== this.sceneIndex) {
       this.sceneIndex = index;
-      this.sceneEntity.restore(this.sceneFrames[index]);
+      // ★ no attribute effects: the scenery, then Wally and the glove over
+      // it through the ink plane, each in its colour (menuScene.js)
+      var frame = this.sceneFrames[index];
+      var videoRAM = this.sceneEntity.videoRAM;
+      this.sceneEntity.restore(frame.screen);
+      frame.layers.forEach((layer) => {
+        videoRAM.setPen(layer.colour);
+        layer.bytes.forEach((item) => {
+          videoRAM.pokeOffset(item.offset, item.bits, 'or');
+        });
+      });
+      videoRAM.setPen(null);
+      this.sceneEntity.invalidate();
     }
   } // showScene
 

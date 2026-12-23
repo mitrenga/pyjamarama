@@ -129,13 +129,44 @@ export class MenuScene {
    * Plays the scene once round.
    * @param {Function} GameLogic - The class.
    * @param {Object} files - The data files by their keys.
-   * @returns {Uint8Array[]} The frames: the video memory, 6912 bytes each.
+   * @returns {Object[]} The frames: `screen` — the video memory of the
+   *   scenery, 6912 bytes, the same array in all of them — and `layers`,
+   *   what is laid over it in this order: `colour` (an attribute) and
+   *   `bytes` ({offset, bits} into the bitmap).
    */
   static compose(GameLogic, files) {
     var logic = MenuScene.logic(GameLogic, files);
     var memory = logic.memory;
     var frames = [];
-    var shoot = () => frames.push(MenuScene.raise(logic.screen()));
+    // ★ no attribute effects (the operator, 2026-12-23): a frame is the
+    // scenery — the same video memory in every frame — and what is laid
+    // over it through the ink plane, each in a colour of its own: Wally
+    // white, the glove bright red over him. The original XORs both into the
+    // video memory, so the screen without the glove against the scenery is
+    // Wally and the screen with the glove against the one without is the glove
+    var scenery = null;
+    var bytes = (screen, without) => {
+      var result = [];
+      for (var offset = 0; offset < 0x1800; offset++) {
+        if (screen[offset] !== without[offset]) {
+          result.push({offset: offset, bits: screen[offset] ^ without[offset]});
+        }
+      }
+      return result;
+    };
+    var shoot = () => {
+      var screen = MenuScene.raise(logic.screen());
+      var bare = screen;
+      if (sprite) {
+        glove(sprite);
+        bare = MenuScene.raise(logic.screen());
+        glove(sprite);
+      }
+      frames.push({screen: scenery, layers: [
+        {colour: MenuScene.WALLY_COLOUR, bytes: bytes(bare, scenery)},
+        {colour: MenuScene.GLOVE_COLOUR, bytes: bytes(screen, bare)}
+      ]});
+    };
     // ★ the original's demo: a step takes no energy (`$FC62`)
     memory[0x8210] = 1;
     // ★ the colour of the room, as the wipe `$E21B` gives it to the rows
@@ -152,6 +183,8 @@ export class MenuScene {
     var item = (logic.word(0x8D2E+MenuScene.ROOM*2)+1+MenuScene.DOORS*3) & 0xFFFF;
     logic.printE18F(logic.word(0x8CAA+memory[item+2]*2), memory[item+1], memory[item]);
 
+    scenery = MenuScene.raise(logic.screen());
+
     // Wally at the left edge, facing right (`$EA22`)
     memory[0xAB7A] = MenuScene.LEFT;
     memory[0xAB7B] = MenuScene.LINE;
@@ -161,24 +194,51 @@ export class MenuScene {
     for (i = 0; i < MenuScene.REST; i++) {
       shoot();
     }
-    // ★ the walk: the step `$ADBE` to the right
-    while (memory[0xAB7A] < MenuScene.STOP) {
-      memory[0xF16D] = 0x01;
-      logic.stepADBE();
-      shoot();
-    }
     // ★ the glove of the guard `$BF5D`: the sprites `$A5`-`$AC` at
     // (`$E8`, `$98`), each XORed out as the next one comes
     var glove = (sprite) => {
-      logic.setWord(0xAAEB, 0x98E8);
+      logic.setWord(0xAAEB, (MenuScene.LINE << 8) | MenuScene.GLOVE_X);
       logic.spriteAAF2(sprite);
     };
-    var sprite = 0xA5;
-    glove(sprite);
-    shoot();
-    while (sprite < 0xA5+MenuScene.HIT) {
+    var sprite = 0;
+    var punch = () => {
+      if (sprite === 0) {
+        sprite = 0xA5;
+      } else {
+        glove(sprite++);
+      }
       glove(sprite);
-      glove(++sprite);
+    };
+    var reached = () => sprite >= 0xA5+MenuScene.HIT;
+    // ★ the walk: the step `$ADBE` to the right. The glove starts while he
+    // still walks (the operator, 2026-12-23): its shape that reaches him
+    // comes with his last step, so he does not stand at the door
+    // ? he turns his head — the original's second set of shapes, six steps
+    // of it from the first shape of a walk on — at a third and at three
+    // quarters of the way, not by chance (the operator, 2026-12-23):
+    // the turn starts with the walk's first shape nearest to the place; the
+    // counter `($AD80)` is at nought only there and until the head is back
+    var from = 0;
+    var pace = 0;
+    var turns = MenuScene.TURNS.map((part) => MenuScene.LEFT+(MenuScene.STOP-MenuScene.LEFT)*part);
+    var turned = 0;
+    while (memory[0xAB7A] < MenuScene.STOP) {
+      from = memory[0xAB7A];
+      if (memory[0xF174] === 0 && turned === 1) {
+        turns.shift();
+      }
+      turned = memory[0xF174];
+      memory[0xAD80] = turned === 1 || (turns.length > 0 && from >= turns[0]-4*pace) ? 0 : 0xFF;
+      memory[0xF16D] = 0x01;
+      logic.stepADBE();
+      pace = pace || memory[0xAB7A]-from;
+      if (pace <= 0 || Math.ceil((MenuScene.STOP-memory[0xAB7A])/pace) <= MenuScene.HIT) {
+        punch();
+      }
+      shoot();
+    }
+    while (!reached()) {
+      punch();
       shoot();
     }
     // ? the flight back to the left edge; the glove goes on to its last
@@ -232,6 +292,13 @@ MenuScene.TICK_MS = 40;
 MenuScene.LEFT = 0x08;
 MenuScene.STOP = 0xE0;
 MenuScene.LINE = 0x98;
+/** where the glove is, and its colour: bright red on black */
+MenuScene.GLOVE_X = 0xE8;
+MenuScene.GLOVE_COLOUR = 0x42;
+/** Wally's colour: white on black, not bright */
+MenuScene.WALLY_COLOUR = 0x07;
+/** ? where on his way Wally turns his head: parts of the way */
+MenuScene.TURNS = [1/3, 0.75];
 /** the glove's shape that reaches Wally: he stands until it is shown (0 = the first, 7 = the last) */
 MenuScene.HIT = 6;
 /** ? the flight: points a frame and the height of the arc, lines */
