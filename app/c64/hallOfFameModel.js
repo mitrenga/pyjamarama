@@ -7,7 +7,7 @@ const { C64Color } = await import('../svision/js/platform/canvas2D/c64/c64Color.
 /**
  * HALL OF FAME of the C64 version as a screen of its own on the background of SceneryModel (the
  * name of the game at the top edge; the operator, 2026-12-23), the way ABOUT
- * GAME is: the heading on the panel's row 1, ten places from its row 4 and
+ * GAME is: the heading on the panel's row 2, ten places from its row 4 and
  * CLOSE on the panel's row of buttons, in the menu's font. Silent like the
  * menu.
  *
@@ -36,7 +36,7 @@ export class HallOfFameModel extends SceneryModel {
   } // constructor
 
   initPanel(panel, w, h) {
-    this.addTitle(['HALL OF FAME'], false);
+    this.addTitle(['HALL OF FAME'], false, {penColor: SceneryModel.GAME_COLOR});
     // CLOSE as the panels of svision have it (GameApp.dialogProperties)
     var theme = this.app.dialogProperties.theme;
     this.addButton('right', 52, 'CLOSE', {id: 'closeHallOfFame'}, ['Enter', 'Escape', ' ', 'GamepadOK', 'GamepadExit'], theme.closeButtonColor, theme.buttonPenColor);
@@ -115,7 +115,7 @@ export class HallOfFameModel extends SceneryModel {
       // 8, its text 4 px down (SceneryModel.addButton)
       var note = new TextEntity(panel, fonts, 0, h-fonts.charsHeight-8-2-SceneryModel.FOOT+4, w-60, 8,
         navigator.onLine ? 'NOBODY HAS PLAYED YET' : 'SYSTEM OFFLINE',
-        SceneryModel.HEADING_COLOR, false, {});
+        SceneryModel.NOTE_COLOR, false, {});
       panel.addEntity(note);
       this.rowEntities.push(note);
     }
@@ -143,8 +143,8 @@ export class HallOfFameModel extends SceneryModel {
 
 } // HallOfFameModel
 
-/** the first place: the panel's row 4, two empty rows under the heading */
-HallOfFameModel.TOP = 4*8;
+/** the first place: the panel's row 4, an empty row under the heading */
+HallOfFameModel.TOP = SceneryModel.TOP;
 
 /** the colours of the ten places */
 HallOfFameModel.COLORS = [C64Color.white, C64Color.white, C64Color.yellow, C64Color.yellow,

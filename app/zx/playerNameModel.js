@@ -41,8 +41,8 @@ export class PlayerNameModel extends SceneryModel {
       fonts: font,
       theme: {labelFont: font, buttonFont: font, inputFont: font, inputBlockShift: 0}
     });
-    // the heading as ABOUT GAME has it, on the row 1; the panel under it
-    this.addTitle(['PLAYER NAME'], false);
+    // the heading as ABOUT GAME has it; the panel under it
+    this.addTitle(['PLAYER NAME'], false, {penColor: SceneryModel.GAME_COLOR});
     var top = PlayerNameModel.TOP;
     this.playerNameEntity = new ZXPlayerNameEntity(panel, 0, top, w, h-top-SceneryModel.FOOT, this.kind.autoStart, properties);
     // the background shows through
@@ -70,8 +70,8 @@ export class PlayerNameModel extends SceneryModel {
 
 } // PlayerNameModel
 
-/** the name panel begins under the heading: the panel's rows 0-1 are the heading's */
-PlayerNameModel.TOP = 2*8;
+/** the panel begins under the heading and the empty row under it */
+PlayerNameModel.TOP = SceneryModel.TOP;
 
 /**
  * The two ways in: whether OK starts the game, and the menu's item to come

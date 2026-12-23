@@ -20,7 +20,7 @@ const { ZXColor } = await import('../svision/js/platform/canvas2D/zx/zxColor.js?
  * — with entities whose parent is the panel, and keeps inside it: the panel
  * is SceneryModel.PANEL_WIDTH x SceneryModel.PANEL_HEIGHT, from under the
  * name down to the bottom edge. addTitle() puts the screen's heading on the
- * panel's row 1, addButton() a button on its row of buttons.
+ * panel's row 2, addButton() a button on its row of buttons.
  *
  * More data files than none: moreDataFiles(). The flashing state and the
  * drawing loop are here too. Everything is in the menu's font (menuFont.js).
@@ -114,18 +114,18 @@ export class SceneryModel extends AbstractModel {
   } // initPanel
 
   /**
-   * The heading on the panel's row 1, centred on the panel. Its widget is
+   * The heading on the panel's row 2, centred on the panel. Its widget is
    * only as wide as the longest of its texts.
    * @param {string[]} texts - The texts it will show, the first one now.
    * @param {Object|false} event - The event of a click on it, or false.
    * @param {Object} [options] - More options of the entity (member, …), and
-   *        the screen's own `y` (the panel's row 1 without it) and `penColor`
+   *        the screen's own `y` (SceneryModel.HEADING_Y without it) and `penColor`
    *        (SceneryModel.HEADING_COLOR without it).
    * @returns {ButtonEntity} The heading.
    */
   addTitle(texts, event, options) {
     var more = Object.assign({}, options || {});
-    var y = 'y' in more ? more.y : 8;
+    var y = 'y' in more ? more.y : SceneryModel.HEADING_Y;
     var penColor = more.penColor || SceneryModel.HEADING_COLOR;
     delete more.y;
     delete more.penColor;
@@ -203,8 +203,27 @@ SceneryModel.FONT = 'menuFont';
 /** the colours of the letters of the name, as the menu has them */
 SceneryModel.TITLE_COLORS = {magenta: ZXColor.brightMagenta, red: ZXColor.brightRed, green: ZXColor.brightGreen, blue: ZXColor.brightBlue};
 
-/** the colour of a screen's heading */
-SceneryModel.HEADING_COLOR = ZXColor.brightRed;
+/**
+ * the colours of the screens' headings: those of their items in the menu
+ * (menuModel.js; the operator, 2026-12-23) — PLAYER NAME and HALL OF FAME
+ * as the game's items, SOUNDS and SETTINGS as the choices, ABOUT GAME as
+ * the menu's last group
+ */
+SceneryModel.GAME_COLOR = ZXColor.brightCyan;
+SceneryModel.CHOICE_COLOR = ZXColor.brightYellow;
+SceneryModel.ABOUT_COLOR = ZXColor.brightMagenta;
+
+/** the colour of a heading that names none */
+SceneryModel.HEADING_COLOR = SceneryModel.ABOUT_COLOR;
+
+/** the panel's row of the heading: two empty rows over it, one under it */
+SceneryModel.HEADING_Y = 2*8;
+
+/** where a screen's contents begin under the heading: the panel's row 4 */
+SceneryModel.TOP = 4*8;
+
+/** the colour of a note on the panel (HALL OF FAME: nobody has played yet) */
+SceneryModel.NOTE_COLOR = ZXColor.brightRed;
 
 /** the panel: under the name of the game (MenuTitle.HEIGHT is 16), 8 px from the left and the right edge … */
 SceneryModel.PANEL_X = 8;
