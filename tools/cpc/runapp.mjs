@@ -10,9 +10,11 @@
  * svision se nenahrazují** – běží knihovna, jak je. Kontroluje se:
  *
  * - start: `CPCBootModel`, bez dat chybový panel, s daty `MenuModel`
- * - menu: osm položek, šestá `PLATFORM` s textem `AMSTRAD CPC`, další
- *   platforma v pořadí serveru (ZX → C64 → CPC → ZX); pruh titulky bajt po
- *   bajtu
+ * - menu: osm položek, šestá `SWITCH TO` s hodnotou `ZX OR C64`, další
+ *   platforma v pořadí serveru (ZX → C64 → CPC → ZX); texty vlevo nahoře
+ * - scéna za menu (`menuScene.js`): snímky proti scéně přehrané třídami,
+ *   které si nástroj načte sám, podlaha, menu ukazuje snímek podle času
+ *   dokola, pod dialogem scéna stojí
  * - dialogy SOUNDS / SETTINGS / PLAYER NAME, okno gesta pro zvuk, ABOUT,
  *   HALL OF FAME, GAME OVER
  * - **START GAME**: titulka originálu s hudbou (`mainModel.js`) – obraz ze
@@ -45,6 +47,11 @@ globalThis.localStorage = {getItem: (k) => (k in store ? store[k] : null), setIt
 globalThis.document = {cookie: '', documentElement: {style: {setProperty() {}}}};
 Object.defineProperty(globalThis, 'navigator', {value: {onLine: false, getGamepads: () => []}, configurable: true});
 const posted = [];
+// fetch of the application's own sources (the menu's scene takes the worker's classic scripts as text)
+globalThis.fetch = async (address) => {
+  const file = ROOT+String(address).split('?')[0];
+  return fs.existsSync(file) ? {ok: true, status: 200, text: async () => fs.readFileSync(file, 'utf8')} : {ok: false, status: 404, text: async () => ''};
+};
 globalThis.Worker = class { constructor(url) { this.url = url; } postMessage(m) { posted.push(m); } };
 Object.assign(window, {appPrefix: 'pj', appPlatforms: ['zx', 'c64', 'cpc'], appPlatformName: 'cpc', appName: 'PYJAMARAMA', clientIP: '127.0.0.1', innerHeight: 600,
                        addEventListener() {}, location: {href: ''}});
@@ -54,6 +61,8 @@ const dir = url.pathToFileURL(ROOT+'app/cpc/');
 const { appPlatform } = await import(new URL('appPlatform.js', dir));
 const { GameApp } = await import(new URL('gameApp.js', dir));
 const { MenuModel } = await import(new URL('menuModel.js', dir));
+const { MenuScene } = await import(new URL('menuScene.js', dir));
+const { MenuTitle } = await import(ROOT+'app/menuTitle.js');
 const { ScreenComposer } = await import(new URL('screenComposer.js', dir));
 const { ScreenLayout } = await import(new URL('screenLayout.js', dir));
 const { AudioManager } = await import(new URL('audioManager.js', dir));
@@ -89,36 +98,123 @@ check(logged.some((l) => /could not be loaded/.test(l)), 'the error is logged');
 const screen = JSON.parse(fs.readFileSync(ROOT+'data/cpc/screen.json', 'utf8'));
 store['pj.global'] = fs.readFileSync(ROOT+'data/global.json', 'utf8');
 store['pj.cpc/screen'] = JSON.stringify(screen);
+// the menu's scene is played by the game's routines over the game's data
+for (const key of MenuScene.DATA_FILES) { store['pj.'+key] = fs.readFileSync(ROOT+'data/'+key+'.json', 'utf8'); }
 app.loadDataFiles = (keys, cb) => { const f = {}; keys.forEach((k) => { f[k] = store['pj.'+k] ? JSON.parse(store['pj.'+k]) : {}; }); cb(f, undefined, 'storage'); };
 app.fetchData = () => '';
 app.bootDone();
 const menu = app.model;
 check(menu.id == 'MenuModel', 'menu after the boot: '+menu.id);
-check(menu.menuItems.length == 8 && menu.menuItems[5].event.id == 'switchPlatform', 'PLATFORM is the sixth item of eight');
-check(menu.getMenuData(menu, 't2', 5) == 'AMSTRAD CPC', 'platform label');
+check(menu.menuItems.length == 8 && menu.menuItems[5].event.id == 'switchPlatform' && menu.menuItems[5].t1 == 'SWITCH TO', 'SWITCH TO is the sixth item of eight');
+check(menu.getMenuData(menu, 't2', 5) == 'ZX OR C64' && menu.menuEntity.menuEntities[5][1].text == 'ZX OR C64', 'its value is the other versions: '+menu.getMenuData(menu, 't2', 5));
+check(MenuModel.switchLabel(['zx', 'c64', 'cpc'], 'zx') == 'C64 OR CPC' && MenuModel.switchLabel(['zx', 'c64', 'cpc'], 'c64') == 'ZX OR CPC' && MenuModel.switchLabel(['zx', 'c64', 'cpc'], 'cpc') == 'ZX OR C64', 'with three versions: the other two in the server\'s order');
 check(menu.getMenuData(menu, 'numberOfItems') == 8, 'numberOfItems');
-check(menu.titleEntity && menu.titleEntity.id == 'CPCVideoRAMEntity', 'title strip entity');
-check(menu.menuEntity.menuEntities.length == 8, 'eight rows built');
-const lastY = menu.menuEntity.y+menu.menuEntity.itemY(7)+menu.menuEntity.options.itemHeight;
-check(lastY <= 22*8, 'the menu ends above the version line: '+lastY);
-
-// the strip is the lines 0-71 of the title, byte for byte, the rest empty
-const title = new ScreenComposer(screen).title();
-const strip = MenuModel.logo(title);
-check(strip.video.length == 0x4000 && strip.mode == 0 && strip.inks.length == 16, 'strip sizes');
-let ink = 0;
-for (let y = 0; y < 200; y++) {
-  for (let x = 0; x < 80; x++) {
-    const at = (y >> 3)*80+(y & 7)*0x800+x;
-    check(strip.video[at] == (y < ScreenLayout.LOGO_LINES ? title.video[at] : 0), 'strip video '+y+','+x);
-    ink += strip.video[at] ? 1 : 0;
+check(menu.sceneEntity && menu.sceneEntity.id == 'GameAreaEntity' && menu.sceneEntity.x == 0 && menu.sceneEntity.y == 0 && MenuScene.RAISE == 1, 'the scene is the game\'s entity');
+check(menu.titleEntity && menu.titleEntity.id == 'SpriteEntity' && menu.titleEntity.spriteWidth == 158 && MenuTitle.WIDTH == 158 && menu.titleEntity.spriteHeight == 16 && menu.titleEntity.y == 0 && menu.titleEntity.x == (320-158)/2, 'the name of the game is a sprite centred at the top edge');
+{
+  // the picture: the font's size made twice as big, the steps smoothed
+  const grid = MenuTitle.grid(), big = MenuTitle.scale2x(grid);
+  check(grid.length == 8 && grid.every((row) => row.length == 79) && big.length == 16 && big.every((row) => row.length == 158), 'its picture is 79 x 8 points made 158 x 16');
+  let kept = 0, smoothed = 0, points = 0;
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 158; x++) {
+      const same = big[y][x] == grid[y >> 1][x >> 1];
+      kept += same ? 1 : 0;
+      smoothed += same ? 0 : 1;
+      points += big[y][x] != '.' ? 1 : 0;
+    }
   }
+  check(smoothed > 50 && smoothed < kept/10, 'the steps are smoothed and nothing else is changed: '+smoothed+' of '+(kept+smoothed));
+  check(points > 800, 'the picture is not empty: '+points);
+  const used = new Set(big.join('').replace(/\./g, ''));
+  check(used.size == 4 && ['m', 'r', 'g', 'b'].every((key) => used.has(key) && typeof menu.titleEntity.sharedPalette[key] == 'string'), 'four colours, each in the palette');
+  // the first letter is magenta and the last one blue, as in the original's drawn title
+  check(big.every((row) => /^[.m]*$/.test(row.substring(0, 14))) && big.every((row) => /^[.b]*$/.test(row.substring(138, 152))), 'P magenta, the last a blue');
+  // the exclamation mark as in the loading picture: the stroke magenta, the dot red
+  const mark = big.map((row) => row.substring(154));
+  check(mark.slice(1, 9).every((row) => row == 'mmmm') && mark[0] == '.mm.' && mark[9] == '.mm.' && mark.slice(12, 14).every((row) => row == 'rrrr') && [10, 11, 14, 15].every((y) => mark[y] == '....') && big.every((row) => row.substring(152, 154) == '..'), 'the exclamation mark: a magenta stroke with rounded ends and a red dot');
 }
-check(ink > 500, 'the strip is not empty: '+ink);
-check(menu.titleEntity.videoRAM.mode == 0 && menu.titleEntity.videoRAM.pens.join() == title.inks.join() && Buffer.compare(Buffer.from(menu.titleEntity.videoRAM.memory), Buffer.from(strip.video)) == 0, 'the menu shows the strip in the title\'s mode and pens');
-check(title.border == 0, 'title border black');
+check(menu.menuEntity.width == 320-2*MenuModel.MENU_X && menu.menuEntity.x+menu.menuEntity.width/2 == 160, 'the items centred on the desktop: '+menu.menuEntity.width);
+check(menu.menuEntity.menuEntities.length == 8, 'eight rows built');
+check(app.fonts.menuFont && menu.menuOptions.fonts === app.fonts.menuFont && app.fonts.menuFont.proportional === true && app.fonts.menuFont.charsSpacing == 1, 'the menu, the version and the remake\'s line in the menu font');
+check(app.fonts.menuFont.glyphBytes('A').join() == '0,62,99,99,127,99,99,0' && app.fonts.menuFont.glyphBytes('a').join() == '0,0,62,3,63,99,63,0' && app.fonts.menuFont.glyphBytes('!').join() == '0,48,48,48,48,0,48,0', 'its letters are the set\'s, its ! the ROM\'s made bold');
+const lastY = menu.menuEntity.y+menu.menuEntity.itemY(7)+menu.menuEntity.options.itemHeight;
+check(menu.menuEntity.x == MenuModel.MENU_X && menu.menuEntity.y == MenuModel.MENU_Y && MenuModel.MENU_Y >= MenuTitle.HEIGHT, 'the items on the left, under the name');
+check(lastY <= 152-8*MenuScene.RAISE-MenuScene.ARC && menu.versionEntity === undefined, 'the items end above the flying Wally, no version line: '+lastY);
+{
+  // the remake's line: a sprite under the floor of the scene, exactly as wide as the floor
+  const line = menu.remakeEntity, grid = MenuTitle.remakeGrid(app.fonts.fonts5x5, MenuTitle.REMAKE, 320);
+  check(line.id == 'SpriteEntity' && line.x == 0 && line.y == MenuModel.REMAKE_Y && line.spriteWidth == 320 && line.spriteHeight == MenuTitle.REMAKE_HEIGHT, 'the remake\'s line is a sprite across the desktop');
+  check(MenuModel.REMAKE_Y > 191-8*MenuScene.RAISE && MenuModel.REMAKE_Y+MenuTitle.REMAKE_HEIGHT <= 200, 'under the floor of the scene: '+MenuModel.REMAKE_Y);
+  check(MenuTitle.REMAKE == 'REMAKE BY LIBOR MITRENGA, CC BY-NC-SA 4.0', 'its text');
+  check(grid.length == 6 && grid.every((row) => row.length == 320) && grid.some((row) => row[0] == '#') && grid.some((row) => row[319] == '#'), 'it starts and ends at the edges of the floor');
+  // the gaps: the empty columns between the glyphs – one width between letters, a wider one between words
+  const gaps = [];
+  let run = 0;
+  for (let x = 0; x < 320; x++) {
+    if (grid.every((row) => row[x] == '.')) {
+      run++;
+    } else if (run) {
+      gaps.push(run);
+      run = 0;
+    }
+  }
+  const letter = Math.min(...gaps), wide = gaps.filter((gap) => gap > letter+1);
+  // (a glyph with an empty column of its own makes a gap a point wider: none here but checked loosely)
+  check(gaps.length == 34 && wide.length == 6 && gaps.filter((gap) => gap == letter).length == 28, 'the same gap between letters ('+letter+'), six wider between words: '+wide.join(' '));
+  check(Math.max(...wide)-Math.min(...wide) <= 1 && Math.min(...wide) >= MenuTitle.WORD_GAP*letter, 'the gaps between words even, and wide enough');
+  check(typeof line.sharedPalette['#'] == 'string' && line.sharedPalette['#'] !== menu.titleEntity.sharedPalette.m, 'in its own colour');
+}
 
 const pump = () => { app.now += 10; app.model.loopModel(app.now); };
+// --- the scene behind the menu (menuScene.js): the floor and the door of room 8, Wally and the guard's glove
+// the classes come by fetch, so the frames are there a moment after the menu
+for (let n = 0; n < 100 && !menu.sceneFrames; n++) { await new Promise((done) => setTimeout(done, 0)); }
+const frames = menu.sceneFrames;
+check(Array.isArray(frames) && frames.length > 0, 'the scene is played into its frames');
+{
+  // the same scene out of the classes the tools load themselves
+  const { createRequire } = await import('node:module');
+  const loadClassicScript = createRequire(import.meta.url)(ROOT+'app/svision/tools/classicScript.cjs');
+  globalThis.RoomRenderer = loadClassicScript(ROOT+'app/cpc/roomRenderer.js');
+  const GameLogic = loadClassicScript(ROOT+'app/cpc/gameLogic.js');
+  const files = {};
+  for (const key of MenuScene.DATA_FILES) { files[key] = JSON.parse(store['pj.'+key]); }
+  const own = MenuScene.compose(GameLogic, files);
+  check(own.length == frames.length, 'the scene has '+own.length+' frames: '+frames.length);
+  const same = (a, b) => Buffer.compare(Buffer.from(a.video), Buffer.from(b.video)) == 0 && a.inks.join() == b.inks.join() && a.mode == b.mode && a.border == b.border;
+  for (let n = 0; n < Math.min(own.length, frames.length); n++) { check(same(own[n], frames[n]), 'scene frame '+n); }
+  const ms = frames.length*MenuScene.TICK_MS;
+  check(ms > 5000 && ms < 10000, 'a round of the scene takes '+ms+' ms');
+  check(MenuScene.TICK_MS == ScreenLayout.PASS_MS, 'a frame of the scene is a tick of the game');
+  // the floor is in every frame, and the picture moves
+  let changes = 0;
+  for (let n = 0; n < frames.length; n++) {
+    const frame = frames[n];
+    // a character row higher than the game draws it (MenuScene.RAISE), and nothing under it
+    let ink = 0, under = 0;
+    for (let l = 0; l < 8; l++) { for (let x = 0; x < 80; x++) { ink += frame.video[(23-MenuScene.RAISE)*80+l*0x800+x] ? 1 : 0; under += frame.video[23*80+l*0x800+x] ? 1 : 0; } }
+    check(ink > 300 && under == 0, 'scene frame '+n+': the floor '+ink+', under it '+under);
+    changes += n > 0 && !same(frames[n-1], frame) ? 1 : 0;
+  }
+  check(changes > frames.length/2, 'the scene moves: '+changes+' of '+frames.length);
+
+  // the menu shows the frame that belongs to the time, round and round
+  const seen = new Set();
+  let wrong = 0, wrapped = false, last = -1;
+  for (let n = 0; n < Math.ceil(ms*1.2/10); n++) {
+    pump();
+    const index = MenuScene.frameAt(frames, app.now-menu.sceneStart);
+    const frame = frames[index];
+    wrong += menu.sceneIndex == index && menu.sceneEntity.videoRAM.memory === frame.video && menu.sceneEntity.videoRAM.mode == 0 && menu.sceneEntity.videoRAM.pens.join() == frame.inks.join() ? 0 : 1;
+    wrapped = wrapped || index < last;
+    last = index;
+    seen.add(index);
+  }
+  check(wrong == 0, 'the menu shows the scene\'s frame of the time: '+wrong+' wrong');
+  check(seen.size == frames.length && wrapped, 'every frame is shown and the scene starts again: '+seen.size);
+}
+
 // --- the dialogs open and close
 const dialogs = [['setSounds', 'CPCVolumeEntity'], ['setSettings', 'CPCSettingsEntity'], ['setPlayerName', 'CPCPlayerNameEntity']];
 for (const [event, id] of dialogs) {
@@ -126,10 +222,35 @@ for (const [event, id] of dialogs) {
   try { menu.handleEvent({id: event}); } catch (e) { failed = e; }
   const d = menu.desktopEntity.modalEntity;
   check(!failed && d && d.id == 'DialogEntity' && d.contentEntity && d.contentEntity.id == id, event+' opens '+id+(failed ? ': '+failed.stack.split('\n').slice(0, 3).join(' | ') : ''));
-  check(menu.titleEntity.hide === true, event+': the strip hidden under the dialog');
+  check(menu.sceneEntity.hide === true && menu.titleEntity.hide === true && menu.menuEntity.hide === true && menu.remakeEntity.hide === true, event+': the scene and the texts hidden under the dialog');
+  const stood = menu.sceneIndex;
+  for (let n = 0; n < 20; n++) { pump(); }
+  check(menu.sceneIndex === stood, event+': the scene stands under the dialog');
   if (d) { d.close(); }
   pump();
-  check(!menu.desktopEntity.modalEntity && menu.dialogEntity === null && menu.titleEntity.hide === false, event+': closed, strip back');
+  check(!menu.desktopEntity.modalEntity && menu.dialogEntity === null && menu.sceneEntity.hide === false && menu.titleEntity.hide === false && menu.menuEntity.hide === false && menu.remakeEntity.hide === false, event+': closed, the scene and the texts back');
+}
+// the version is the value of the ABOUT GAME row; a newer one on the server turns the row into UPGRADE !
+{
+  const rows = menu.menuItems, about = rows.findIndex((item) => item.event.id == 'showAbout'), tape = rows.findIndex((item) => item.event.id == 'startTapeLoading');
+  const ask = (key, row) => menu.getMenuData(menu, key, row);
+  check(about == 7 && ask('t1', about) == 'ABOUT GAME' && ask('t2', about) == 'v'+app.version && menu.menuEntity.menuEntities[about][1].text == 'v'+app.version, 'ABOUT GAME has the version as its value: '+ask('t2', about));
+  check(ask('penColor', tape) && ask('penColor', tape) === ask('penColor', about) && ask('penColor', tape) !== ask('penColor', tape-1), 'LOAD TAPE in the colour of ABOUT GAME');
+  check(rows.every((item, row) => ask('t1', row) === item.t1 && ask('penColor', row) === item.penColor), 'every row with its own text and colour');
+  const was = ask('penColor', about), upgradeApp = app.upgradeApp;
+  let upgrades = 0;
+  app.upgradeApp = () => { upgrades++; };
+  menu.newVersionAvailable = true;
+  menu.menuEntity.refreshMenu();
+  check(ask('t1', about) == 'UPGRADE !' && ask('t2', about) === '' && ask('penColor', about) === MenuModel.UPGRADE_COLOR && MenuModel.UPGRADE_COLOR !== was, 'a newer version: the row reads UPGRADE ! in its own colour');
+  check(menu.menuEntity.menuEntities[about][0].text == 'UPGRADE !' && menu.menuEntity.menuEntities[about][1].text === '', 'and the menu shows it');
+  check(rows.every((item, row) => row == about || (ask('t1', row) === item.t1 && ask('penColor', row) === item.penColor)), 'the other rows are as they were');
+  menu.handleEvent({id: 'showAbout'});
+  check(upgrades == 1 && app.model === menu, 'UPGRADE ! upgrades instead of the about screen');
+  menu.newVersionAvailable = false;
+  menu.menuEntity.refreshMenu();
+  check(ask('t1', about) == 'ABOUT GAME' && menu.menuEntity.menuEntities[about][0].text == 'ABOUT GAME' && menu.menuEntity.menuEntities[about][1].text == 'v'+app.version && upgrades == 1, 'without one the row is ABOUT GAME again');
+  app.upgradeApp = upgradeApp;
 }
 // START GAME without a name asks for it; with one and no gesture asks for the gesture
 app.playerName = '';
@@ -143,7 +264,7 @@ const wait = menu.desktopEntity.modalEntity;
 check(wait && wait.contentEntity.id == 'WaitForAudioEventEntity' && wait.x == 70 && wait.y == 67 && wait.width == 180, 'gesture window centred: '+(wait && [wait.x, wait.y, wait.width, wait.height]));
 wait.close(); pump();
 check(!menu.desktopEntity.modalEntity, 'gesture window closed');
-// PLATFORM: the next one in the server's order
+// SWITCH TO: a submenu with the other versions and BACK; a version chosen there switches
 // svision's own switchPlatform runs (a stand-in here once hid a missing
 // import in it): the cookie is written and the page restarts without
 // ?devPlatform=
@@ -151,10 +272,32 @@ const realDocument = globalThis.document, realLocation = window.location;
 let cookie = null, replaced = null;
 globalThis.document = new Proxy(realDocument || {}, {set: (target, key, value) => { if (key == 'cookie') { cookie = value; } else { target[key] = value; } return true; }});
 window.location = {href: 'https://example.test/pyjamarama/?devPlatform=cpc', replace: (url) => { replaced = url; }};
-menu.handleEvent({id: 'switchPlatform'});
+{
+  const main = menu.menuEntity, names = ['ZX SPECTRUM', 'COMMODORE 64'];
+  menu.handleEvent({id: 'switchPlatform'});
+  const rows = () => menu.menuEntity.menuEntities.map((row) => row[0].text).join('|');
+  check(menu.menuEntity !== main && menu.desktopEntity.entities.indexOf(main) < 0 && menu.desktopEntity.entities.indexOf(menu.menuEntity) >= 0, 'SWITCH TO: the submenu in the menu\'s place');
+  check(rows() == names.concat('BACK').join('|') && menu.menuEntity.selection == 0, 'its rows: '+rows());
+  check(menu.menuEntity.x == main.x && menu.menuEntity.y == main.y && menu.menuEntity.width == main.width && menu.menuEntity.itemY(1) == main.itemY(1) && menu.menuEntity.options.itemHeight == main.options.itemHeight, 'where the menu is, the rows as high and as far apart');
+  check(cookie === null && replaced === null, 'opening it switches nothing');
+  // the dialogs' hiding and the scene go on with the submenu
+  pump();
+  check(menu.menuEntity.hide !== true && menu.sceneEntity.hide !== true, 'the submenu and the scene shown');
+  // Escape and BACK return to the menu, the cursor on SWITCH TO
+  for (const leave of [{id: 'keyPress', key: 'Escape'}, {id: 'closeSwitch'}]) {
+    menu.handleEvent(leave);
+    check(menu.menuItems === menu.mainItems && menu.menuEntity.menuEntities.length == 8 && menu.menuEntity.selection == 5 && menu.menuEntity.menuEntities[5][0].text == 'SWITCH TO', (leave.key || 'BACK')+': the menu again, the cursor on SWITCH TO');
+    check(menu.desktopEntity.entities.filter((entity) => entity.id == 'MenuEntity').length == 1, 'one menu entity on the desktop');
+    menu.handleEvent({id: 'switchPlatform'});
+  }
+  // Escape in the menu itself is not the submenu's
+  check(cookie === null && replaced === null, 'still nothing switched');
+  // the first row, by the menu's own event
+  menu.handleEvent(menu.getMenuData(menu, 'event', 0));
+}
 await new Promise((resolve) => setTimeout(resolve, 20));
-check(cookie !== null && cookie.startsWith('pjPlatform=zx;') && cookie.includes('path=/'), 'PLATFORM from cpc writes the cookie pjPlatform=zx: '+cookie);
-check(replaced == 'https://example.test/pyjamarama/', 'PLATFORM restarts the page without devPlatform: '+replaced);
+check(cookie !== null && cookie.startsWith('pjPlatform=zx;') && cookie.includes('path=/'), 'ZX SPECTRUM in the submenu writes the cookie pjPlatform=zx: '+cookie);
+check(replaced == 'https://example.test/pyjamarama/', 'and restarts the page without devPlatform: '+replaced);
 check(app.switchPlatform('cpc') === false && app.switchPlatform('msx') === false, 'the running and an unknown platform are refused');
 globalThis.document = realDocument; window.location = realLocation;
 

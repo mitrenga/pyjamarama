@@ -1,11 +1,10 @@
 const { AbstractModel } = await import('../svision/js/abstractModel.js?ver='+window.srcVersion);
 const { BorderEntity } = await import('./borderEntity.js?ver='+window.srcVersion);
-const { ScreenComposer } = await import('./screenComposer.js?ver='+window.srcVersion);
+const { MenuScene } = await import('./menuScene.js?ver='+window.srcVersion);
+const { MenuTitle } = await import('../menuTitle.js?ver='+window.srcVersion);
+const { MenuFont } = await import('../menuFont.js?ver='+window.srcVersion);
+const { GameAreaEntity } = await import('./gameAreaEntity.js?ver='+window.srcVersion);
 const { ScreenLayout } = await import('./screenLayout.js?ver='+window.srcVersion);
-const { CPCVideoRAMEntity } = await import('../svision/js/platform/canvas2D/cpc/cpcVideoRAMEntity.js?ver='+window.srcVersion);
-const { CPCVideoRAM } = await import('../svision/js/platform/canvas2D/cpc/cpcVideoRAM.js?ver='+window.srcVersion);
-const { TextEntity } = await import('../svision/js/platform/canvas2D/textEntity.js?ver='+window.srcVersion);
-const { ButtonEntity } = await import('../svision/js/platform/canvas2D/buttonEntity.js?ver='+window.srcVersion);
 const { MenuEntity } = await import('../svision/js/platform/canvas2D/menuEntity.js?ver='+window.srcVersion);
 const { CPCPlayerNameEntity } = await import('../svision/js/platform/canvas2D/cpc/cpcPlayerNameEntity.js?ver='+window.srcVersion);
 const { CPCVolumeEntity } = await import('../svision/js/platform/canvas2D/cpc/cpcVolumeEntity.js?ver='+window.srcVersion);
@@ -25,17 +24,22 @@ const { VolumeControl } = await import('../svision/js/platform/canvas2D/dialogs/
  * (ScreenComposer.title). The remake's menu is its own, as in the ZX
  * version (ZADANI chap. 10/6): the player's name, the hall of fame on the
  * server, SOUNDS, SETTINGS (the keys, the touch controls, the gamepad),
- * PLATFORM, LOAD TAPE and ABOUT GAME.
+ * SWITCH TO, LOAD TAPE and ABOUT GAME.
  *
  * ? The look is a proposal for the operator, the ZX version's carried over:
- * the paper is black as the title's is, on top is the strip of that title
- * with the drawn `Pyjamarama!` — its lines 0-71, the video memory, the mode
- * and the pens as the original has them — and the items are in the colours
- * of its letters, out of the 27 of this machine.
+ * the paper is black as the title's is and the items are in the colours of
+ * its letters, out of the 27 of this machine. The look is being redone
+ * (operator 2026-12-23): for now there is no picture, the name of the game
+ * is a sprite centred at the top edge (menuTitle.js), the items
+ * and the remake's line are under it on the left, and behind them are the floor and
+ * the right door of room 8 with Wally walking into the guard's glove
+ * (menuScene.js).
  *
  * **The platform** (R-065): when the server says the game has more than one
- * version (`window.appPlatforms`), the menu gets the item PLATFORM; choosing
- * it writes the cookie and restarts the page (AbstractApp.switchPlatform).
+ * version (`window.appPlatforms`), the menu gets the item SWITCH TO; it opens
+ * a submenu in the menu's place with the other versions and BACK, and
+ * choosing a version there writes the cookie and restarts the page
+ * (AbstractApp.switchPlatform).
  * With one version the item is not there.
  *
  * The dialogs are svision's CPC contents (CPCPlayerNameEntity,
@@ -53,7 +57,7 @@ export class MenuModel extends AbstractModel {
     this.id = 'MenuModel';
 
     // ? the colours are the remake's, those of the letters of the drawn
-    // title: the game itself in cyan, the choices in yellow, ABOUT GAME in
+    // title: the game itself in cyan, the choices in yellow, LOAD TAPE and ABOUT GAME in
     // magenta
     var game = CPCColor.brightCyan, choice = CPCColor.brightYellow, about = CPCColor.brightMagenta;
     this.menuItems = [
@@ -62,31 +66,33 @@ export class MenuModel extends AbstractModel {
       {t1: 'HALL OF FAME', event: {id: 'showHallOfFame'}, penColor: game},
       {t1: 'SOUNDS', event: {id: 'setSounds'}, penColor: choice, t2: 'sounds'},
       {t1: 'SETTINGS', event: {id: 'setSettings'}, penColor: choice},
-      {t1: 'LOAD TAPE', event: {id: 'startTapeLoading'}, penColor: choice},
-      {t1: 'ABOUT GAME', event: {id: 'showAbout'}, penColor: about}
+      {t1: 'LOAD TAPE', event: {id: 'startTapeLoading'}, penColor: about},
+      {t1: 'ABOUT GAME', event: {id: 'showAbout'}, penColor: about, t2: 'version'}
     ];
     // the versions of the game the server offers (R-065); the item is there
     // only when there is something to choose from
     this.platforms = Array.isArray(window.appPlatforms) ? window.appPlatforms : [];
     if (this.platforms.length > 1) {
-      this.menuItems.splice(5, 0, {t1: 'PLATFORM', event: {id: 'switchPlatform'}, penColor: choice, t2: 'platform'});
+      this.menuItems.splice(5, 0, {t1: 'SWITCH TO', event: {id: 'switchPlatform'}, penColor: choice, t2: 'platform'});
     }
-    // seven items 13 px apart, or eight 12 px apart with PLATFORM: pixel
-    // rows 76-171 at most, between the title strip and the version
-    var pitch = this.menuItems.length > 7 ? 12 : 13;
     this.menuOptions = {
-      // the firmware's set (lower case for the player's name), proportional
-      fonts: this.app.fonts.cpcFonts8x8Proportional,
+      // the font of the menu of every version: bold, proportional (menuFont.js)
+      fonts: MenuFont.of(this.app),
       leftMargin: 4,
       rightMargin: 4,
       topMargin: 0,
-      itemHeight: pitch-1,
-      itemPitch: pitch,
+      // the height of a row and the pitch as in Three Weeks in Paradise (the
+      // operator, 2026-12-23): eight items 13 px apart with SWITCH TO, or seven
+      // 15 px apart – 105 px at most, pixel rows 28-132; the selection bar
+      // a point lower than the pitch, the same margin above the letters and
+      // below them
+      itemHeight: this.menuItems.length > 7 ? 12 : 14,
+      itemPitch: this.menuItems.length > 7 ? 13 : 15,
       t1LeftMargin: 3,
-      t1TopMargin: 2,
+      t1TopMargin: this.menuItems.length > 7 ? 2 : 3,
       t2Width: 104,
       t2RightMargin: 3,
-      t2TopMargin: 2,
+      t2TopMargin: this.menuItems.length > 7 ? 2 : 3,
       textColor: CPCColor.brightWhite,
       // the bar takes the colour of the selected item's group (selectionBarColor
       // false) and the text goes black on it
@@ -99,11 +105,24 @@ export class MenuModel extends AbstractModel {
       // the item with that event, or the first
       selection: Math.max(0, this.menuItems.findIndex((item) => item.event.id === selectionItem))
     };
+    // SWITCH TO opens a submenu in the menu's place (the operator,
+    // 2026-12-23): the other versions by their full names and BACK. The
+    // menu shows one list or the other (showItems); `menuItems` is the one
+    // shown, `mainItems` the menu itself
+    this.mainItems = this.menuItems;
+    this.switchItems = this.platforms.filter((platform) => platform !== window.appPlatformName).map((platform) => {
+      return {t1: MenuModel.PLATFORM_NAMES[platform] || String(platform).toUpperCase(), event: {id: 'switchTo', platform: platform}, penColor: choice};
+    });
+    this.switchItems.push({t1: 'BACK', event: {id: 'closeSwitch'}, penColor: about});
     /** the look of the dialogs the menu opens (GameApp.dialogProperties) */
     this.dialogProperties = this.app.dialogProperties;
 
+    this.sceneEntity = null;
     this.titleEntity = null;
-    this.versionEntity = null;
+    // the frames of the scene (MenuScene.compose), when it started and the frame shown
+    this.sceneFrames = null;
+    this.sceneStart = null;
+    this.sceneIndex = -1;
     this.remakeEntity = null;
     this.menuEntity = null;
     this.newVersionAvailable = false;
@@ -142,32 +161,34 @@ export class MenuModel extends AbstractModel {
     if (!files) {
       this.app.showErrorMessage(error ? error.message : 'Game data could not be loaded.', 'restart');
     }
-    // ★ the title: the strip of the title with the drawn `Pyjamarama!`,
-    // its lines 0-71
-    if (files && files['cpc/screen']) {
-      var strip = MenuModel.logo(new ScreenComposer(files['cpc/screen']).title());
-      var videoRAM = new CPCVideoRAM(strip.video);
-      videoRAM.setMode(strip.mode).setPens(strip.inks).setBorder(strip.border);
-      this.titleEntity = new CPCVideoRAMEntity(this.desktopEntity, 0, 0, this.desktopWidth, this.desktopHeight, videoRAM);
-      this.desktopEntity.addEntity(this.titleEntity);
+    // behind everything the scene: the floor and the right door of room 8
+    // where the room has them, and Wally with the guard's glove
+    // (menuScene.js). Its frames are the worker's, so the game's own entity
+    // shows them; until they come, an empty black screen
+    this.sceneEntity = new GameAreaEntity(this.desktopEntity, 0, 0);
+    this.sceneEntity.setFrame({video: new Uint8Array(ScreenLayout.VIDEO_SIZE), mode: 0, inks: new Array(16).fill(0), border: 0});
+    this.desktopEntity.addEntity(this.sceneEntity);
+    if (files) {
+      // the classes of the worker's scripts come by fetch and the scene is
+      // played into its frames then: black until that
+      MenuScene.loadLogic(this.app).then((GameLogic) => {
+        if (this.app.model === this) {
+          this.sceneFrames = MenuScene.compose(GameLogic, files);
+        }
+      }).catch((error) => console.error(error));
     }
-    // below the title: cells 8-31, 4 px kept free on either side; the items
-    // on pixel rows 76-171
-    this.menuEntity = new MenuEntity(this.desktopEntity, 68, 76, 184, 96, this.desktopEntity.bkColor, this.menuOptions, this, this.getMenuData);
-    this.desktopEntity.addEntity(this.menuEntity);
+    // the name of the game centred at the top edge, a sprite in the colours
+    // of the letters of the original's drawn title (menuTitle.js)
+    this.titleEntity = MenuTitle.entity(this.desktopEntity, this.desktopWidth, {magenta: CPCColor.brightMagenta, red: CPCColor.brightRed, green: CPCColor.brightGreen, blue: CPCColor.brightBlue});
+    this.desktopEntity.addEntity(this.titleEntity);
+    // the items under it, on pixel rows 28-132
+    this.showItems(this.mainItems, this.menuOptions.selection);
 
-    // the version, centred on row 22; still a button, because a newer
-    // version on the server turns it into UPGRADE !
-    var versionWidth = 20*8;                            // twenty cells, centred
-    this.versionEntity = new ButtonEntity(this.desktopEntity, this.app.fonts.cpcFonts8x8, (this.desktopWidth-versionWidth)/2, 22*8, versionWidth, 8, 'V'+this.app.version, {id: 'upgradeApp'}, [], CPCColor.brightWhite, CPCColor.black, {align: 'center'});
-    this.desktopEntity.addEntity(this.versionEntity);
-    // suppress the hover/click colors resolved in init(), so the button always
-    // looks like plain text
-    this.versionEntity.hoverColor = false;
-    this.versionEntity.clickColor = false;
+    // the version is the value of the ABOUT GAME row (getMenuData); a newer
+    // one on the server turns the row into UPGRADE !
     this.checkServerVersion();
-    // the remake's own line on the bottom row
-    this.remakeEntity = new TextEntity(this.desktopEntity, this.app.fonts.cpcFonts8x8Proportional, 0, 24*8, this.desktopWidth, 8, this.app.copyright, CPCColor.brightWhite, false, {align: 'center'});
+    // the remake's line under the floor of the scene, exactly as wide as the floor (menuTitle.js)
+    this.remakeEntity = MenuTitle.remakeEntity(this.desktopEntity, this.app.fonts.fonts5x5, this.desktopWidth, MenuModel.REMAKE_Y, CPCColor.white);
     this.desktopEntity.addEntity(this.remakeEntity);
 
     // the flash clock (app.stack.flashState, 330 ms): the blinking cursor of
@@ -177,6 +198,29 @@ export class MenuModel extends AbstractModel {
     this.sendEvent(330, {id: 'changeFlashState'});
   } // initData
 
+  /**
+   * Shows a list of items in the menu's place: the menu itself, or the
+   * submenu of SWITCH TO. The menu entity is made anew – it builds its
+   * rows once – with the rows as high and as far apart as the menu's own,
+   * so the submenu's rows stand where the menu's first rows do.
+   * @param {Object[]} items - `mainItems` or `switchItems`.
+   * @param {number} selection - The row the cursor starts on.
+   */
+  showItems(items, selection) {
+    if (this.menuEntity) {
+      var at = this.desktopEntity.entities.indexOf(this.menuEntity);
+      if (at >= 0) {
+        this.menuEntity.shutdown();
+        this.desktopEntity.entities.splice(at, 1);
+      }
+    }
+    this.menuItems = items;
+    this.menuOptions.selection = selection;
+    // as wide as the desktop without MENU_X at both sides: centred on it
+    this.menuEntity = new MenuEntity(this.desktopEntity, MenuModel.MENU_X, MenuModel.MENU_Y, this.desktopWidth-2*MenuModel.MENU_X, 105, this.desktopEntity.bkColor, this.menuOptions, this, this.getMenuData);
+    this.desktopEntity.addEntity(this.menuEntity);
+  } // showItems
+
   checkServerVersion() {
     var receiver = {
       id: this.id+'Version',
@@ -184,7 +228,9 @@ export class MenuModel extends AbstractModel {
       setData: (data) => {
         if (data.data.version && data.data.version !== 'unknown' && data.data.version !== this.app.version) {
           this.newVersionAvailable = true;
-          this.showVersion();
+          if (this.menuEntity) {
+            this.menuEntity.refreshMenu();
+          }
         }
       },
       errorData: () => {}
@@ -198,14 +244,31 @@ export class MenuModel extends AbstractModel {
       case 'numberOfItems':
         return self.menuItems.length;
 
+      case 't1':
+        // a newer version on the server: the ABOUT GAME row is the UPGRADE ! button (as in R-Type)
+        if (self.menuItems[row].event.id === 'showAbout' && self.newVersionAvailable) {
+          return 'UPGRADE !';
+        }
+        return self.menuItems[row].t1;
+
+      case 'penColor':
+        if (self.menuItems[row].event.id === 'showAbout' && self.newVersionAvailable) {
+          return MenuModel.UPGRADE_COLOR;
+        }
+        return self.menuItems[row].penColor;
+
       case 't2':
         switch (self.menuItems[row].t2) {
+          case 'version':
+            // the version is the value of the ABOUT GAME row; nothing while it reads UPGRADE !
+            return self.newVersionAvailable ? '' : 'v'+self.app.version;
           case 'playerName':
             return self.app.playerName;
           case 'sounds':
             return self.volumeText(self.app.audioManager.volume.sounds);
           case 'platform':
-            return MenuModel.platformLabel(window.appPlatformName);
+            // the other versions
+            return MenuModel.switchLabel(self.platforms, window.appPlatformName);
         }
         break;
 
@@ -240,29 +303,22 @@ export class MenuModel extends AbstractModel {
     var p = this.dialogProperties;
     this.dialogEntity = new DialogEntity(this.desktopEntity, p.x, p.y, p.width, p.height, title, p, contentFactory);
     this.desktopEntity.addModalEntity(this.dialogEntity);
-    // the window is rows 1.5-23.5 of the screen and would cut the title
-    // strip in two, so the strip goes away with it
-    if (this.titleEntity) {
-      this.titleEntity.hide = true;
-    }
+    // the window would cover the texts only in part, so they go away with it
+    this.showTexts(false);
   } // openDialog
 
   /**
-   * The version line: the version number, or UPGRADE ! in red when the
-   * server has a newer one.
+   * Shows or hides what the menu shows: the scene, the title, the items
+   * and the remake's line.
+   * @param {boolean} visible
    */
-  showVersion() {
-    if (!this.versionEntity) {
-      return;
-    }
-    if (this.newVersionAvailable) {
-      this.versionEntity.setText('UPGRADE !');
-      this.versionEntity.setPenColor(CPCColor.brightRed);
-    } else {
-      this.versionEntity.setText('V'+this.app.version);
-      this.versionEntity.setPenColor(CPCColor.brightWhite);
-    }
-  } // showVersion
+  showTexts(visible) {
+    [this.sceneEntity, this.titleEntity, this.menuEntity, this.remakeEntity].forEach((entity) => {
+      if (entity) {
+        entity.hide = !visible;
+      }
+    });
+  } // showTexts
 
   /**
    * Asks for the browser's gesture for audio before an action that plays
@@ -278,12 +334,10 @@ export class MenuModel extends AbstractModel {
 
   handleEvent(event) {
     // the dialog's window closing — the desktop removes it in super.handleEvent
-    // and returns true, so the title strip has to come back before that
+    // and returns true, so the texts have to come back before that
     if (event.id == 'destroy' && event.entity === this.dialogEntity) {
       this.dialogEntity = null;
-      if (this.titleEntity) {
-        this.titleEntity.hide = false;
-      }
+      this.showTexts(true);
     }
     if (super.handleEvent(event)) {
       return true;
@@ -334,21 +388,36 @@ export class MenuModel extends AbstractModel {
         return true;
 
       case 'switchPlatform':
-        // the next version in the server's order; the page restarts and
-        // boots on it (R-065)
-        var index = this.platforms.indexOf(window.appPlatformName);
-        this.app.switchPlatform(this.platforms[(index+1)%this.platforms.length]);
+        // the submenu with the other versions
+        this.showItems(this.switchItems, 0);
         return true;
+
+      case 'switchTo':
+        // the version chosen in the submenu; the page restarts and boots
+        // on it (R-065)
+        this.app.switchPlatform(event.platform);
+        return true;
+
+      case 'closeSwitch':
+        // back to the menu, the cursor on SWITCH TO
+        this.showItems(this.mainItems, Math.max(0, this.mainItems.findIndex((item) => item.event.id === 'switchPlatform')));
+        return true;
+
+      case 'keyPress':
+        // Escape leaves the submenu like BACK
+        if (this.menuItems === this.switchItems && (event.key === 'Escape' || event.key === 'GamepadExit')) {
+          return this.handleEvent({id: 'closeSwitch'});
+        }
+        break;
 
       case 'showAbout':
-        // a screen of its own (aboutModel.js)
-        this.app.setModel('AboutModel');
-        return true;
-
-      case 'upgradeApp':
+        // the row reads UPGRADE ! – the new version instead of the about screen
         if (this.newVersionAvailable) {
           this.app.upgradeApp();
+          return true;
         }
+        // a screen of its own (aboutModel.js)
+        this.app.setModel('AboutModel');
         return true;
 
       case 'changeFlashState':
@@ -370,38 +439,53 @@ export class MenuModel extends AbstractModel {
       this.menuEntity.loopEntity(timestamp);
     }
 
+    this.showScene(timestamp);
     this.drawModel();
   } // loopModel
 
   /**
-   * The strip of the title with the drawn `Pyjamarama!` as a screen of its
-   * own: the lines 0 to LOGO_LINES − 1 of the title in an otherwise empty
-   * video memory.
-   * @param {Object} title - `{video, mode, inks, border}` of the whole title (ScreenComposer.title).
-   * @returns {Object} `{video, mode, inks, border}`: 16 KB of video memory.
+   * The frame of the scene that belongs to the time (menuScene.js); it
+   * stands while a dialog hides it.
+   * @param {number} timestamp - The time of the model's loop, ms.
    */
-  static logo(title) {
-    var video = new Uint8Array(ScreenLayout.VIDEO_SIZE);
-    for (var y = 0; y < ScreenLayout.LOGO_LINES; y++) {
-      // ★ a line of the raster: the character row times 80, the line in it times `$800`
-      var at = (y >> 3)*ScreenLayout.LINE_BYTES+(y & 7)*0x800;
-      video.set(title.video.subarray(at, at+ScreenLayout.LINE_BYTES), at);
+  showScene(timestamp) {
+    if (!this.sceneFrames || !this.sceneEntity || this.sceneEntity.hide) {
+      return;
     }
-    return {video: video, mode: title.mode, inks: title.inks, border: title.border};
-  } // logo
+    if (this.sceneStart === null) {
+      this.sceneStart = timestamp;
+    }
+    var index = MenuScene.frameAt(this.sceneFrames, timestamp-this.sceneStart);
+    if (index !== this.sceneIndex) {
+      this.sceneIndex = index;
+      this.sceneEntity.setFrame(this.sceneFrames[index]);
+    }
+  } // showScene
 
   /**
-   * How the menu names a version of the game.
-   * @param {string} platform - 'zx', 'cpc' or 'cpc'.
+   * The value of the item SWITCH TO: the other versions of the game by
+   * their short names, in the server's order, joined by OR (`C64 OR CPC`,
+   * `ZX OR CPC`, `ZX OR C64` – the operator, 2026-12-23).
+   * @param {string[]} platforms - The versions in the server's order.
+   * @param {string} current - The running one: 'zx', 'c64' or 'cpc'.
    * @returns {string}
    */
-  static platformLabel(platform) {
-    return MenuModel.PLATFORM_LABELS[platform] || String(platform || '').toUpperCase();
-  } // platformLabel
+  static switchLabel(platforms, current) {
+    return platforms.filter((platform) => platform !== current).map((platform) => MenuModel.PLATFORM_LABELS[platform] || String(platform || '').toUpperCase()).join(' OR ');
+  } // switchLabel
 
 } // MenuModel
 
 /** the data files the menu is built of (db/appData.php) */
-MenuModel.DATA_FILES = ['cpc/screen', 'cpc/sound'];
+MenuModel.DATA_FILES = ['cpc/sound'].concat(MenuScene.DATA_FILES);
+/** the items start 16 pixels from the left edge, under the name of the game (MenuTitle.HEIGHT is 16) */
+MenuModel.MENU_X = 16;
+MenuModel.MENU_Y = 28;
+/** the pixel row of the remake's line: under the floor of the scene, which ends on row 183 */
+MenuModel.REMAKE_Y = 186;
+/** the colour of the ABOUT GAME row while it reads UPGRADE ! */
+MenuModel.UPGRADE_COLOR = CPCColor.brightRed;
 /** the versions of the game as the menu names them (R-065) */
-MenuModel.PLATFORM_LABELS = {zx: 'ZX SPECTRUM', cpc: 'COMMODORE 64', cpc: 'AMSTRAD CPC'};
+MenuModel.PLATFORM_LABELS = {zx: 'ZX', c64: 'C64', cpc: 'CPC'};
+/** their full names, the items of the submenu of SWITCH TO */
+MenuModel.PLATFORM_NAMES = {zx: 'ZX SPECTRUM', c64: 'COMMODORE 64', cpc: 'AMSTRAD CPC'};
