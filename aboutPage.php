@@ -14,13 +14,13 @@ class AboutPage extends AbstractAboutPage {
         [
           'heading' => 'The original game (1984)',
           'html' =>
-            '<p>Pyjamarama was developed and published by Mikro-Gen in 1984. It is the second game of the Wally '.
+            '<p>Pyjamarama was developed and published <span style="white-space: nowrap">by Mikro-Gen</span> in 1984. It is the second game of the Wally '.
             'Week series, after Automania and before Everyone&rsquo;s a Wally, Herbert&rsquo;s Dummy Run and '.
             'Three Weeks in Paradise.</p>'.
             '<p>The game was designed and programmed by Chris Hinsley, who also created the character of Wally '.
             'Week; Graham Campbell worked with him on the ZX Spectrum version.</p>'.
-            '<p>The ZX Spectrum and Commodore 64 versions were published by Mikro-Gen itself, the Amstrad CPC '.
-            'version by Amsoft together with Mikro-Gen.</p>',
+            '<p>The ZX Spectrum and Commodore 64 versions were published <span style="white-space: nowrap">by Mikro-Gen</span> itself, the Amstrad CPC '.
+            'version by Amsoft together with <span style="white-space: nowrap">Mikro-Gen</span>.</p>',
         ],
         [
           'heading' => 'This remake',
