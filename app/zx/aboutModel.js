@@ -130,7 +130,7 @@ AboutModel.ABOUT_TEXT =
   'A remake of the second Wally Week game by Mikro-Gen (1984), written for the ' +
   'ZX␣Spectrum by Chris Hinsley with Graham Campbell.\n' +
   'Wally has gone to bed without setting his alarm clock. Guide him through his nightmare, ' +
-  'find the key that winds the clock and wake him up in time for work - before his snooze energy ' +
+  'find the key that winds the clock and wake him up in time for work␣- before his snooze energy ' +
   'runs out for the third time.';
 
 export default AboutModel;

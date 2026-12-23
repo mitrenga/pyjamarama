@@ -130,9 +130,9 @@ export class AboutModel extends SceneryModel {
  */
 AboutModel.ABOUT_TEXT =
   'A remake of the second game of the Wally Week series (1984), designed and written by ' +
-  'Chris Hinsley - here in the Amstrad␣CPC version published by Amsoft with Mikro-Gen.\n' +
+  'Chris Hinsley␣- here in the Amstrad␣CPC version published by Amsoft with Mikro-Gen.\n' +
   'Wally has gone to bed without setting his alarm clock. Guide him through his nightmare, ' +
-  'find the key that winds the clock and wake him up in time for work - before his snooze energy ' +
+  'find the key that winds the clock and wake him up in time for work␣- before his snooze energy ' +
   'runs out for the third time.';
 
 export default AboutModel;
