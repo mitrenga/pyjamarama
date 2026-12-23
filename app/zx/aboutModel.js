@@ -26,9 +26,10 @@ export class AboutModel extends SceneryModel {
   } // constructor
 
   initPanel(panel, w, h) {
-    // an empty row, the heading, two empty rows, the text centred, the buttons
-    this.addTitle(['ABOUT GAME', 'GAME STATS', 'SYSTEM INFO'], {id: 'clickLabel'}, {member: 'titleBar'});
-    panel.addEntity(new TextEntity(panel, this.panelFonts(), 0, 4*8, w, h-8*8, this.aboutText, ZXColor.brightWhite, false, {align: 'center', textWrap: true, member: 'aboutText'}));
+    // two empty rows, the heading in magenta, an empty row, the text
+    // centred in plain white, the buttons (the operator, 2026-12-23)
+    this.addTitle(['ABOUT GAME', 'GAME STATS', 'SYSTEM INFO'], {id: 'clickLabel'}, {member: 'titleBar', y: 2*8, penColor: ZXColor.brightMagenta});
+    panel.addEntity(new TextEntity(panel, this.panelFonts(), 0, 4*8, w, h-8*8, this.aboutText, ZXColor.white, false, {align: 'center', textWrap: true, member: 'aboutText'}));
     this.addButton(0, 82, 'MORE INFO', {id: 'openAboutURL'}, ['Enter', 'GamepadOK'], ZXColor.green);
     this.addButton('right', 52, 'CLOSE', {id: 'closeAbout'}, ['Escape', 'GamepadExit'], ZXColor.blue);
 

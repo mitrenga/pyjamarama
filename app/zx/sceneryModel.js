@@ -118,11 +118,18 @@ export class SceneryModel extends AbstractModel {
    * only as wide as the longest of its texts.
    * @param {string[]} texts - The texts it will show, the first one now.
    * @param {Object|false} event - The event of a click on it, or false.
-   * @param {Object} [options] - More options of the entity (member, …).
+   * @param {Object} [options] - More options of the entity (member, …), and
+   *        the screen's own `y` (the panel's row 1 without it) and `penColor`
+   *        (SceneryModel.HEADING_COLOR without it).
    * @returns {ButtonEntity} The heading.
    */
   addTitle(texts, event, options) {
-    var title = new ButtonEntity(this.panelEntity, this.panelFonts(), 0, 8, this.panelWidth, 8, texts[0], event, [], SceneryModel.HEADING_COLOR, false, Object.assign({align: 'center', hoverColor: ZXColor.black, clickColor: ZXColor.black}, options || {}));
+    var more = Object.assign({}, options || {});
+    var y = 'y' in more ? more.y : 8;
+    var penColor = more.penColor || SceneryModel.HEADING_COLOR;
+    delete more.y;
+    delete more.penColor;
+    var title = new ButtonEntity(this.panelEntity, this.panelFonts(), 0, y, this.panelWidth, 8, texts[0], event, [], penColor, false, Object.assign({align: 'center', hoverColor: ZXColor.black, clickColor: ZXColor.black}, more));
     title.width = Math.max(...texts.map((text) => title.lineWidth(text)));
     title.x = Math.floor((this.panelWidth-title.width)/2);
     this.panelEntity.addEntity(title);
