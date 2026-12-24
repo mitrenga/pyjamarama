@@ -67,13 +67,18 @@ def printed(a):
     expect(a + 6, 0xCD, PRINT & 0xFF, PRINT >> 8)
     pos, src = word(a + 1), word(a + 4)
     raw, sets = string(src)
-    return {'source': src, 'row': pos >> 8, 'col': pos & 0xFF, 'string': raw.hex()}, sets
+    return {'row': pos >> 8, 'col': pos & 0xFF, 'string': raw.hex()}, sets, src
+
+
+# klíč sady → adresa, pod kterou ji řetězce volají (`$FB adr`); totéž drží
+# aplikace v `ScreenComposer.CHARSETS` (app/zx/screenComposer.js)
+CHARSETS = {0xC18B: 'titleFont'}
 
 
 def charset(address):
     a = address + 8 * FONT_FIRST
     n = 8 * (FONT_LAST - FONT_FIRST + 1)
-    return {'address': address, 'first': FONT_FIRST,
+    return {'key': CHARSETS[address], 'first': FONT_FIRST,
             'glyphs': base64.b64encode(bytes(MEM[a:a + n])).decode('ascii')}
 
 
@@ -89,20 +94,20 @@ def main():
     expect(TITLE + 3, 0x21)
     expect(TITLE + 6, 0x11, 0x00, 0x40, 0x01, 0x00, 0x1B, 0xED, 0xB0, 0x3E)
     expect(TITLE + 16, 0xD3, 0xFE)
-    title, sets = printed(TITLE + 18)
+    title, sets, source = printed(TITLE + 18)
     title['border'] = MEM[TITLE + 15]
     # sada platná při vstupu do rutiny: operand `LD DE,nn` na $C130
     expect(0xC130, 0x11)
     default = word(0xC131)
     result = {'title': title, 'defaultCharset': default,
-              'charsets': {str(a): charset(a) for a in sorted(set(sets))}}
+              'charsets': [charset(a) for a in sorted(set(sets))]}
 
     dst = os.path.join(args.dir, 'screen.json')
     with open(dst, 'w') as f:
         json.dump(result, f, indent=1)
         f.write('\n')
     print('titulka: text $%04X na radku %d, sloupci %d, %d B; sady %s'
-          % (title['source'], title['row'], title['col'], len(title['string']) // 2,
+          % (source, title['row'], title['col'], len(title['string']) // 2,
              ', '.join('$%04X' % a for a in sorted(set(sets)))))
     print('-> %s' % dst)
 

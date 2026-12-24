@@ -16,7 +16,8 @@ firmwaru: režim, šestnáct per, rámeček.
 
 Paměť se plní z `data/cpc/rooms.json`, `sprites.json`, `panel.json`
 a `game.json` (úseky `segments`, stav v operandech instrukcí `operands`),
-zbytek je nulový. Rutiny obrazovky jsou v `roomRenderer.js`, hra bez
+zbytek je nulový. Data nesou jen **klíče**;
+adresu klíče v paměti originálu dává tabulka `RoomRenderer.MEMORY`. Rutiny obrazovky jsou v `roomRenderer.js`, hra bez
 nepřátel a místnosti ukázky v `gameLogic.js`, zbytek hry v `gameRules.js`
 (klasické skripty přes `importScripts`; metoda = rutina originálu, jméno
 nese její adresu). Volání firmwaru vede převod jako seznam a jejich účinek

@@ -86,12 +86,15 @@ const record = (name) => (name === 'fullgame' ? FULL : (name === 'demo' ? DEMO :
 // proti záznamům)
 const SCROLL_STEP_T = Math.round(INDEX.scrollStepT), FINALE_ITEM_T = Math.round(INDEX.finaleItemT);
 const PASS_T = PASS_MS*3500;
+// kde úseky dat leží v paměti originálu: tabulka aplikace klíč → adresa
+const MEMORY = vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'app/zx/roomRenderer.js'), 'utf8')+'\nRoomRenderer.MEMORY;', {});
 /** bajt paměti originálu z datových souborů */
 function DATA_BYTE(address) {
   for (const file of Object.values(DATA)) {
     for (const segment of file.segments) {
-      if (address >= segment.address && address < segment.address+segment.length) {
-        return bytes(segment.bytes)[address-segment.address];
+      const from = MEMORY[segment.key], data = bytes(segment.bytes);
+      if (address >= from && address < from+data.length) {
+        return data[address-from];
       }
     }
   }

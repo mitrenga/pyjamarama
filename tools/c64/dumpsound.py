@@ -48,16 +48,17 @@ def main():
             end += 2
         end += 1
         assert end == (TRACKS[n + 1] if n < 2 else END), hex(end)
-        tracks.append({'address': start, 'notes': (end - 1 - start) // 2,
+        tracks.append({'key': 'tuneTrack%d' % (n + 1), 'notes': (end - 1 - start) // 2,
                        'ticks': sum(M[a] for a in range(start + 1, end - 1, 2)),
                        'bytes': S.b64(M[start:end])})
     assert top < notes
     assert not any(a in code for a in range(LOW, END))
-    result = {'note': 'Zvuk verze C64 (C64-M6): hudba úvodu, kterou hraje obsluha IRQ $0AB4 – tabulka '
-                      'kmitočtů $0B82 / $0BA5 a tři seznamy not. Efekty hry jsou konstanty v kódu. '
-                      'tools/c64/dumpsound.py',
-              'tune': {'period': S.TIMER_A + 1,
-                       'frequencies': {'address': LOW, 'count': notes, 'bytes': S.b64(M[LOW:LOW + 2 * notes])},
+    # hudba úvodu, kterou hraje obsluha IRQ $0AB4: tabulka kmitočtů $0B82 /
+    # $0BA5 a tři seznamy not (jejich adresy drží `TitleTune.MEMORY`); efekty
+    # hry jsou konstanty v kódu
+    S.TUNE_MEMORY.check([('tuneTrack%d' % (n + 1), start) for n, start in enumerate(TRACKS)])
+    result = {'tune': {'period': S.TIMER_A + 1,
+                       'frequencies': {'count': notes, 'bytes': S.b64(M[LOW:LOW + 2 * notes])},
                        'tracks': tracks}}
     path = os.path.join(args.dir, 'sound.json')
     with open(path, 'w') as f:

@@ -29,24 +29,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import simlib as S                                                # noqa: E402
 
-SPRITES = [(0x2397, 0x3D37, '205 tvarů 16 × 16'),
-           (0x3E70, 0x3E80, 'bity sprajtů pro devátý bit polohy'),
-           (0x3E80, 0x3F80, 'vodorovná poloha sprajtu, dolních 8 bitů'),
-           (0x3F83, 0x4083, 'vodorovná poloha sprajtu, devátý bit'),
-           (0x4349, 0x434A, 'první blok dvojice Wallyho'),
-           (0x5647, 0x5677, 'adresy bloků sprajtů, horní bajt'),
-           (0x5677, 0x56A7, 'adresy bloků sprajtů a řádků bitmapy, dolní bajt')]
-PANEL = [(0x186C, 0x192C, 'sklenice mléka: prázdná a plná, 3 × 32 B'),
-         (0x548D, 0x5647, None), (0x7B54, 0x7DF8, None), (0x7E4E, 0x7E5D, 'FULL / EMPTY')]
-PANEL_WHAT = {0x548D: 'adresy bodových řádků bitmapy, dolní bajt',
-              0x556D: 'adresy bodových řádků bitmapy, horní bajt',
-              0x7B54: 'jména předmětů, ukazatele na ně a pruh panelu'}
+SPRITES = [(0x2397, 0x3D37, 'spriteShapes'),            # 205 tvarů 16 × 16
+           (0x3E70, 0x3E80, 'spriteHighBitMasks'),      # bity sprajtů pro devátý bit polohy
+           (0x3E80, 0x3F80, 'spriteXLow'),              # vodorovná poloha sprajtu, dolních 8 bitů
+           (0x3F83, 0x4083, 'spriteXHigh'),             # vodorovná poloha sprajtu, devátý bit
+           (0x4349, 0x434A, 'wallyFirstBlock'),         # první blok dvojice Wallyho
+           (0x5647, 0x5677, 'spriteBlockHigh'),         # adresy bloků sprajtů, horní bajt
+           (0x5677, 0x56A7, 'spriteBlockLow')]          # adresy bloků sprajtů a řádků bitmapy, dolní bajt
+PANEL = [(0x186C, 0x192C, 'glassesOfMilk'),             # sklenice mléka: prázdná a plná, 3 × 32 B
+         (0x548D, 0x5647, None), (0x7B54, 0x7DF8, None),
+         (0x7E4E, 0x7E5D, 'fullAndEmptyWords')]         # FULL / EMPTY
+PANEL_KEY = {0x548D: 'bitmapLineLow',                   # adresy bodových řádků bitmapy, dolní bajt
+             0x556D: 'bitmapLineHigh',                  # adresy bodových řádků bitmapy, horní bajt
+             0x7B54: 'objectNamesAndPanelStrip'}        # jména předmětů, ukazatele na ně a pruh panelu
 # stav hry, ne data: nulová stránka, příznaky a proměnné
 STATE = [(0x0000, 0x0200), (0x8A70, 0x8A89)]
-WHOLE = [(0x19E0, 0x1A3A, 'polohy předmětů místností a předměty'),
-         (0x1E3A, 0x1F18, 'ukazatele na 66 prvků a na seznamy 30 místností, barvy sprajtů'),
-         (0x56A7, 0x5741, 'adresy řádků bitmapy a barev, sloupec × 8'),
-         (0x7B2F, 0x7B4D, 'barva místnosti')]
+WHOLE = [(0x19E0, 0x1A3A, 'roomObjects'),               # polohy předmětů místností a předměty
+         # ukazatele na 66 prvků a na seznamy 30 místností, barvy sprajtů
+         (0x1E3A, 0x1F18, 'elementAndListPointers'),
+         (0x56A7, 0x5741, 'lineAndColumnTables'),       # adresy řádků bitmapy a barev, sloupec × 8
+         (0x7B2F, 0x7B4D, 'roomColours')]               # barva místnosti
 
 
 def inside(a, ranges):
@@ -68,19 +70,15 @@ def main():
     reads = {a for a in reads if not inside(a, STATE)} - set(S.OPERANDS)
 
     # sprites.json: tabulky celé, a nic jiného se z jejich rozsahu nečte
-    S.data_file(os.path.join(args.dir, 'sprites.json'),
-                'sprity: tvary, polohy, bloky (tools/c64/dumprooms.py)', SPRITES,
-                {'shapes': 0x2397, 'count': 205})
+    S.data_file(os.path.join(args.dir, 'sprites.json'), SPRITES)
     done = set()
     for lo, hi, _ in SPRITES:
         done.update(range(lo, hi))
 
     parts = [PANEL[0], PANEL[3]]
     for lo, hi in S.segments({a for a in reads if inside(a, PANEL[1:3])}):
-        parts.append((lo, hi, PANEL_WHAT.get(lo, 'adresy bodových řádků bitmapy')))
-    S.data_file(os.path.join(args.dir, 'panel.json'),
-                'panel: sklenice, jména předmětů, řádky bitmapy (tools/c64/dumprooms.py)', parts,
-                {'names': [0x7D6B, 0x7D8B], 'strip': 0x7DAB})
+        parts.append((lo, hi, PANEL_KEY.get(lo, 'bitmapLines')))
+    S.data_file(os.path.join(args.dir, 'panel.json'), parts)
     for lo, hi, _ in parts:
         done.update(range(lo, hi))
     done.update(a for a in reads if inside(a, PANEL))
@@ -90,16 +88,15 @@ def main():
     for lo, hi, _ in WHOLE:
         covered.update(range(lo, hi))
     for lo, hi in S.segments(reads - done - covered):
-        what = ('seznamy místností' if lo < 0x2397 else
-                'tabulka čtená stavbou místnosti' if lo < 0x5AAE else
-                'znakové sady a řetězce prvků – co se tiskne')
-        parts.append((lo, hi, what))
-    image = S.L.memory_image()
+        # seznamy místností / tabulka čtená stavbou místnosti / znakové sady
+        # a řetězce prvků – co se tiskne
+        key = ('roomLists' if lo < 0x2397 else
+               'roomBuildTable' if lo < 0x5AAE else
+               'elementStrings')
+        parts.append((lo, hi, key))
     state = S.at_start().mem
-    S.data_file(os.path.join(args.dir, 'rooms.json'),
-                'místnosti: seznamy, prvky, znaky, předměty (tools/c64/dumprooms.py)', parts,
-                {'lists': [0x1EBE, 0x1EDC], 'elements': [0x1E3A, 0x1E7C], 'rooms': 30,
-                 'operands': [[a, state[a]] for a in S.OPERANDS]})
+    S.data_file(os.path.join(args.dir, 'rooms.json'), parts,
+                {'operands': S.MEMORY.values(S.OPERAND_KEYS, state)})
     print('operandy čtené: %s' % ' '.join('$%04X' % a for a in operands))
 
 

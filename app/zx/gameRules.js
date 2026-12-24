@@ -2017,18 +2017,20 @@ GameRules.FINALE_ITEM_T = 29913;
 /**
  * ? The remake's own bytes in the place of the program's instructions the
  * noise `$AFE2` takes its pulses from (the `filler` of data/zx/sound.json:
- * addresses only — the data carry none of the program): a fixed xorshift,
- * the same in every game. To be called before the data files are loaded,
- * so that the state the original keeps in the operands of its instructions
- * stays what the data say. The tools put the original's bytes there
- * instead (tools/matchsound.mjs).
+ * a key and a length only — the data carry none of the program): a fixed
+ * xorshift, the same in every game. To be called before the data files are
+ * loaded, so that the state the original keeps in the operands of its
+ * instructions stays what the data say. The tools put the original's bytes
+ * there instead (tools/matchsound.mjs).
  * @param {Uint8Array} memory - The 64 KB of the machine.
- * @param {number[][]} ranges - `[from, to]`, the end not included.
+ * @param {Object[]} ranges - `{key, length}`; the key's place is in
+ * `RoomRenderer.MEMORY`.
  */
 GameRules.fillNoise = function(memory, ranges) {
   var x = 0x50594A41;
   for (var r = 0; r < ranges.length; r++) {
-    for (var address = ranges[r][0]; address < ranges[r][1]; address++) {
+    var from = RoomRenderer.address(ranges[r].key);
+    for (var address = from; address < from+ranges[r].length; address++) {
       x ^= x << 13;
       x >>>= 0;
       x ^= x >>> 17;

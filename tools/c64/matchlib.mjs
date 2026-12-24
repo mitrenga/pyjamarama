@@ -45,7 +45,8 @@ export function newRenderer(Class = RoomRenderer, files = DATA) {
   const memory = renderer.memory;
   for (const file of files) {
     renderer.load(file.segments);
-    for (const [address, value] of (file.operands || []).concat(file.state || [])) { memory[address] = value; }
+    renderer.preset(file.operands);
+    renderer.preset(file.state);
   }
   // ukazatele sprajtů leží za tím, co `$41E8` maže; po zapnutí jsou nulové
   memory.fill(0, MATRIX+0x3F8, MATRIX+0x400);

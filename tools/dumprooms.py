@@ -31,7 +31,9 @@ import simlib as S                                                # noqa: E402
 
 LISTS, ROOMS, ELEMENTS, ELEMENT_COUNT = 0x8D2E, 30, 0x8CAA, 66
 OBJECTS, COLOURS, FRAME = 0x8535, 0xE1F5, 0x8C4D
-OPERANDS = (0xC131, 0xC132, 0xE1C3, 0xE1C4, 0xE1CB, 0xE1CC)
+OPERANDS = [('charsetLow', 0xC131), ('charsetHigh', 0xC132),
+            ('repeatedCharRoutineLow', 0xE1C3), ('repeatedCharRoutineHigh', 0xE1C4),
+            ('charRoutineLow', 0xE1CB), ('charRoutineHigh', 0xE1CC)]
 # co patří do sprites.json a panel.json, nebo je stav hry, ne data
 ELSEWHERE = [(0x906B, 0xAAEB), (0x826C, 0x82C6), (0x8302, 0x8362), (0xE268, 0xE4B9),
              (0xE5B6, 0xE5C1), (0x89D0, 0x89D2), (0xAAEB, 0xAAF2), (0xF162, 0xF178),
@@ -86,33 +88,27 @@ def main():
         raise SystemExit('stavba necetla %d bajtu seznamu a prvku, napr. $%04X'
                          % (len(missing), min(missing)))
 
-    whole = [(LISTS, LISTS + 2 * ROOMS, 'ukazatele na seznamy 30 místností'),
-             (ELEMENTS, ELEMENTS + 2 * ELEMENT_COUNT, 'ukazatele na 66 prvků'),
-             (OBJECTS, OBJECTS + 3 * ROOMS, 'předměty místností: x, y, předmět'),
-             (COLOURS, COLOURS + ROOMS, 'barva místnosti při stírání'),
-             (FRAME, FRAME + 24, 'tři znaky rámu místnosti')]
+    whole = [(LISTS, LISTS + 2 * ROOMS, 'roomListPointers'),            # ukazatele na seznamy 30 místností
+             (ELEMENTS, ELEMENTS + 2 * ELEMENT_COUNT, 'elementPointers'),  # ukazatele na 66 prvků
+             (OBJECTS, OBJECTS + 3 * ROOMS, 'roomObjects'),               # předměty místností: x, y, předmět
+             (COLOURS, COLOURS + ROOMS, 'roomColours'),                   # barva místnosti při stírání
+             (FRAME, FRAME + 24, 'roomFrameChars')]                       # tři znaky rámu místnosti
     covered = set()
     for lo, hi, _ in whole:
         covered.update(range(lo, hi))
-    parts = list(whole)
+    # zbytek, co stavba čte: seznamy místností a řetězce prvků se znaky,
+    # které tisknou; sousední úseky téhož druhu se spojí
+    rest = []
     for lo, hi in S.segments(reads - covered):
-        what = 'seznamy místností' if lo < 0x906B else 'řetězce prvků a znaky, které tisknou'
-        parts.append((lo, hi, what))
-    # sousední úseky spojit
-    parts.sort()
-    merged = []
-    for lo, hi, what in parts:
-        if merged and merged[-1][1] == lo and merged[-1][2] == what:
-            merged[-1] = (merged[-1][0], hi, what)
+        kind = 'roomLists' if lo < 0x906B else 'elementStrings'
+        if rest and rest[-1][1] == lo and rest[-1][2] == kind:
+            rest[-1] = (rest[-1][0], hi, kind)
         else:
-            merged.append((lo, hi, what))
-    S.data_file(os.path.join(args.dir, 'rooms.json'),
-                'místnosti: seznamy, prvky, znaky, předměty (tools/dumprooms.py)',
-                merged,
-                {'lists': LISTS, 'elements': ELEMENTS, 'objects': OBJECTS, 'colours': COLOURS,
-                 'operands': [[a, M[a]] for a in OPERANDS],
-                 'flags': [[a, r] for a, r in sorted(flags.items())],
-                 'rooms': rooms})
+            rest.append((lo, hi, kind))
+    # úseků jednoho druhu je víc: klíč dostane pořadí (`tools/datakeys.py`)
+    parts = list(whole) + rest
+    S.data_file(os.path.join(args.dir, 'rooms.json'), parts,
+                {'operands': S.values(OPERANDS)})
     print('%d mistnosti, %d pouzitych prvku z %d, priznaky %s'
           % (ROOMS, len(used), ELEMENT_COUNT, ['$%04X' % a for a in sorted(flags)]))
 

@@ -17,7 +17,8 @@ je worker posílá celé.
 
 Paměť se plní z `data/c64/rooms.json`, `sprites.json`, `panel.json`
 a `game.json` (úseky `segments`, stav v operandech instrukcí `operands`,
-bajty nulové stránky ze stroje `state`), zbytek je nulový. Rutiny obrazovky
+bajty nulové stránky ze stroje `state`), zbytek je nulový. Data nesou jen **klíče**;
+adresu klíče v paměti originálu dává tabulka `RoomRenderer.MEMORY`. Rutiny obrazovky
 jsou v `roomRenderer.js`, **hlavní smyčka `$4B3E` v `gameLogic.js`** (třída
 `GameLogic` nad `RoomRenderer`) a **zbytek hry v `gameRules.js`** (třída
 `GameRules` nad `GameLogic`; klasické skripty přes `importScripts`;

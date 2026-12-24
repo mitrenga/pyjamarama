@@ -60,12 +60,12 @@ export class ScreenComposer {
     this.data = data;
     /** the 64 KB of the machine with the program */
     this.memory = new Uint8Array(0x10000);
-    ScreenComposer.load(this.memory, data.segments);
+    ScreenComposer.load(this.memory, data.segments, ScreenComposer.MEMORY);
     /** the 64 KB of the machine with the tape's first block */
     this.tape = new Uint8Array(0x10000);
-    ScreenComposer.load(this.tape, data.loading.segments);
+    ScreenComposer.load(this.tape, data.loading.segments, ScreenComposer.TAPE_MEMORY);
     for (var o = 0; o < data.loading.operands.length; o++) {
-      this.tape[data.loading.operands[o][0]] = data.loading.operands[o][1];
+      this.tape[ScreenComposer.address(ScreenComposer.TAPE_MEMORY, data.loading.operands[o].key)] = data.loading.operands[o].value;
     }
     /** the sixteen pens (colours of the firmware, 0-26), the border and the mode */
     this.inks = new Array(16).fill(0);
@@ -74,19 +74,34 @@ export class ScreenComposer {
   } // constructor
 
   /**
-   * Puts segments of the original's memory in their places.
+   * Puts segments of the original's memory in their places. A segment is
+   * named by its key; the table knows where it lives.
    * @param {Uint8Array} memory - The 64 KB.
-   * @param {Object[]} segments - `{address, bytes}`, the bytes in base64.
+   * @param {Object[]} segments - `{key, bytes}`, the bytes in base64.
+   * @param {Object} table - {@link ScreenComposer.MEMORY} or {@link ScreenComposer.TAPE_MEMORY}.
    */
-  static load(memory, segments) {
+  static load(memory, segments, table) {
     for (var s = 0; s < segments.length; s++) {
       var binary = atob(segments[s].bytes);
-      var address = segments[s].address;
+      var address = ScreenComposer.address(table, segments[s].key);
       for (var i = 0; i < binary.length; i++) {
         memory[address+i] = binary.charCodeAt(i);
       }
     }
   } // load
+
+  /**
+   * Where a named piece of the original's memory lives.
+   * @param {Object} table - The keys and their addresses.
+   * @param {string} key
+   * @returns {number}
+   */
+  static address(table, key) {
+    if (table[key] === undefined) {
+      throw new Error('ScreenComposer: no place in the memory for the key '+key);
+    }
+    return table[key];
+  } // address
 
   /**
    * The screen as the models show it.
@@ -447,3 +462,44 @@ export class ScreenComposer {
   } // loading
 
 } // ScreenComposer
+
+/**
+ * Where the named pieces of data/cpc/screen.json live in the program's
+ * memory: the key of a segment and its address (tools/cpc/dumpscreen.py
+ * holds every key against this table).
+ */
+ScreenComposer.MEMORY = {
+  // data/cpc/screen.json (tools/cpc/dumpscreen.py)
+  inks: 0x2047,
+  titleList: 0x3A3D,
+  titleFont1: 0x84DC,
+  titleFont2: 0x85E4,
+  titleFont3: 0x8604,
+  titleFont4: 0x8614,
+  titleFont5: 0x8624,
+  titleFont6: 0x8634,
+  titleFont7: 0x866C,
+  titleFont8: 0x8694,
+  titleFont9: 0x86A4,
+  screenLineTable: 0xA2D5,
+};
+
+/**
+ * The same for `loading` of data/cpc/screen.json: the memory of the tape's
+ * first block, a program of its own at its own addresses.
+ */
+ScreenComposer.TAPE_MEMORY = {
+  // data/cpc/screen.json (tools/cpc/dumpscreen.py)
+  fontLow: 0x204F,
+  fontHigh: 0x2050,
+  loadingData1: 0x2179,
+  loadingData2: 0x23BD,
+  loadingData3: 0x2655,
+  loadingData4: 0x2775,
+  loadingData5: 0x2785,
+  loadingData6: 0x2795,
+  loadingData7: 0x27A5,
+  loadingData8: 0x27B5,
+  loadingData9: 0x27DD,
+  loadingData10: 0x281D,
+};

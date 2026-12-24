@@ -1,5 +1,4 @@
 {
- "note": "kazeta C64: turbo zavaděč, tvar bloku, zprávy KERNAL (tools/c64/mktape.py)",
  "loader": {
   "start": 2516,
   "end": 43776,

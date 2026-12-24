@@ -87,8 +87,7 @@ def main():
               'unscramble': by[0x0A02] - by[0x09F7], 'perSecond': 985248, 'perLine': 63,
               'lines': 312}
     f = q['file']
-    out = {'note': 'kazeta C64: turbo zavaděč, tvar bloku, zprávy KERNAL (tools/c64/mktape.py)',
-           'loader': loader, 'tape': tape,
+    out = {'loader': loader, 'tape': tape,
            'kernal': {'name': f['name'], 'start': f['start'], 'end': f['end'],
                       'sys': 'SYS%d' % L.LOADER, 'messages': kernal_messages()},
            'cycles': cycles}

@@ -33,5 +33,7 @@ for (const item of record.cases) {
   counter.writes(memory, item.writes, 'sprite '+item.sprite, STACK_POINTER);
   seen.add(item.sprite);
 }
-counter.check(seen.size === json('data/zx/sprites.json').count, 'záznam má všechny sprity z dat');
+// sprit má 32 B
+const SPRITES = bytes(json('data/zx/sprites.json').segments.find((segment) => segment.key === 'sprites').bytes).length/32;
+counter.check(seen.size === SPRITES, 'záznam má všechny sprity z dat');
 counter.done();

@@ -25,49 +25,61 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import simlib as S                                                # noqa: E402
 
-TABLES = [(0x82C6, 0x8302, 'ukazatele na skripty 30 místností'),
-          (0x858F, 0x898F, 'skripty místností: podmínky $FD akce $FE, konec $FF'),
-          (0x8362, 0x83C2, 'prázdná sklenice mléka, 32 řádků po 3 bajtech'),
-          (0xAF7B, 0xAF9F, 'skok: 12 × (dx, dy, fáze)'),
-          (0xBF52, 0xBF5D, 'hlídač východu: místnost, ukazatel, kruh místností'),
-          (0xC032, 0xC07E, 'dno místnosti a místo návratu Wallyho, 2 × 38')]
+TABLES = [(0x82C6, 0x8302, 'roomScriptPointers'),  # ukazatele na skripty 30 místností
+          (0x858F, 0x898F, 'roomScripts'),  # skripty místností: podmínky $FD akce $FE, konec $FF
+          (0x8362, 0x83C2, 'emptyGlassOfMilk'),  # prázdná sklenice mléka, 32 řádků po 3 bajtech
+          (0xAF7B, 0xAF9F, 'jumpTable'),  # skok: 12 × (dx, dy, fáze)
+          (0xBF52, 0xBF5D, 'exitGuard'),  # hlídač východu: místnost, ukazatel, kruh místností
+          (0xC032, 0xC07E, 'roomFloorsAndReturns')]  # dno místnosti a místo návratu Wallyho, 2 × 38
 
 # M4 – celé, i když je záznamy nepřečtou do posledního bajtu
-TABLES += [(0x8491, 0x84D1, 'sebrané předměty: 32 × (značka, cena v procentech)'),
-           (0xAFE0, 0xAFE2, 'ukazatel šumu výbuchu'),
-           (0xB00E, 0xB1A3, 'texty konce hry: CONGRATULATIONS, YOU DIPSTICK'),
-           (0xB1C6, 0xB210, 'text konce hry: kroky a procenta; příznak úvodních nul'),
-           (0xB706, 0xBDA0, 'závěr: 10 položek, jejich seznamy znaků a řetězec hodin'),
-           (0xC28B, 0xC463, 'písmo textu, znaky $20–$5A'),
-           (0xE1F5, 0xE21B, 'barva stírání, 38 místností'),
-           (0xE745, 0xE746, 'směr magnetického zámku'),
-           (0xE814, 0xE823, 'místnost 28: pět kapek (x, y, rychlost)'),
-           (0xE89A, 0xE89B, 'místnost 28: fáze ohně'),
-           (0xE8C6, 0xE98E, 'balon místnosti 0: znaky a jejich rozložení'),
-           (0xE9B5, 0xE9B6, 'balon místnosti 0: odpočet'),
-           (0xEB08, 0xEB12, 'tři svislí nepřátelé (x, y, dy) a fáze'),
-           (0xEBA6, 0xEBA7, 'mucholapky: fáze'),
-           (0xEC2E, 0xEC30, 'místnost 15: dvě polohy'),
-           (0xECC3, 0xECCA, 'místnost 3: fáze a dva běžci (x, y, směr)'),
-           (0xEDE9, 0xEDEB, 'místnosti 26 a 27: poloha a odpočet'),
-           (0xEE4D, 0xEE7A, 'jídlo: seznam (místnost, x, sprite) dokola a ukazatel'),
-           (0xEEEF, 0xEEF2, 'místnosti 1 a 7: fáze a poloha'),
-           (0xEF56, 0xEF5C, 'dva chodci (x, y), fáze a počítadlo'),
-           (0xEFD2, 0xEFDF, 'tři letci (x, y, dx, dy) a fáze'),
-           (0xF085, 0xF0AA, 'měsíc: šest nepřátel (x, dx, řada), výchozí stav a fáze'),
-           (0xF1C5, 0xF1C9, 'míč: x, y, dy, fáze'),
-           (0xF23C, 0xF258, 'vyskakující nepřítel: odpočet, místa (místnost, x, y), fáze'),
-           (0xF2B8, 0xF2EB, 'vložená hra: 24 nepřátel (x, y), směr'),
-           (0xF38B, 0xF392, 'vložená hra: fáze nepřátel, ukazatel, posun dolů'),
-           (0xF448, 0xF45A, 'vložená hra: sprite bomby, sedm vln (fáze od–do), ukazatel vlny'),
-           (0xF4E0, 0xF4E1, 'vložená hra: zbývá nepřátel'),
-           (0xF503, 0xF505, 'vložená hra: střela'),
-           (0xF5A9, 0xF5BC, 'vložená hra: šest výbuchů'),
-           (0xF61E, 0xF627, 'vložená hra: tři bomby')]
+TABLES += [(0x8491, 0x84D1, 'collectedObjects'),  # sebrané předměty: 32 × (značka, cena v procentech)
+           (0xAFE0, 0xAFE2, 'noisePointer'),  # ukazatel šumu výbuchu
+           (0xB00E, 0xB1A3, 'endTexts'),  # texty konce hry: CONGRATULATIONS, YOU DIPSTICK
+           (0xB1C6, 0xB210, 'statsText'),  # text konce hry: kroky a procenta; příznak úvodních nul
+           (0xB706, 0xBDA0, 'finale'),  # závěr: 10 položek, jejich seznamy znaků a řetězec hodin
+           (0xC28B, 0xC463, 'textFont'),  # písmo textu, znaky $20–$5A
+           (0xE1F5, 0xE21B, 'wipeColours'),  # barva stírání, 38 místností
+           (0xE745, 0xE746, 'magneticLockDirection'),  # směr magnetického zámku
+           (0xE814, 0xE823, 'room28Drops'),  # místnost 28: pět kapek (x, y, rychlost)
+           (0xE89A, 0xE89B, 'room28FirePhase'),  # místnost 28: fáze ohně
+           (0xE8C6, 0xE98E, 'balloonChars'),  # balon místnosti 0: znaky a jejich rozložení
+           (0xE9B5, 0xE9B6, 'balloonCountdown'),  # balon místnosti 0: odpočet
+           (0xEB08, 0xEB12, 'verticalEnemies'),  # tři svislí nepřátelé (x, y, dy) a fáze
+           (0xEBA6, 0xEBA7, 'flytrapPhase'),  # mucholapky: fáze
+           (0xEC2E, 0xEC30, 'room15Positions'),  # místnost 15: dvě polohy
+           (0xECC3, 0xECCA, 'room3Runners'),  # místnost 3: fáze a dva běžci (x, y, směr)
+           (0xEDE9, 0xEDEB, 'pistons'),  # místnosti 26 a 27: poloha a odpočet
+           (0xEE4D, 0xEE7A, 'foodList'),  # jídlo: seznam (místnost, x, sprite) dokola a ukazatel
+           (0xEEEF, 0xEEF2, 'room1And7State'),  # místnosti 1 a 7: fáze a poloha
+           (0xEF56, 0xEF5C, 'walkers'),  # dva chodci (x, y), fáze a počítadlo
+           (0xEFD2, 0xEFDF, 'flyers'),  # tři letci (x, y, dx, dy) a fáze
+           (0xF085, 0xF0AA, 'moonEnemies'),  # měsíc: šest nepřátel (x, dx, řada), výchozí stav a fáze
+           (0xF1C5, 0xF1C9, 'ball'),  # míč: x, y, dy, fáze
+           (0xF23C, 0xF258, 'popUpEnemy'),  # vyskakující nepřítel: odpočet, místa (místnost, x, y), fáze
+           (0xF2B8, 0xF2EB, 'arcadeEnemies'),  # vložená hra: 24 nepřátel (x, y), směr
+           (0xF38B, 0xF392, 'arcadeEnemyState'),  # vložená hra: fáze nepřátel, ukazatel, posun dolů
+           (0xF448, 0xF45A, 'arcadeWaves'),  # vložená hra: sprite bomby, sedm vln (fáze od–do), ukazatel vlny
+           (0xF4E0, 0xF4E1, 'arcadeEnemiesLeft'),  # vložená hra: zbývá nepřátel
+           (0xF503, 0xF505, 'arcadeShot'),  # vložená hra: střela
+           (0xF5A9, 0xF5BC, 'arcadeExplosions'),  # vložená hra: šest výbuchů
+           (0xF61E, 0xF627, 'arcadeBombs')]  # vložená hra: tři bomby
 
 # ukázková hra originálu `$F80E` (tools/tracedemo.py)
-TABLES += [(0x820E, 0x8211, 'ukázková hra: ukazatel do skriptu a příznak'),
-           (0xF905, 0xFC60, 'ukázková hra: skript – 0 vlevo, 1 vpravo, $FE / $FD raketa, jinak skok; $FF místnost x y; $FF $FF konec')]
+TABLES += [(0x820E, 0x8211, 'demoState'),  # ukázková hra: ukazatel do skriptu a příznak
+           (0xF905, 0xFC60, 'demoScript')]  # ukázková hra: skript – 0 vlevo, 1 vpravo, $FE / $FD raketa, jinak skok; $FF místnost x y; $FF $FF konec
+
+# proměnné hry mimo tabulky, které program čte dřív, než je zapíše (výchozí
+# hodnoty z programu): klíč podle adresy, kde úsek začíná
+VARIABLES = {0x84EF: 'stepCounter',            # kroky, osm číslic BCD
+             0x89D0: 'pockets',                # dva nesené předměty
+             0xAC49: 'lastDirection',          # poslední směr chůze, pro skok na místě
+             0xAD80: 'blinkCounter',           # mrkání
+             0xAEB6: 'stepCounted',            # krok už započítaný
+             0xE616: 'roomRoutines1',          # tabulka rutin místností
+             0xE65E: 'roomRoutines2',
+             0xF164: 'objectFlags',            # nabitá pistole, zalité květiny
+             0xFC60: 'energyCounter'}          # odpočet do ztráty dílku energie
 
 # co hra čte a převod ne: operandy smyčky rakety (zapisuje je akce 16 / 17
 # dřív, než je čte), příznak ukázkové hry čte jen `$8BFE`
@@ -97,8 +109,8 @@ def main():
     for name in ('rooms', 'sprites', 'panel'):
         d = json.load(open(os.path.join(args.dir, name + '.json')))
         for seg in d['segments']:
-            have.update(range(seg['address'], seg['address'] + seg['length']))
-        have.update(a for a, v in d.get('operands', []) + d.get('state', []))
+            have.update(range(*S.segment_range(seg)))
+        have.update(S.value_addresses(d))
     for lo, hi, _ in TABLES:
         have.update(range(lo, hi))
     # co převod nečte: tabulky adres rutin skriptů, klávesy a volba joysticku
@@ -107,10 +119,10 @@ def main():
     parts = list(TABLES)
     rest = S.segments(reads - have)
     for lo, hi in rest:
-        parts.append((lo, hi, 'proměnné hry: výchozí hodnoty'))
-    S.data_file(os.path.join(args.dir, 'game.json'),
-                'hra: skripty místností, tabulky a výchozí hodnoty proměnných (tools/dumpgame.py)',
-                parts, {'scripts': 0x82C6})
+        if lo not in VARIABLES:
+            raise SystemExit('promenna $%04X-$%04X nema klic: doplnit do VARIABLES' % (lo, hi - 1))
+        parts.append((lo, hi, VARIABLES[lo]))
+    S.data_file(os.path.join(args.dir, 'game.json'), parts)
     print('promenne: ' + ' '.join('$%04X' % lo if hi == lo + 1 else '$%04X-$%04X' % (lo, hi - 1)
                                   for lo, hi in rest))
 

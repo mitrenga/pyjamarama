@@ -14,7 +14,8 @@ je součást stavu hry. Každý snímek je worker posílá celé.
 
 Paměť se plní z `data/zx/rooms.json`, `sprites.json`, `panel.json`
 a `game.json` (úseky `segments`, stav v operandech instrukcí `operands`,
-výchozí stav `state`), zbytek je nulový. Rutiny obrazovky jsou
+výchozí stav `state`), zbytek je nulový. Data nesou jen **klíče**; adresu
+klíče v paměti originálu dává tabulka `RoomRenderer.MEMORY`. Rutiny obrazovky jsou
 v `roomRenderer.js`, **hlavní smyčka `$B33F` v `gameLogic.js`** a **zbytek
 hry v `gameRules.js`** (třída `GameRules` nad `GameLogic`; klasické
 skripty přes `importScripts`; metoda = rutina originálu, jméno nese její

@@ -28,16 +28,18 @@ import simlib as S                                                # noqa: E402
 
 L = S.L
 OTHERS = ('rooms.json', 'sprites.json', 'panel.json')
-WHAT = ((0x2000, 0x2457, 'sklenice: obrázky a proměnné'),
-        (0x2457, 0x3142, 'předměty, skripty místností, panel'),
-        (0x3142, 0x3609, 'texty obrazovek konce, kroky a procenta'),
-        (0x3609, 0x3A1A, 'skript ukázkové hry'),
-        (0x3A1A, 0x4E00, 'místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé'),
-        (0x4E00, 0x5381, 'nepřátelé a zařízení místností, jídlo: proměnné a seznamy'),
-        (0x5381, 0x5800, 'vložená hra: nepřátelé, vlny, výbuchy, pumy'),
-        (0x5800, 0x5FC7, 'Wally: tabulka skoku a proměnné'),
-        (0x5FC7, 0x7000, 'závěr: řádky běžícího textu a barvy'),
-        (0x7000, 0xA8A0, 'tvary spritů, řetězce, tabulka řádků, příznak kroku'))
+# hra čte jen kousky svých tabulek: úsek dostane klíč podle místa v programu
+# a pořadí (`scriptData1`, `scriptData2` …)
+WHAT = ((0x2000, 0x2457, 'glassData'),        # sklenice: obrázky a proměnné
+        (0x2457, 0x3142, 'scriptData'),       # předměty, skripty místností, panel
+        (0x3142, 0x3609, 'endTexts'),         # texty obrazovek konce, kroky a procenta
+        (0x3609, 0x3A1A, 'demoScript'),       # skript ukázkové hry
+        (0x3A1A, 0x4E00, 'roomData'),         # místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé
+        (0x4E00, 0x5381, 'enemyData'),        # nepřátelé a zařízení místností, jídlo: proměnné a seznamy
+        (0x5381, 0x5800, 'arcadeData'),       # vložená hra: nepřátelé, vlny, výbuchy, pumy
+        (0x5800, 0x5FC7, 'wallyData'),        # Wally: tabulka skoku a proměnné
+        (0x5FC7, 0x7000, 'finaleData'),       # závěr: řádky běžícího textu a barvy
+        (0x7000, 0xA8A0, 'shapeData'))        # tvary spritů, řetězce, tabulka řádků, příznak kroku
 
 
 def main():
@@ -45,14 +47,13 @@ def main():
     ap.add_argument('--dir', default=L.DATA)
     args = ap.parse_args()
     demo = json.load(open(os.path.join(L.BUILD, 'demo', 'reads.json')))
-    index = json.load(open(os.path.join(L.BUILD, 'demo', 'index.json')))
     state = [s for s in demo['state'] if s[0] >= S.PROGRAM[0]]
     if state != [[0x34E1, 1]] or demo['operands']:
         raise SystemExit('ukázka čte stav, který nečekám: %s %s' % (state, demo['operands']))
     have = set()
     for name in OTHERS:
         for seg in json.load(open(os.path.join(args.dir, name)))['segments']:
-            have.update(range(seg['address'], seg['address'] + seg['length']))
+            have.update(range(*S.MEMORY.range(seg)))
     physics = json.load(open(os.path.join(L.BUILD, 'physics', 'reads.json')))
     if physics['state'] or physics['operands']:
         raise SystemExit('hra čte stav, který nečekám: %s %s' % (physics['state'], physics['operands']))
@@ -68,12 +69,8 @@ def main():
     for lo, hi in S.segments(reads):
         what = [w for a, b, w in WHAT if a <= lo < b]
         parts.append((lo, hi, what[0]))
-    S.data_file(os.path.join(args.dir, 'game.json'),
-                'Pyjamarama (CPC): hra – úseky paměti originálu pro app/cpc/gameLogic.js a gameRules.js, '
-                'co čte ukázková hra, hra bez nepřátel, celá hra a nepřátelé po druzích (tools/cpc/dumpgame.py)',
-                parts, extra={'demo': {'passes': index['passes'], 'titleUs': index['titleUs'],
-                                       'demoUs': index['demoUs'], 'passUsMedian': index['passUsMedian'],
-                                       'frames': index['frames'], 'waits': index['waits']}})
+    # co čte ukázková hra, hra bez nepřátel, celá hra a nepřátelé po druzích
+    S.data_file(os.path.join(args.dir, 'game.json'), parts)
 
 
 if __name__ == '__main__':

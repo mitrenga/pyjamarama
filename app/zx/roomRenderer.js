@@ -52,18 +52,43 @@ class RoomRenderer {
   } // setWord
 
   /**
-   * Puts segments of the original's memory in their places.
-   * @param {Object[]} segments - `{address, bytes}`, the bytes in base64.
+   * Puts segments of the original's memory in their places. A segment is
+   * named by its key; {@link RoomRenderer.MEMORY} knows where it lives.
+   * @param {Object[]} segments - `{key, bytes}`, the bytes in base64.
    */
   load(segments) {
     for (var s = 0; s < segments.length; s++) {
       var binary = atob(segments[s].bytes);
-      var address = segments[s].address;
+      var address = RoomRenderer.address(segments[s].key);
       for (var i = 0; i < binary.length; i++) {
         this.memory[address+i] = binary.charCodeAt(i);
       }
     }
   } // load
+
+  /**
+   * Sets single bytes: the state the original keeps in the operands of its
+   * instructions, and the state it reads and never writes.
+   * @param {Object[]} [values] - `{key, value}`.
+   */
+  preset(values) {
+    for (var v = 0; values && v < values.length; v++) {
+      this.memory[RoomRenderer.address(values[v].key)] = values[v].value & 0xFF;
+    }
+  } // preset
+
+  /**
+   * Where a named piece of the original's memory lives.
+   * @param {string} key - A key of {@link RoomRenderer.MEMORY}.
+   * @returns {number}
+   */
+  static address(key) {
+    var address = RoomRenderer.MEMORY[key];
+    if (address === undefined) {
+      throw new Error('RoomRenderer: no place in the memory for the key '+key);
+    }
+    return address;
+  } // address
 
   // ------------------------------------------------------------ characters
 
@@ -474,6 +499,108 @@ class RoomRenderer {
   } // screen
 
 } // RoomRenderer
+
+/**
+ * Where the named pieces of the data files live in the original's memory:
+ * the key of a segment (data/zx/*.json) and its address. The data carry
+ * the keys only; the tools that write them (tools/dump*.py) hold every key
+ * against this table.
+ */
+RoomRenderer.MEMORY = {
+  // data/zx/rooms.json (tools/dumprooms.py)
+  roomObjects: 0x8535,
+  roomFrameChars: 0x8C4D,
+  elementPointers: 0x8CAA,
+  roomListPointers: 0x8D2E,
+  roomLists: 0x8D6A,
+  charsetLow: 0xC131,
+  charsetHigh: 0xC132,
+  elementStrings1: 0xC283,
+  elementStrings2: 0xC313,
+  elementStrings3: 0xC393,
+  elementStrings4: 0xC3A3,
+  elementStrings5: 0xC3E3,
+  elementStrings6: 0xC41B,
+  elementStrings7: 0xC453,
+  elementStrings8: 0xC9AB,
+  repeatedCharRoutineLow: 0xE1C3,
+  repeatedCharRoutineHigh: 0xE1C4,
+  charRoutineLow: 0xE1CB,
+  charRoutineHigh: 0xE1CC,
+  roomColours: 0xE1F5,
+  // data/zx/sprites.json (tools/dumpsprites.py)
+  screenLineTable: 0x906B,
+  sprites: 0x91EB,
+  spriteLineHigh: 0xAAED,
+  // data/zx/panel.json (tools/dumppanel.py)
+  panelText: 0x826C,
+  fullGlassOfMilk: 0x8302,
+  panelFont: 0xC283,
+  objectNames: 0xE268,
+  objectNamePointers: 0xE479,
+  fullAndEmptyWords: 0xE5B6,
+  // data/zx/game.json (tools/dumpgame.py)
+  demoState: 0x820E,
+  roomScriptPointers: 0x82C6,
+  emptyGlassOfMilk: 0x8362,
+  collectedObjects: 0x8491,
+  stepCounter: 0x84EF,
+  roomScripts: 0x858F,
+  pockets: 0x89D0,
+  lastDirection: 0xAC49,
+  blinkCounter: 0xAD80,
+  stepCounted: 0xAEB6,
+  jumpTable: 0xAF7B,
+  noisePointer: 0xAFE0,
+  endTexts: 0xB00E,
+  statsText: 0xB1C6,
+  finale: 0xB706,
+  exitGuard: 0xBF52,
+  roomFloorsAndReturns: 0xC032,
+  textFont: 0xC28B,
+  wipeColours: 0xE1F5,
+  roomRoutines1: 0xE616,
+  roomRoutines2: 0xE65E,
+  magneticLockDirection: 0xE745,
+  room28Drops: 0xE814,
+  room28FirePhase: 0xE89A,
+  balloonChars: 0xE8C6,
+  balloonCountdown: 0xE9B5,
+  verticalEnemies: 0xEB08,
+  flytrapPhase: 0xEBA6,
+  room15Positions: 0xEC2E,
+  room3Runners: 0xECC3,
+  pistons: 0xEDE9,
+  foodList: 0xEE4D,
+  room1And7State: 0xEEEF,
+  walkers: 0xEF56,
+  flyers: 0xEFD2,
+  moonEnemies: 0xF085,
+  objectFlags: 0xF164,
+  ball: 0xF1C5,
+  popUpEnemy: 0xF23C,
+  arcadeEnemies: 0xF2B8,
+  arcadeEnemyState: 0xF38B,
+  arcadeWaves: 0xF448,
+  arcadeEnemiesLeft: 0xF4E0,
+  arcadeShot: 0xF503,
+  arcadeExplosions: 0xF5A9,
+  arcadeBombs: 0xF61E,
+  demoScript: 0xF905,
+  energyCounter: 0xFC60,
+  // data/zx/sound.json (tools/dumpsound.py)
+  noiseData1: 0x8000,
+  noiseFiller1: 0x8200,
+  noiseData2: 0x8211,
+  noiseFiller2: 0x824D,
+  noiseFiller3: 0x83C2,
+  noiseData3: 0x84D1,
+  noiseData4: 0x84F3,
+  noiseFiller4: 0x84F4,
+  noiseFiller5: 0x898F,
+  noiseFiller6: 0x89D2,
+  noiseFiller7: 0x8C65,
+};
 
 if (typeof self !== 'undefined') { self.RoomRenderer = RoomRenderer; }
 if (typeof module !== 'undefined' && module.exports) { module.exports = RoomRenderer; }

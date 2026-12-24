@@ -19,18 +19,18 @@ import simlib as S                                                # noqa: E402
 L = S.L
 
 PARTS = [
-    (0x4235, 0x423C, 'ovládání: joystick (1) / klávesy (0), řada a sloupec kláves vlevo, vpravo, skok'),
-    (0x495E, 0x4975, 'text úvodu `PRESS A KEY FOR MENU`'),
-    (0x521F, 0x525F, 'jména kláves: znak pro řadu × 8 + sloupec matice'),
-    (0x525F, 0x5312, 'texty menu ovládání a předefinování kláves'),
-    (0x5647, 0x5677, 'vyšší bajty adres 48 bloků sprajtů ($C000 + 64 n)'),
-    (0x5677, 0x56A7, 'nižší bajty: bloky sprajtů i řádky bitmapy (64 n = 320 n mod 256)'),
-    (0x56A7, 0x56C0, 'vyšší bajty adres 25 řádků bitmapy ($E000 + 320 n)'),
-    (0x56C0, 0x5710, 'sloupec × 8: 40 nižších a 40 vyšších bajtů'),
-    (0x5710, 0x5742, 'adresy 25 řádků matice barev ($CC00 + 40 n): nižší a vyšší bajty'),
-    (0x5AAE, 0x5DAE, 'písmo 8 × 8, znaky $00–$5F'),
-    (0x8F67, 0x9267, 'úvodní obrázek: barvy 24 × 32 buněk'),
-    (0x9267, 0xAA67, 'úvodní obrázek: bitmapa 24 řádků po 256 bajtech (32 buněk × 8)'),
+    (0x4235, 0x423C, 'controls'),  # ovládání: joystick (1) / klávesy (0), řada a sloupec kláves vlevo, vpravo, skok
+    (0x495E, 0x4975, 'introText'),  # text úvodu `PRESS A KEY FOR MENU`
+    (0x521F, 0x525F, 'keyNames'),  # jména kláves: znak pro řadu × 8 + sloupec matice
+    (0x525F, 0x5312, 'menuTexts'),  # texty menu ovládání a předefinování kláves
+    (0x5647, 0x5677, 'spriteBlockHigh'),  # vyšší bajty adres 48 bloků sprajtů ($C000 + 64 n)
+    (0x5677, 0x56A7, 'spriteBlockLow'),  # nižší bajty: bloky sprajtů i řádky bitmapy (64 n = 320 n mod 256)
+    (0x56A7, 0x56C0, 'bitmapLineHigh'),  # vyšší bajty adres 25 řádků bitmapy ($E000 + 320 n)
+    (0x56C0, 0x5710, 'columnTimes8'),  # sloupec × 8: 40 nižších a 40 vyšších bajtů
+    (0x5710, 0x5742, 'colourLineTable'),  # adresy 25 řádků matice barev ($CC00 + 40 n): nižší a vyšší bajty
+    (0x5AAE, 0x5DAE, 'font'),  # písmo 8 × 8, znaky $00–$5F
+    (0x8F67, 0x9267, 'titleColours'),  # úvodní obrázek: barvy 24 × 32 buněk
+    (0x9267, 0xAA67, 'titleBitmap'),  # úvodní obrázek: bitmapa 24 řádků po 256 bajtech (32 buněk × 8)
 ]
 # co obrazovky čtou a tady není
 ELSEWHERE = [(0x0000, 0x0100, 'nulová stránka'), (0x0B82, 0x0D47, 'hudba z přerušení (M6)'),
@@ -86,12 +86,11 @@ def main():
         raise SystemExit('kreslení četlo adresy mimo úseky: %s'
                          % ', '.join('$%04X-$%04X' % (a, b - 1) for a, b in S.segments(missing)))
     S.data_file(os.path.join(L.DATA, 'screen.json'),
-                'Pyjamarama (C64): obrazovky mimo hru - useky pameti originalu pro app/c64/screenComposer.js '
-                '(tools/c64/dumpscreen.py)',
                 PARTS, extra={'title': title_numbers(m),
                               'menu': {'text': 0x525F, 'col': 3, 'row': 3,
                                        'define': [{'text': 0x52CC, 'row': 6}, {'text': 0x52E3, 'row': 11},
-                                                  {'text': 0x52FB, 'row': 16}]}})
+                                                  {'text': 0x52FB, 'row': 16}]}},
+                table=S.SCREEN_MEMORY)
 
 
 if __name__ == '__main__':

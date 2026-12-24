@@ -30,6 +30,8 @@ import base64, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pyjc64lib as L                                             # noqa: E402
+sys.path.insert(0, os.path.join(L.ROOT, '..', 'svision', 'tools', 'retro'))
+import datakeys as K                                              # noqa: E402
 from sim6502 import CPU, Illegal, Limit                           # noqa: E402,F401
 
 # banka VIC 3: bitmapa `$E000`, barvy (matice obrazovky) `$CC00`
@@ -301,28 +303,22 @@ def code_bytes():
     return _CODE
 
 
-def data_file(path, note, parts, extra=None):
-    """Zapíše datový soubor z úseků paměti: `parts` = [(začátek, konec, co)].
-    Úsek nesmí zasahovat do instrukcí."""
-    image = L.memory_image()
-    code = code_bytes()
-    segs, total = [], 0
-    for start, end, what in sorted(parts):
-        bad = [a for a in range(start, end) if a in code]
-        if bad:
-            raise SystemExit('úsek $%04X-$%04X (%s) zasahuje do kódu na $%04X'
-                             % (start, end - 1, what, bad[0]))
-        segs.append({'address': start, 'length': end - start, 'what': what,
-                     'bytes': b64(image[start:end])})
-        total += end - start
-    result = {'note': note}
-    result.update(extra or {})
-    result['segments'] = segs
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'w') as f:
-        json.dump(result, f, indent=1, ensure_ascii=False)
-        f.write('\n')
-    print('%d úseků, %d B -> %s' % (len(segs), total, os.path.relpath(path, L.ROOT)))
+# tabulky aplikace klíč → adresa (`svision/tools/retro/datakeys.py`): úseky hry klade do
+# paměti `RoomRenderer`, obrazovky mimo hru `ScreenComposer`, seznamy hudby
+# `TitleTune`
+MEMORY = K.Table(L.ROOT, 'app/c64/roomRenderer.js', 'RoomRenderer.MEMORY')
+SCREEN_MEMORY = K.Table(L.ROOT, 'app/c64/screenComposer.js', 'ScreenComposer.MEMORY')
+TUNE_MEMORY = K.Table(L.ROOT, 'app/c64/titleTune.js', 'TitleTune.MEMORY')
+
+
+def data_file(path, parts, extra=None, table=MEMORY):
+    """Zapíše datový soubor z úseků paměti: `parts` = [(začátek, konec, klíč)].
+    V souboru je jen klíč a bajty; adresu klíče drží tabulka aplikace
+    (`table`) a nástroj ji proti ní hlídá. Klíč, který má víc úseků,
+    dostane pořadí. Úsek nesmí zasahovat do instrukcí."""
+    result = K.write(path, table, L.memory_image(), code_bytes(), parts, extra)
+    print('%d úseků, %d B -> %s' % (len(result['segments']), sum(end - start for start, end, _ in parts),
+                                    os.path.relpath(path, L.ROOT)))
     return result
 
 
@@ -341,6 +337,14 @@ def at_start(**kw):
 # stav, který program drží v operandech instrukcí (`disasm_notes.md`)
 OPERANDS = (0x584F, 0x5856, 0x3D8F, 0x3D90, 0x3DA3, 0x3DA4, 0x1F77, 0x1F78,
             0x57A7, 0x57A8, 0x7E75, 0x7E76)
+# jejich klíče v datech (`operands` souboru `rooms.json`)
+OPERAND_KEYS = [('charsetLow', 0x584F), ('charsetHigh', 0x5856),
+                ('repeatedCharRoutineLow', 0x3D8F), ('repeatedCharRoutineHigh', 0x3D90),
+                ('charRoutineLow', 0x3DA3), ('charRoutineHigh', 0x3DA4),
+                ('listFlagLow', 0x1F77), ('listFlagHigh', 0x1F78),
+                ('copiedCharLow', 0x57A7), ('copiedCharHigh', 0x57A8),
+                ('vesselFlagLow', 0x7E75), ('vesselFlagHigh', 0x7E76)]
+assert tuple(a for _, a in OPERAND_KEYS) == OPERANDS
 
 
 def start_state(m):

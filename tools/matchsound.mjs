@@ -32,7 +32,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, newRules, json, bytes, Counter } from './matchlib.mjs';
+import { ROOT, RoomRenderer, newRules, json, bytes, Counter } from './matchlib.mjs';
 
 const { TitleTune } = await import(process.env.PYJ_TUNE || path.join(ROOT, 'app/zx/titleTune.js'));
 
@@ -67,8 +67,9 @@ for (const name of names) {
   const memory = logic.memory;
   // bajty šumu: data ze souboru zvuku, v úsecích instrukcí originál
   logic.load(SOUND.segments);
-  for (const [from, to] of SOUND.filler) {
-    for (let a = from; a < to; a++) { memory[a] = noise[a-NOISE.address]; }
+  for (const filler of SOUND.filler) {
+    const from = RoomRenderer.address(filler.key);
+    for (let a = from; a < from+filler.length; a++) { memory[a] = noise[a-NOISE.address]; }
   }
   logic.startB301(record.room, record.x, record.y, () => {
     for (const [address, value] of record.pokes) { memory[address] = value; }

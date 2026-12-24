@@ -1,83 +1,27 @@
 {
- "note": "panel hry: text, sklenice mléka, jména předmětů (tools/dumppanel.py)",
- "text": 33388,
- "glass": 33538,
- "names": 58489,
- "font": 49547,
- "objects": [
-  "THE ROUND KEY",
-  "THE RADIO",
-  "THE SQUARE KEY",
-  "THE DOOR HANDLE",
-  "THE MAGNET",
-  "THE POUND COIN",
-  "THE BEACH BALL",
-  "THE PLANT POT",
-  "THE FUEL CAN",
-  "THE TRIANGLE KEY",
-  "THE FIRE EXTINGUISHER",
-  "THE BOX KEY",
-  "THE LIBRARY TICKET",
-  "THE LASER GUN",
-  "THE HAMMER",
-  "THE CRASH HELMET",
-  "THE WATER BUCKET",
-  "THE SHARP SCISSORS",
-  "THE CONVEYOR CONTROL",
-  "THE LIBRARY BOOK",
-  "THE PENNY",
-  "THE TOWEL",
-  "THE JOYSTICK",
-  "THE COOKING BOWL",
-  "THE DRIVING LICENCE",
-  "THE CROSS",
-  "THE IGNITION KEY",
-  "THE MOON CRYSTAL",
-  "THE CRYSTAL ORB",
-  "THE POWER PACK",
-  "THE SWORD",
-  "THE CLOCK KEY"
- ],
- "vessels": [
-  8,
-  13,
-  16
- ],
  "segments": [
   {
-   "address": 33388,
-   "length": 90,
-   "what": "text panelu pro $E18F",
+   "key": "panelText",
    "bytes": "/kX7i8FMSUZF/AIB/kNTTk9PWkX8+gFFTkVSR1n8AP7+RyAgICD+RSAg/PoB/kcgICAg/kUgIPz6Af5HICAgIP5GICD8+gH+RyAgICD+RiAg/O0B/kL9IB//"
   },
   {
-   "address": 33538,
-   "length": 96,
-   "what": "plná sklenice mléka, 32 řádků po 3 B",
+   "key": "fullGlassOfMilk",
    "bytes": "gP8Bv1X9qqqttVVVqqqttVVVX//6X//6X//6X//6X//6X//6X//6L//0L//0L//0L//0L//0L//0F//oF//oF//oF//oF//oF//oC//QC//QC//QC//QC//QCAAQB//g"
   },
   {
-   "address": 49795,
-   "length": 520,
-   "what": "písmo textů, znaky $1F–$5F",
+   "key": "panelFont",
    "bytes": "AAD/VVX/AAAAAAAAAAAAAAAwMDAwADAwAGZmZgAAAAAAaGj+aP5oaAAY/tj+Fv4YAObmDnzgzs4AAAAAAAAAAAAYGBgwAAAAAH5gYHBwcH4AfgYGDg4OfgAQVDj+OFQQADg4OP44ODgAAAAAGBgYMAAAAOD+AAAAAAAAAAAAODgABg4cOHDgwAA8ZmZmZmY8ABw8LAwMDD4APGYGDBgyfgA8ZgYcBmY8AAwcLEx+DAwAfmB8BgZmPAAMGDB8ZmY8AH4GDBgwMDAAPGZmPGZmPAA8ZmY+DBgwAAAwMAA4OAAAAAAYGAAYOAAePmDAYD4eAAB8fAB8fAAA8PgMBgz48AD+wsIeGAAYAAAAAAAAAAAAPGZmfmZmZgB8ZmZ8ZmZ8ADxmYGBgZjwAeGxmZmZseAB+YGB4YGB+AHxgYHhgYGAAPGZgYG5mPABmZmZ+ZmZmADwYGBgYGDwAPgwMDGxsOABmbHhweGxmAGBgYGBgYH4AZn5+ZmZmZgBmZnZ+bmZmADxmZmZmZjwAfGZmfGBgYAA8ZmZmZmw2AHxmZnxobGYAPGJgPAZGPAB+GBgYGBgYAGZmZmZmZjwAZmZmZmY8GABmZmZmfn5mAGZmPBg8ZmYAZmY8GBgYGAB+BgwYMGB+/+9ubm5u39/f39/f725+AP////////9//////////////////////g=="
   },
   {
-   "address": 57960,
-   "length": 529,
-   "what": "jména 32 předmětů pro $E5C1",
+   "key": "objectNames",
    "bytes": "VEhFIFJPVU5E/PcBS0VZ/1RIRSBSQURJT/9USEUgU1FVQVJF/PYBS0VZ/1RIRSBET09S/PgBSEFORExF/1RIRSBNQUdORVT/VEhFIFBPVU5E/PcBQ09JTv9USEUgQkVBQ0j89wFCQUxM/1RIRSBQTEFOVPz3AVBPVP9USEUgRlVFTPz4AUNBTv/6VEhFIFRSSUFOR0xF/PQBS0VZ/1RIRSBGSVJF/PgBRVhUSU5HVUlTSEVS/1RIRSBCT1j8+QFLRVn/VEhFIExJQlJBUln89QFUSUNLRVT/VEhFIExBU0VS/PcBR1VO//pUSEUgSEFNTUVS/1RIRSBDUkFTSPz3AUhFTE1FVP9USEUgV0FURVL89wFCVUNLRVT/+lRIRSBTSEFSUPz3AVNDSVNTT1JT/1RIRSBDT05WRVlPUvz0AUNPTlRST0z/VEhFIExJQlJBUln89QFCT09L/1RIRSBQRU5OWf9USEUgVE9XRUz/VEhFIEpPWVNUSUNL/1RIRSBDT09LSU5H/PUBQk9XTP9USEUgRFJJVklOR/z1AUxJQ0VOQ0X/VEhFIENST1NT/1RIRSBJR05JVElPTvz0AUtFWf9USEUgTU9PTvz4AUNSWVNUQUz/VEhFIENSWVNUQUz89QFPUkL/VEhFIFBPV0VS/PcBUEFDS/9USEUgU1dPUkT/VEhFIENMT0NL/PcBS0VZ/w=="
   },
   {
-   "address": 58489,
-   "length": 64,
-   "what": "ukazatele na jména předmětů",
+   "key": "objectNamePointers",
    "bytes": "aOJ44oLik+Kl4rDiweLS4uLi8uIF4x3jK+NA41HjXONv44PjmOOv48LjzOPW4+Pj9uMM5BbkKeQ85E7kX+Rp5A=="
   },
   {
-   "address": 58806,
-   "length": 11,
-   "what": "FULL, EMPTY",
+   "key": "fullAndEmptyWords",
    "bytes": "RlVMTP9FTVBUWf8="
   }
  ]

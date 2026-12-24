@@ -43,7 +43,6 @@ def main():
     expect(POSITION, 0x21)                      # LD HL,nn
     expect(POSITION + 3, 0x22, 0x7A, 0xAB)      # LD ($AB7A),HL
     result = {
-        'note': 'výchozí stav hry ze startu $B2FB (tools/mkglobal.py)',
         'lives': MEM[LIVES + 1],
         'room': MEM[ROOM + 1],
         'x': MEM[POSITION + 1],

@@ -77,14 +77,13 @@ def main():
         raise SystemExit('seznam obálek nekončí na $%04X' % LIST_END)
 
     S.data_file(os.path.join(args.dir, 'sound.json'),
-                'Pyjamarama (CPC): hudba titulky – úseky paměti originálu pro '
-                'app/cpc/titleTune.js (tools/cpc/dumpsound.py)',
-                [(LIST, LIST_END, 'seznam obálek: číslo a adresa, $FF konec (hlasitost, pak tón)'),
-                 (MUSIC, BLOCKS, 'hudba: tři seznamy nota – délka a tabulka period tónu'),
-                 (BLOCKS, ENVELOPES, 'bloky SOUND QUEUE hudby: tři noty, tři ticha'),
-                 (ENVELOPES, GAME, 'obálky hlasitosti a tónu'),
-                 (GAME, END, 'bloky SOUND QUEUE zvuků hry (CPC-M6)')],
-                extra={'tune': {'frameUs': index['frameUs'], 'roundTicks': ROUND_TICKS}})
+                [(LIST, LIST_END, 'envelopeList'),      # seznam obálek: číslo a adresa, $FF konec (hlasitost, pak tón)
+                 (MUSIC, BLOCKS, 'tuneTracks'),         # hudba: tři seznamy nota – délka a tabulka period tónu
+                 (BLOCKS, ENVELOPES, 'tuneBlocks'),     # bloky SOUND QUEUE hudby: tři noty, tři ticha
+                 (ENVELOPES, GAME, 'envelopes'),        # obálky hlasitosti a tónu
+                 (GAME, END, 'gameSoundBlocks')],       # bloky SOUND QUEUE zvuků hry (CPC-M6)
+                extra={'tune': {'frameUs': index['frameUs'], 'roundTicks': ROUND_TICKS}},
+                table=S.TUNE_MEMORY)
     print('hudba: %d obsluh časovače dokola = %.2f s' % (ROUND_TICKS, ROUND_TICKS * index['frameUs'] / 1e6))
 
 

@@ -60,10 +60,11 @@ def main():
     lines_by_formula(m, LINES, 'tabulka řádků programu')
 
     title = {a for a in reads['title'] if not SOUND[0] <= a < SOUND[1] and not LINES <= a < LINES_END}
-    parts = [(INKS, INKS + 16, '16 per hry (čísla barev firmwaru)'),
-             (LINES, LINES_END, 'adresy 200 řádků obrazu')]
+    parts = [(INKS, INKS + 16, 'inks'),                 # 16 per hry (čísla barev firmwaru)
+             (LINES, LINES_END, 'screenLineTable')]     # adresy 200 řádků obrazu
     for lo, hi in S.segments(title):
-        parts.append((lo, hi, 'seznam titulky, řetězce a díly nápisu' if lo < 0x8000 else 'písmo $83DC: znaky titulky'))
+        # seznam titulky, řetězce a díly nápisu / písmo $83DC: znaky titulky
+        parts.append((lo, hi, 'titleList' if lo < 0x8000 else 'titleFont'))
 
     block = L.memory_image('screen')
     lines_by_formula(block, TAPE_LINES, 'tabulka řádků prvního bloku')
@@ -71,21 +72,24 @@ def main():
     wanted = set(reads['loading']) | set(range(TAPE_LINES, TAPE_LINES_END))
     if wanted & code:
         raise SystemExit('data prvního bloku zasahují do jeho kódu')
-    loading = [{'address': lo, 'length': hi - lo, 'bytes': S.b64(block[lo:hi])} for lo, hi in S.segments(wanted)]
+    # první blok kazety je program sám pro sebe: vlastní paměť, vlastní tabulka klíčů
+    loading_parts = [(lo, hi, 'loadingData') for lo, hi in S.segments(wanted)]
+    loading = S.TAPE_MEMORY.segments(loading_parts, block)
     e = L._expect
     l0, l1 = e(block, 0x2000, [0x21, None, None, 0x7E, 0xFE, 0xFF], 'LD HL,seznam')
     f0, f1 = e(block, 0x204E, [0x01, None, None, 0x09], 'LD BC,písmo')
     before = shots['loading']['before']
     if any(S.base64.b64decode(before['video'])):
         raise SystemExit('obrazovka před prvním blokem není prázdná')
-    S.data_file(os.path.join(args.dir, 'screen.json'),
-                'Pyjamarama (CPC): obrazovky mimo hru – úseky paměti originálu pro '
-                'app/cpc/screenComposer.js (tools/cpc/dumpscreen.py)',
-                parts, extra={'title': title_numbers(m),
-                              'loading': {'list': l0 | l1 << 8, 'mode': before['mode'], 'inks': before['inks'],
-                                          'border': before['border'],
-                                          'operands': [[0x204F, f0], [0x2050, f1]], 'segments': loading}})
-    print('obrazovka při nahrávání: %d úseků, %d B' % (len(loading), sum(s['length'] for s in loading)))
+    S.data_file(os.path.join(args.dir, 'screen.json'), parts,
+                extra={'title': title_numbers(m),
+                       'loading': {'list': l0 | l1 << 8, 'mode': before['mode'], 'inks': before['inks'],
+                                   'border': before['border'],
+                                   # operand `LD BC,písmo` prvního bloku
+                                   'operands': S.TAPE_MEMORY.values([('fontLow', 0x204F), ('fontHigh', 0x2050)], block),
+                                   'segments': loading}},
+                table=S.SCREEN_MEMORY)
+    print('obrazovka při nahrávání: %d úseků, %d B' % (len(loading), sum(hi - lo for lo, hi, _ in loading_parts)))
 
 
 if __name__ == '__main__':

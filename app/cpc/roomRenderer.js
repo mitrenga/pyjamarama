@@ -73,18 +73,43 @@ class RoomRenderer {
   } // setWord
 
   /**
-   * Puts segments of the original's memory in their places.
-   * @param {Object[]} segments - `{address, bytes}`, the bytes in base64.
+   * Puts segments of the original's memory in their places. A segment is
+   * named by its key; {@link RoomRenderer.MEMORY} knows where it lives.
+   * @param {Object[]} segments - `{key, bytes}`, the bytes in base64.
    */
   load(segments) {
     for (var s = 0; s < segments.length; s++) {
       var binary = atob(segments[s].bytes);
-      var address = segments[s].address;
+      var address = RoomRenderer.address(segments[s].key);
       for (var i = 0; i < binary.length; i++) {
         this.memory[address+i] = binary.charCodeAt(i);
       }
     }
   } // load
+
+  /**
+   * Sets single bytes: the state the original keeps in the operands of its
+   * instructions, and the state it reads and never writes.
+   * @param {Object[]} [values] - `{key, value}`.
+   */
+  preset(values) {
+    for (var v = 0; values && v < values.length; v++) {
+      this.memory[RoomRenderer.address(values[v].key)] = values[v].value & 0xFF;
+    }
+  } // preset
+
+  /**
+   * Where a named piece of the original's memory lives.
+   * @param {string} key - A key of {@link RoomRenderer.MEMORY}.
+   * @returns {number}
+   */
+  static address(key) {
+    var address = RoomRenderer.MEMORY[key];
+    if (address === undefined) {
+      throw new Error('RoomRenderer: no place in the memory for the key '+key);
+    }
+    return address;
+  } // address
 
   /**
    * @returns {Uint8Array} The video memory, `$C000`-`$FFFF`. A copy.
@@ -664,6 +689,155 @@ class RoomRenderer {
   } // change4978
 
 } // RoomRenderer
+
+/**
+ * Where the named pieces of the data files live in the original's memory:
+ * the key of a segment (data/cpc/*.json) and its address. The data carry
+ * the keys only; the tools that write them (tools/cpc/dump*.py) hold every
+ * key against this table.
+ */
+RoomRenderer.MEMORY = {
+  // data/cpc/rooms.json, sprites.json, panel.json (tools/cpc/dumprooms.py)
+  inks: 0x2047,
+  spriteColumn1: 0x2177,
+  spriteLineBytes1: 0x2186,
+  spriteColumn2: 0x21B7,
+  spriteLineBytes2: 0x21C6,
+  tapeVariable1: 0x21E9,
+  glassOfMilk: 0x2259,
+  roomObjects: 0x24FB,
+  tapeVariable2: 0x29BA,
+  roomFrameChars: 0x2C3C,
+  elementAndListPointers: 0x2CB6,
+  roomLists: 0x2D86,
+  tapeVariable3: 0x30C8,
+  objectNames: 0x41EF,
+  objectNamePointers: 0x4386,
+  energyWord: 0x444F,
+  fullAndEmptyWords: 0x44EA,
+  tapeVariable4: 0x5C25,
+  charsetLow: 0x5E79,
+  charsetHigh: 0x5E7A,
+  repeatedCharRoutineLow: 0x5F9E,
+  repeatedCharRoutineHigh: 0x5F9F,
+  charRoutineLow: 0x5FAE,
+  charRoutineHigh: 0x5FAF,
+  packedTable: 0x60E3,
+  spriteShapes: 0x737C,
+  panelFont1: 0x8424,
+  panelFont2: 0x84DC,
+  panelFont3: 0x84EC,
+  panelFont4: 0x851C,
+  panelFont5: 0x8564,
+  panelFont6: 0x85AC,
+  elementStrings1: 0x87DC,
+  elementStrings2: 0x8BC4,
+  elementStrings3: 0x8CA4,
+  elementStrings4: 0x8E9C,
+  elementStrings5: 0x8EBC,
+  elementStrings6: 0x9658,
+  screenLineTable: 0xA2D5,
+  // data/cpc/game.json (tools/cpc/dumpgame.py)
+  glassData1: 0x2101,
+  glassData2: 0x221D,
+  glassData3: 0x22B9,
+  scriptData1: 0x2458,
+  scriptData2: 0x245A,
+  scriptData3: 0x245C,
+  scriptData4: 0x245E,
+  scriptData5: 0x2460,
+  scriptData6: 0x2462,
+  scriptData7: 0x2464,
+  scriptData8: 0x2466,
+  scriptData9: 0x2468,
+  scriptData10: 0x246A,
+  scriptData11: 0x246C,
+  scriptData12: 0x246E,
+  scriptData13: 0x2470,
+  scriptData14: 0x2472,
+  scriptData15: 0x2474,
+  scriptData16: 0x2476,
+  scriptData17: 0x2478,
+  scriptData18: 0x247A,
+  scriptData19: 0x247C,
+  scriptData20: 0x247E,
+  scriptData21: 0x2480,
+  scriptData22: 0x2482,
+  scriptData23: 0x2484,
+  scriptData24: 0x2486,
+  scriptData25: 0x2488,
+  scriptData26: 0x248A,
+  scriptData27: 0x248C,
+  scriptData28: 0x248E,
+  scriptData29: 0x2490,
+  scriptData30: 0x2492,
+  scriptData31: 0x2494,
+  scriptData32: 0x2496,
+  scriptData33: 0x2555,
+  scriptData34: 0x2948,
+  scriptData35: 0x2951,
+  scriptData36: 0x30C7,
+  endTexts1: 0x3156,
+  endTexts2: 0x3296,
+  endTexts3: 0x34DD,
+  endTexts4: 0x34E1,
+  demoScript: 0x3609,
+  roomData1: 0x3DEA,
+  roomData2: 0x4018,
+  roomData3: 0x4146,
+  roomData4: 0x416C,
+  roomData5: 0x452C,
+  roomData6: 0x4669,
+  roomData7: 0x472E,
+  roomData8: 0x47D3,
+  roomData9: 0x4821,
+  roomData10: 0x48BB,
+  roomData11: 0x4AB7,
+  roomData12: 0x4B4C,
+  roomData13: 0x4C76,
+  roomData14: 0x4C79,
+  enemyData1: 0x4E11,
+  enemyData2: 0x4EB4,
+  enemyData3: 0x4F4C,
+  enemyData4: 0x4FE9,
+  enemyData5: 0x4FED,
+  enemyData6: 0x4FF1,
+  enemyData7: 0x50C4,
+  enemyData8: 0x5202,
+  enemyData9: 0x5291,
+  enemyData10: 0x52A9,
+  arcadeData1: 0x5399,
+  arcadeData2: 0x5471,
+  arcadeData3: 0x554C,
+  arcadeData4: 0x5639,
+  arcadeData5: 0x56FE,
+  arcadeData6: 0x5701,
+  arcadeData7: 0x5704,
+  arcadeData8: 0x5707,
+  arcadeData9: 0x570A,
+  arcadeData10: 0x570D,
+  arcadeData11: 0x5710,
+  arcadeData12: 0x57F0,
+  wallyData1: 0x584C,
+  wallyData2: 0x599C,
+  wallyData3: 0x5B0C,
+  finaleData1: 0x609F,
+  finaleData2: 0x60B2,
+  shapeData1: 0x7043,
+  shapeData2: 0x709E,
+  shapeData3: 0x70F9,
+  shapeData4: 0x7154,
+  shapeData5: 0x7222,
+  shapeData6: 0x72FC,
+  shapeData7: 0x84E4,
+  shapeData8: 0x8514,
+  shapeData9: 0x854C,
+  shapeData10: 0x8584,
+  shapeData11: 0x961D,
+  shapeData12: 0xA7F5,
+  shapeData13: 0xA810,
+  shapeData14: 0xA85D,
+};
 
 if (typeof self !== 'undefined') { self.RoomRenderer = RoomRenderer; }
 if (typeof module !== 'undefined' && module.exports) { module.exports = RoomRenderer; }

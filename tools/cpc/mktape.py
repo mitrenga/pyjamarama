@@ -147,7 +147,7 @@ def main():
     ap.add_argument('--dir', default=L.DATA)
     args = ap.parse_args()
     record = {k: json.load(open(os.path.join(LOADING, k + '.json'))) for k in ('screen', 'program')}
-    out = {'note': 'kazeta CPC: zavaděč originálu, tvar bloků, firmware a BASIC (tools/cpc/mktape.py)'}
+    out = {}
     tape = {}
     for name, kind in (('loader', 'screen'), ('program', 'program')):
         out[name] = dict(record[kind]['params'], level=record[kind]['level'])

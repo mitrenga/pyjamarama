@@ -28,17 +28,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import simlib as S                                                # noqa: E402
 
-SPRITES = [(0x60E3, 0x7043, 'zabalená tabulka, na startu rozbalená na $0041'),
-           (0x737C, 0x83DC, '131 tvarů 16 × 16')]
-PANEL = [(0x2259, 0x22B9, 'sklenice mléka, 32 × 3 B'),
-         (0x4386, 0x43C6, 'ukazatele na jména 32 předmětů'),
-         (0x444F, 0x4457, 'ENERGY'), (0x44EA, 0x44F5, 'FULL / EMPTY')]
-PANEL_READS = [(0x41EF, 0x4386, 'jména předmětů'), (0x83DC, 0x87DC, 'písmo $83DC – co se tiskne')]
-WHOLE = [(0x2047, 0x2057, 'barvy 16 per'),
-         (0x24FB, 0x2555, 'předměty 30 místností: x, y, tvar'),
-         (0x2C3C, 0x2C5C, 'čtyři znaky rámu'),
-         (0x2CB6, 0x2D86, 'ukazatele na 74 prvků a na seznamy 30 místností'),
-         (0xA2D5, 0xA465, 'adresy 200 řádků obrazovky')]
+SPRITES = [(0x60E3, 0x7043, 'packedTable'),             # zabalená tabulka, na startu rozbalená na $0041
+           (0x737C, 0x83DC, 'spriteShapes')]            # 131 tvarů 16 × 16
+PANEL = [(0x2259, 0x22B9, 'glassOfMilk'),               # sklenice mléka, 32 × 3 B
+         (0x4386, 0x43C6, 'objectNamePointers'),        # ukazatele na jména 32 předmětů
+         (0x444F, 0x4457, 'energyWord'),                # ENERGY
+         (0x44EA, 0x44F5, 'fullAndEmptyWords')]         # FULL / EMPTY
+PANEL_READS = [(0x41EF, 0x4386, 'objectNames'),         # jména předmětů
+               (0x83DC, 0x87DC, 'panelFont')]           # písmo $83DC – co se tiskne
+WHOLE = [(0x2047, 0x2057, 'inks'),                      # barvy 16 per
+         (0x24FB, 0x2555, 'roomObjects'),               # předměty 30 místností: x, y, tvar
+         (0x2C3C, 0x2C5C, 'roomFrameChars'),            # čtyři znaky rámu
+         (0x2CB6, 0x2D86, 'elementAndListPointers'),    # ukazatele na 74 prvků a na seznamy 30 místností
+         (0xA2D5, 0xA465, 'screenLineTable')]           # adresy 200 řádků obrazovky
 
 
 def inside(a, ranges):
@@ -62,9 +64,7 @@ def main():
     if missing:
         raise SystemExit('čtená adresa mimo program: $%04X' % missing[0])
 
-    S.data_file(os.path.join(args.dir, 'sprites.json'),
-                'sprity: tvary a zabalená tabulka (tools/cpc/dumprooms.py)', SPRITES,
-                {'shapes': 0x737C, 'count': 131})
+    S.data_file(os.path.join(args.dir, 'sprites.json'), SPRITES)
     done = {a for lo, hi, _ in SPRITES for a in range(lo, hi)}
 
     parts = list(PANEL)
@@ -73,22 +73,20 @@ def main():
         for a, b in S.segments({x for x in reads - done if lo <= x < hi}):
             parts.append((a, b, what))
             done.update(range(a, b))
-    S.data_file(os.path.join(args.dir, 'panel.json'),
-                'panel: sklenice, jména předmětů, písmo (tools/cpc/dumprooms.py)', parts,
-                {'names': 0x4386, 'font': 0x83DC})
+    S.data_file(os.path.join(args.dir, 'panel.json'), parts)
 
     parts = list(WHOLE)
     done.update(a for lo, hi, _ in WHOLE for a in range(lo, hi))
     for lo, hi in S.segments(reads - done):
-        what = ('proměnná s hodnotou z kazety' if hi - lo < 4 and lo < 0x7000 else
-                'seznamy místností' if lo < 0x3200 else
-                'znakové sady a řetězce prvků – co se tiskne')
-        parts.append((lo, hi, what))
+        # proměnná s hodnotou z kazety / seznamy místností / znakové sady
+        # a řetězce prvků – co se tiskne
+        key = ('tapeVariable' if hi - lo < 4 and lo < 0x7000 else
+               'roomLists' if lo < 0x3200 else
+               'elementStrings')
+        parts.append((lo, hi, key))
     game = S.at_game().mem.ram
-    S.data_file(os.path.join(args.dir, 'rooms.json'),
-                'místnosti: seznamy, prvky, znaky, předměty (tools/cpc/dumprooms.py)', parts,
-                {'lists': 0x2D4A, 'elements': 0x2CB6, 'objects': 0x24FB, 'rooms': 30,
-                 'operands': [[a, game[a]] for a in S.OPERANDS]})
+    S.data_file(os.path.join(args.dir, 'rooms.json'), parts,
+                {'operands': S.MEMORY.values(S.OPERAND_KEYS, game)})
     print('operandy čtené: %s' % ' '.join('$%04X' % a for a in operands))
 
 

@@ -60,8 +60,12 @@ export class TitleTune {
     this.image = new Uint8Array(0x10000);
     for (var s = 0; s < data.segments.length; s++) {
       var binary = atob(data.segments[s].bytes);
+      var address = TitleTune.MEMORY[data.segments[s].key];
+      if (address === undefined) {
+        throw new Error('TitleTune: no place in the memory for the key '+data.segments[s].key);
+      }
       for (var i = 0; i < binary.length; i++) {
-        this.image[data.segments[s].address+i] = binary.charCodeAt(i);
+        this.image[address+i] = binary.charCodeAt(i);
       }
     }
     /** what the firmware has written to the chip since the last {@link TitleTune#frame}: `[register, value]` */
@@ -274,3 +278,17 @@ export class TitleTune {
   } // script
 
 } // TitleTune
+
+/**
+ * Where the named pieces of data/cpc/sound.json live in the original's
+ * memory: the key of a segment and its address (tools/cpc/dumpsound.py
+ * holds every key against this table).
+ */
+TitleTune.MEMORY = {
+  // data/cpc/sound.json (tools/cpc/dumpsound.py)
+  envelopeList: 0x2080,
+  tuneTracks: 0xA563,
+  tuneBlocks: 0xA741,
+  envelopes: 0xA777,
+  gameSoundBlocks: 0xA7F5,
+};

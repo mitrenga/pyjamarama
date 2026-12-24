@@ -60,18 +60,43 @@ class RoomRenderer {
   } // word
 
   /**
-   * Puts segments of the original's memory in their places.
-   * @param {Object[]} segments - `{address, bytes}`, the bytes in base64.
+   * Puts segments of the original's memory in their places. A segment is
+   * named by its key; {@link RoomRenderer.MEMORY} knows where it lives.
+   * @param {Object[]} segments - `{key, bytes}`, the bytes in base64.
    */
   load(segments) {
     for (var s = 0; s < segments.length; s++) {
       var binary = atob(segments[s].bytes);
-      var address = segments[s].address;
+      var address = RoomRenderer.address(segments[s].key);
       for (var i = 0; i < binary.length; i++) {
         this.memory[address+i] = binary.charCodeAt(i);
       }
     }
   } // load
+
+  /**
+   * Sets single bytes: the state the original keeps in the operands of its
+   * instructions, and the state it reads and never writes.
+   * @param {Object[]} [values] - `{key, value}`.
+   */
+  preset(values) {
+    for (var v = 0; values && v < values.length; v++) {
+      this.memory[RoomRenderer.address(values[v].key)] = values[v].value & 0xFF;
+    }
+  } // preset
+
+  /**
+   * Where a named piece of the original's memory lives.
+   * @param {string} key - A key of {@link RoomRenderer.MEMORY}.
+   * @returns {number}
+   */
+  static address(key) {
+    var address = RoomRenderer.MEMORY[key];
+    if (address === undefined) {
+      throw new Error('RoomRenderer: no place in the memory for the key '+key);
+    }
+    return address;
+  } // address
 
   /**
    * @returns {Uint8Array} The bank of the VIC-II, `$C000`-`$FFFF`: the
@@ -732,6 +757,103 @@ class RoomRenderer {
   } // start4B09
 
 } // RoomRenderer
+
+/**
+ * Where the named pieces of the data files live in the original's memory:
+ * the key of a segment (data/c64/*.json) and its address. The data carry
+ * the keys only; the tools that write them (tools/c64/dump*.py) hold every
+ * key against this table.
+ */
+RoomRenderer.MEMORY = {
+  // data/c64/rooms.json, sprites.json, panel.json (tools/c64/dumprooms.py)
+  glassesOfMilk: 0x186C,
+  roomObjects: 0x19E0,
+  elementAndListPointers: 0x1E3A,
+  listFlagLow: 0x1F77,
+  listFlagHigh: 0x1F78,
+  roomLists: 0x1FDB,
+  spriteShapes: 0x2397,
+  repeatedCharRoutineLow: 0x3D8F,
+  repeatedCharRoutineHigh: 0x3D90,
+  charRoutineLow: 0x3DA3,
+  charRoutineHigh: 0x3DA4,
+  spriteHighBitMasks: 0x3E70,
+  spriteXLow: 0x3E80,
+  spriteXHigh: 0x3F83,
+  wallyFirstBlock: 0x4349,
+  roomBuildTable: 0x4829,
+  bitmapLineLow: 0x548D,
+  bitmapLineHigh: 0x556D,
+  spriteBlockHigh: 0x5647,
+  spriteBlockLow: 0x5677,
+  lineAndColumnTables: 0x56A7,
+  copiedCharLow: 0x57A7,
+  copiedCharHigh: 0x57A8,
+  charsetLow: 0x584F,
+  charsetHigh: 0x5856,
+  elementStrings1: 0x5BA6,
+  elementStrings2: 0x5C36,
+  elementStrings3: 0x5CB6,
+  elementStrings4: 0x62CE,
+  roomColours: 0x7B2F,
+  objectNamesAndPanelStrip: 0x7B54,
+  fullAndEmptyWords: 0x7E4E,
+  vesselFlagLow: 0x7E75,
+  vesselFlagHigh: 0x7E76,
+  // data/c64/game.json (tools/c64/dumpgame.py)
+  zeroPage15: 0x0015,
+  zeroPageFF: 0x00FF,
+  scriptRoutines: 0x0D47,
+  roomScriptPointers: 0x0D83,
+  gameVariables1: 0x11A1,
+  roomScripts: 0x1A3A,
+  gameVariables2: 0x4288,
+  roomFloorsAndReturns: 0x434A,
+  jumpTable: 0x468A,
+  gameVariables3: 0x4788,
+  gameVariables4: 0x48B9,
+  gameVariables5: 0x4975,
+  gameVariables6: 0x4BEA,
+  gameVariables7: 0x4C4D,
+  demoScript: 0x4CFD,
+  demoScriptParts: 0x5057,
+  gameVariables8: 0x51B6,
+  gameVariables9: 0x5998,
+  gameVariables10: 0x59E8,
+  gameVariables11: 0x5BB6,
+  gameVariables12: 0x5BD6,
+  gameVariables13: 0x5BE6,
+  gameVariables14: 0x5C0E,
+  gameVariables15: 0x5C1E,
+  digits: 0x5C2E,
+  gameVariables16: 0x7B4D,
+  roomRoutines: 0x7EA4,
+  gameVariables17: 0x800E,
+  gameVariables18: 0x80C0,
+  exitGuard: 0x815E,
+  gameVariables19: 0x8295,
+  gameVariables20: 0x8430,
+  gameVariables21: 0x8439,
+  gameVariables22: 0x84C8,
+  gameVariables23: 0x84CB,
+  gameVariables24: 0x8543,
+  gameVariables25: 0x85A7,
+  gameVariables26: 0x864C,
+  gameVariables27: 0x86FA,
+  gameVariables28: 0x8713,
+  foodList: 0x8789,
+  gameVariables29: 0x87B3,
+  gameVariables30: 0x88E8,
+  gameVariables31: 0x8963,
+  gameVariables32: 0x899F,
+  gameVariables33: 0x89A4,
+  gameVariables34: 0x8A72,
+  gameVariables35: 0x8AEB,
+  gameVariables36: 0x8B45,
+  gameVariables37: 0x8C83,
+  gameVariables38: 0x8C85,
+  gameVariables39: 0x8DF2,
+};
 
 if (typeof self !== 'undefined') { self.RoomRenderer = RoomRenderer; }
 if (typeof module !== 'undefined' && module.exports) { module.exports = RoomRenderer; }

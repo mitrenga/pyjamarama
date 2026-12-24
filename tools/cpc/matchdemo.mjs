@@ -59,8 +59,11 @@ const inData = new Set();
 for (const name of ['rooms', 'sprites', 'panel', 'game']) {
   const file = json('data/cpc/'+name+'.json');
   logic.load(file.segments);
-  for (const seg of file.segments) { for (let i = 0; i < seg.length; i++) { inData.add(seg.address+i); } }
-  for (const [address, value] of (file.operands || [])) { logic.memory[address] = value; }
+  for (const seg of file.segments) {
+    const from = RoomRenderer.address(seg.key), size = Buffer.from(seg.bytes, 'base64').length;
+    for (let i = 0; i < size; i++) { inData.add(from+i); }
+  }
+  logic.preset(file.operands);
 }
 logic.init2000();
 logic.title34E5();

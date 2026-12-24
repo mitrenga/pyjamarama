@@ -41,7 +41,11 @@ export class ScreenComposer {
     /** the 64 KB of the machine */
     this.memory = new Uint8Array(0x10000);
     for (var s = 0; s < data.segments.length; s++) {
-      this.memory.set(ScreenComposer.base64(data.segments[s].bytes), data.segments[s].address);
+      var address = ScreenComposer.MEMORY[data.segments[s].key];
+      if (address === undefined) {
+        throw new Error('ScreenComposer: no place in the memory for the key '+data.segments[s].key);
+      }
+      this.memory.set(ScreenComposer.base64(data.segments[s].bytes), address);
     }
     /** `$D020` */
     this.border = 0;
@@ -309,3 +313,24 @@ export class ScreenComposer {
   } // define534B
 
 } // ScreenComposer
+
+/**
+ * Where the named pieces of data/c64/screen.json live in the original's
+ * memory: the key of a segment and its address (tools/c64/dumpscreen.py
+ * holds every key against this table).
+ */
+ScreenComposer.MEMORY = {
+  // data/c64/screen.json (tools/c64/dumpscreen.py)
+  controls: 0x4235,
+  introText: 0x495E,
+  keyNames: 0x521F,
+  menuTexts: 0x525F,
+  spriteBlockHigh: 0x5647,
+  spriteBlockLow: 0x5677,
+  bitmapLineHigh: 0x56A7,
+  columnTimes8: 0x56C0,
+  colourLineTable: 0x5710,
+  font: 0x5AAE,
+  titleColours: 0x8F67,
+  titleBitmap: 0x9267,
+};

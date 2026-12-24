@@ -1,146 +1,109 @@
 {
- "note": "místnosti: seznamy, prvky, znaky, předměty (tools/cpc/dumprooms.py)",
- "lists": 11594,
- "elements": 11446,
- "objects": 9467,
- "rooms": 30,
  "operands": [
-  [
-   8567,
-   0
-  ],
-  [
-   8631,
-   0
-  ],
-  [
-   8582,
-   6
-  ],
-  [
-   8646,
-   6
-  ],
-  [
-   24185,
-   61
-  ],
-  [
-   24186,
-   58
-  ],
-  [
-   24478,
-   93
-  ],
-  [
-   24479,
-   94
-  ],
-  [
-   24494,
-   93
-  ],
-  [
-   24495,
-   94
-  ]
+  {
+   "key": "spriteColumn1",
+   "value": 0
+  },
+  {
+   "key": "spriteColumn2",
+   "value": 0
+  },
+  {
+   "key": "spriteLineBytes1",
+   "value": 6
+  },
+  {
+   "key": "spriteLineBytes2",
+   "value": 6
+  },
+  {
+   "key": "charsetLow",
+   "value": 61
+  },
+  {
+   "key": "charsetHigh",
+   "value": 58
+  },
+  {
+   "key": "repeatedCharRoutineLow",
+   "value": 93
+  },
+  {
+   "key": "repeatedCharRoutineHigh",
+   "value": 94
+  },
+  {
+   "key": "charRoutineLow",
+   "value": 93
+  },
+  {
+   "key": "charRoutineHigh",
+   "value": 94
+  }
  ],
  "segments": [
   {
-   "address": 8263,
-   "length": 16,
-   "what": "barvy 16 per",
+   "key": "inks",
    "bytes": "ABgUBhoSEwgYGBgYGBgYGA=="
   },
   {
-   "address": 8681,
-   "length": 1,
-   "what": "proměnná s hodnotou z kazety",
+   "key": "tapeVariable1",
    "bytes": "gg=="
   },
   {
-   "address": 9467,
-   "length": 90,
-   "what": "předměty 30 místností: x, y, tvar",
+   "key": "roomObjects",
    "bytes": "JoACL5gDY5gEfnAFTpgGPZgHTZgIMJgJBHgKgygLYGgML5gNYJgOZngPUmgQVHARIYASRm4TeJAUTJgVJZgWIJgXipgYSmgZQWgaLogbO3AccHAdIYAeZmAf"
   },
   {
-   "address": 10682,
-   "length": 2,
-   "what": "proměnná s hodnotou z kazety",
+   "key": "tapeVariable2",
    "bytes": "AAE="
   },
   {
-   "address": 11324,
-   "length": 32,
-   "what": "čtyři znaky rámu",
+   "key": "roomFrameChars",
    "bytes": "//+IRCIR//9+gf///////wcHBwcHBwcA4ODg4ODg4AA="
   },
   {
-   "address": 11446,
-   "length": 208,
-   "what": "ukazatele na 74 prvků a na seznamy 30 místností",
+   "key": "elementAndListPointers",
    "bytes": "cqEwmJeiJJq5ofaZD57Pn8CUAKGsnzagXaDTl6Og75eEoIqe5ZR5mYaZq5TCmvGa+poslXyUOZltmyubTJvgm7WbQpwLmKmYxZ6+mZOZpJeGl+2ZLZ+TnAyd/J8sl4yW+5vrnmeeWJU7nbyWV5/MleCVCJdqnXSVgZVfmZ2VMp6QnViWhi2KLY4tki2WLTahmi2eLaIttS3JLeYtAC4gLjouVC5lLnwuli62LtAu4S77LiQvRC9hL3UvmC+1L8wv7i8UMDcwUDBmMIAwnTC8MA=="
   },
   {
-   "address": 11654,
-   "length": 833,
-   "what": "seznamy místností",
+   "key": "roomLists",
    "bytes": "+QYO//kGEP/5BQn/+QEN//kGDf/5AQL/+QYT/wAoIAA4IABIIABYIBigIBiwIP/1AABGAEAEC6AVbngRmGgFVzAA//UAAEJIkAdZoD1GiCQPaCMlMCIAeAZCSCWYeAr/9QAARphoBQBoAyAwR1gwR02QBw9oATuICP/1AABCDUglVUglHzAiRoAzi5ANNHAxAHgy3qdRTog7//UAAElQcCh9MCcPMCIAaAMUaCNQkA1wkAL/9TJwKFpwKCgwJ2kwJwBoA3CQAiuQBxS4Kf/1AABGAEAEmHALEZANfDgO//UYgCsjMCpBMCpfMCp9MCqYcAsDeBv/9QAARAB4OkGQDYuQDShYEFBYEN6oUXNgFf/1AABGKDAqbjAqAGgDmGgFKGgjFIgIVYgIaYgIfYgI//VaMCojMCoVkC0AaAOYaAV5aCx+aCyDaCz/9QAARQpoAUCIL31oLkYwAP/1AABEAABDZTAnAEAEmGgFAHgGYpgQD5gQ//UAAEYAAEQAeAaYeAoqQA0iaA0qkA0akA8xaA06kA9umBBaiAhzaAj/9QAASAAARgBwDBSICHuICCiQB5h4CkxgCUxACQwwR//1AABEAABDRjAAcJACN2gBAHAMHjAnFaAVfTA+//UAAEYEgCFViAhoaAGYaAUoMAD/9ShwKABoA5hoBW6INBQwR2YwRxeQB1qICEJdPN6oUUplO//1AABDNpg3AGgDmHgKE4gvXZBBElgmVFglJjAi//V1eBGYaAV0MCoFkDAUQAkUYAlGkD//9QAAQ/QjkAcKiAhpiAiDoBWCeA0AMAMyMAB9MBHzfHhA//UAAEQDMBSNMBNueBGYeAoAcAwZmBAecBMocBRBmBAeQBJkQBL/9Qp4EWk4Eo0wEwMwFHOgE1twFUeIFWmIFTegFVWgFX2gFf8AiBcAkBgAoBgAsBgPOBp/YBYAUBkAYBL/DzAaD2AaDygOeDgdPFgeAKgcmGgK//UAAEYoMDZ0MDYjeDUAeAaYaAU8kAd9iAj/9S0wNm4wNiOIFRWgFTOgFUaQB4eQDQBoA1q4Kf8AKB9YKB8AOB9YOB8ASB9YSB8AWB9YWB8EoCAEsCD/9QB4BhlwOVC4OP8="
   },
   {
-   "address": 12488,
-   "length": 1,
-   "what": "proměnná s hodnotou z kazety",
+   "key": "tapeVariable3",
    "bytes": "Aw=="
   },
   {
-   "address": 23589,
-   "length": 1,
-   "what": "proměnná s hodnotou z kazety",
+   "key": "tapeVariable4",
    "bytes": "AA=="
   },
   {
-   "address": 34780,
-   "length": 992,
-   "what": "znakové sady a řetězce prvků – co se tiskne",
+   "key": "elementStrings1",
    "bytes": "Vf9V/1X/Vf9U/Fb+Vv9V/wD/AD8/AAAAAP8A//8AfgAA/wD8/AAAABgYGBgYGBgYAAACAgUFBQUAAAgIFBQUFAAAEBAoKCgoAABAQKCgoKAFBQUFCwsLCxQUFBSurq6uKCgoKF1dXV2goKCgcHBwcAUFBQUFBQUFFBQVFRUVFRR+gSRaWlpaWigoqKioqKgooKCgoKCgoKACAgIBAQAAAJSKynsVxPsxWqWlpVpavRgpUVPeqCPfjEBAQICAAAAAGBgYGBgYLCwA/wAfHwAAAAD/AP//AAEAAP8A//8A/wAA/wD//wCAAAD/APj4AAAALCwsLCwsLCxYWFhYvLy8vBYWFhYvLy8vADAwWFhYWFgADAwWFhYWFgICAgICAgICwMHO0cra2tX/AOcf++XagQKCcorS2tpqwMDAwMDAwMACAgICBQUFBcDAwMDg4ODgAAEBAgICAgIAgIDAwMDAwFhYWFhYWFxcFhYWFhYWNi5cXi8vEwwDAAICGfXsHvzwxeVlfbvHfny9gb2BGAAAAGJlZXmnn34YwMCYvzhHPw8uXty8ePDAABAAEBAQEBAQEBAQEBAQEBAYGBgYGBgYGDg4ODg4ODg4KBAoECgQKBA4ODg4OAA4AP///wAAAAAA/v7+AAcHAAD///8AwMAAAHBwUHdXVXVXAA8L7+/r6+9VdVdVdVd3AO/r6+/v6+8AfFxdXV18XFwA4HDwcLj4uFxcfFxcXHwAXHxcLj4uHAA/Pz+fj8fjABgYGBgYGBgYGBgsLF5ev78BAQEBAQEBAb+xvb29vbG/gICAgICAgIC/v72/v72/vwEFBQ0NHR09gKCgsLC4uLw9fX39/f39/by+vr+/v7+//f39/f39/f2/v7+/v7+/v/z8/Pnx4sYA/2YA/2/v3wBEREREQ0wywUNNMsIkFAsIIBAIBAIBAACQUC8gQEC/gMKyTEMkKNIQIiIiIsIyTIMJCvQEAgL9AQQIECBAgAAAAAAAIAAAAAAAAQMGDAweHn7/PR0BExc3AIDA4PDw+Pg8PD5+fn5+fA8fGAAHDx8fPJycjgqCwsL8+Pjw4ODAwB8PBwcHBwcDg4GBgYEBAQHgcHBwcDAwNAMBISAAAAAABw4ODh4cHBwQGAgMBgMBAAAAABx+//9+CBgQMGDAgAD////////////////+/v3///zjn3+f4/z/P8f5/vnHP/////9/f7///+Pd4//////////j3eP///+Av7+/gP8A/gL6+voC/gD+grq6uoL+AODo6Ojo6Ojo6Ojo6Ojo6Ojo6evr6+HgAP////////8A+P7////+/AA="
   },
   {
-   "address": 35780,
-   "length": 104,
-   "what": "znakové sady a řetězce prvků – co se tiskne",
+   "key": "elementStrings2",
    "bytes": "AAAAAAAA/v8AAAAAAAD8/p+1qrWqtZ+A/1WqVapV/wDHOP/HOP/HOMc5/8c5/8c5n6Cnp6enIB//AP////8A///HOP//ACIiAF5eXl4sLCwsJBg8ZmY8GP/HOf//ACIi//////////8="
   },
   {
-   "address": 36004,
-   "length": 496,
-   "what": "znakové sady a řetězce prvků – co se tiskne",
+   "key": "elementStrings3",
    "bytes": "BwcHBwcGBgZgYGBgAAAAAH9AX19AfwAA/wD//wD/AAD+Avr6Av4AAODg4ODgYGBgBgYGBgAAAADf0N/fAAAAAP8A//8AAAAA+wv7+wAAAAAAAAABAwYMAP/vb3c3GwcA///+/vz44AAwYMCAAAAAACwsLBgYLCwsXl5eXl5efgAAAAAAPzcANwAAAAD8/AD8Nzc3Nzc3PwD8/Pz8/Pz8ALy/vb2/vHgA/wB+ADw8GBgYGBgYGBgYGCwsLCwsLCwsAAEDBwYODg9ev39//////wCAwODg8PDwAH5+PBgAAAAAAAAPHxgYGAAAAP//AAAAGBgY//8YGBgAAADw+BgYGP///8DA39HR////AAD/W1H///8AAP9oKP///wMD+4uL19fX19HR38BVFRFRVVX/ACsrSkpIaP8Au5ubu4uL+wPA//+Cgrq6qgD//wD//4CAAP//AP//AQED//9BQV1dVaqqqqqqqqqqgICAgICAgIABAQEBAQEBAVVVVVVVVVVVqqq6uoKC//+AgP//AAD//wEB//8AAP//VVVdXUFB/////8De3t7e3v///+Dv7Ovq////AP8A/wD///8H9zfXV///A3t7e3t73t7e3t7e3t7e3t7e3sD//wD/////AP//e3t7e3sD//97e3t7e3t7ew=="
   },
   {
-   "address": 36508,
-   "length": 24,
-   "what": "znakové sady a řetězce prvků – co se tiskne",
+   "key": "elementStrings4",
    "bytes": "6uvs7+D///8A/wD/AP///1fXN/cH////"
   },
   {
-   "address": 36540,
-   "length": 1889,
-   "what": "znakové sady a řetězce prvků – co se tiskne",
+   "key": "elementStrings5",
    "bytes": "AwwTL19fv7/AMMj0+vr9/b+/X18vEwwD/f36+vTIMMABAQEBAQEBAf///wMC/v8D////wEB//8CAgICAgICAgAAA/wD//wAAAAD+Af3/AwMDAwMDAwMDAwMD/QH//gAAAAD/AP//AAAA6o7qKirqAADuqO6ioq4AAKCg4KCgoAAA6IiIqKjuAADggOAgIOAAFAwcGBQMHBgIGBj2b78YEAAAAA8PDwwNAAAA////AP8AAADw8PAwsBg8GDxmQsOBgYGBw0JmPBiwsLCwsLCwsA0NDQ0NDQ0NEBAAVFQAEBAIGBgQCBgYEP+Av7+/v7+//wD/////////Af39/f39/b+/v///v7+/v7+/v7+/gP////////8A//39/f39/QH/xdXt7e3t1cX9/f39/f39/f//////////o6u3t7e3q6P9/f3///39/b+/v7+/v7+//wD//zxCPP////////9m/w8fECcvLyBN8PgI5PT0BLJdXV1dQF9fn7q6uroC+vr5gLu7u7u7u4AB3d3d3d3dAZ9fX0BdXV1d+fr6Arq6urpNIC8vJxAfD7IE9PTkCPjwf4C/v7mwoLngENDQ0NBQ0Lm5ubm5v4B/0NDQ0NDQEOB/gL+5ubm5ueAQ0NDQ0NDQuaCwub+/gH/QUNDQ0NAQ4ODwGExGQkBAf/8A/+vr6+v//wD///////7/AP//////QEBAQEBAQEDr6+vr6+vrf/////////////////////6wsLCwsLCwsEBA4KDgoOBAAAAAP3//AP8AAAD///8A/wAAAACY+AD4//8Af39QXy///wD//wD///j5A/DvX79/sHBwcDCg4PAvFwsFAgIBAf///////39//v79+/v39/f////z/fLh4fD4/P7//39/AQECAgUbc39/f////////8DAwMDg+P7/v79fJxgHAAAcPBsXDx8fAADg8PjQgAAAAAcPHwsBAAA4PNjo8Pj4AH/37+/v7+/3/v////////93ezsdDwMAAP///////3+H/////////uH+/vz48MAAAPh/Pz8XFxsLH/78/Pj4+PALCwsLCwsLC/Dw8PDw8PDwAAAAAAAAAwcXFz1vAP////j4/P4A////AAAAAAAAwOAAf///////fwD///////8AAP7///////7//vz48ODAgAAAAAADBw8HAPjw4MCAgAAAPw8HAwEBAAAAAADA4PDg/wD//////wD9/f39/f39/fe3lxc3t/b239+/v39+/v0APEJaPBgYGBgYGDxaQjwA9fXz8/f37+/9+/v39+/v39/fv79/fv7935+fX1/f39/9/fv79/fv7/37+/f35+fX39/f39/f39/f37+/f37+/de3t3d39/f3/fn59fXt7d3397eXFze39wD//////wD/39vZ0dPb39/A8Pj8/v7//wAAAAAAAAAAAw8fP39///8A/wB+ABgkGCQkJEJCQoGBAAEBAQICAgSBAAAAAAAAAACAgIBAQEAgAAAAAAEBAAEEBAgICNDQmAAAIFBhISEiICAQEVKKyAgAgMDgAAAAAAAAAAMECHEyJCQiwVFIpIAkSUlSUqKkABQkpENGipUBDjxuAADAIBwSBAQOCgQAAP/tbXU6HAcA//////////////7+/PjgABwYAAAAAAAAAAAQOGxsOBQEBAQENHLiogAAGDQqFCwgIhISEgoKCgBITE6HiJCQAGBgYGBg4MDA8PDw8GBgYGAPDw8PBgYGBgYGBgYGAwMDHz8Af////wD4/AD+////AMzM7mZmdjYAMzNnZmZubADMzMzMzMzMzDMzMzMzMzMzDx82JmZmxsbw+GxkZmZjY///gJ++vbu3//8Affv379///wH17d29faibubm5samYALkiMiMiOgA9Pbm1rZ29Pb++vbu3gP//ffv3798A///59e3dvQH///DO3t7e3t7e/v7+/v7+/v77xIr+IAD8BQAA/AUAAPwC/wD8/gQA/PwBAPz+AQD8/QIA/Pz9APz/AwD8/v4A//sklP6IAAEC/P0BAwQF/P0BBgcI//vEk/4oCgv8/gEICfz+AQYH/P4B/ogEBf6g/P4BAQL8/gEAA//7rIX+iAQDAwX8/AED/oAGBv6IA/z8AQP+gAYG/ogD/PwBA/6ABgb+iAP8/AED/oAGBv6IA/z8Af6gAAEBAv/+/v7+/v7+APtslP6IAAAAAAD+oPz7AfsklQAAAAAA/P8BAPz/AQD8/wEA/P8BAPz/AQD/+9yD/iD8AANMSUZU/qD7bJD8/f4AAfz+AQID//tskP6gBAX8/gEGB//8AQH+oPtskAAB/P4BAgP8/QH73IP+IEhFTFD/+/yO/oAK/P8BCvz/AQr8/wEK/P8BCvz/AQr8/wEK/P8BCvz/AQr8/wEK/P8BCv/77IT+qAAB/P4BAvz/AQL8/wED//vshP6I/P//BPz//wT8//8E/AcABPz/AQT8/wEE/P79/qAE/P7/BPz+/wT8/v8E/P4BBPz+AQT8/gEE//s="
   },
   {
-   "address": 38488,
-   "length": 3197,
-   "what": "znakové sady a řetězce prvků – co se tiskne",
+   "key": "elementStrings6",
    "bytes": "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"
   },
   {
-   "address": 41685,
-   "length": 400,
-   "what": "adresy 200 řádků obrazovky",
+   "key": "screenLineTable",
    "bytes": "AMAAyADQANgA4ADoAPAA+FDAUMhQ0FDYUOBQ6FDwUPigwKDIoNCg2KDgoOig8KD48MDwyPDQ8Njw4PDo8PDw+EDBQMlA0UDZQOFA6UDxQPmQwZDJkNGQ2ZDhkOmQ8ZD54MHgyeDR4Nng4eDp4PHg+TDCMMow0jDaMOIw6jDyMPqAwoDKgNKA2oDigOqA8oD60MLQytDS0NrQ4tDq0PLQ+iDDIMsg0yDbIOMg6yDzIPtww3DLcNNw23DjcOtw83D7wMPAy8DTwNvA48DrwPPA+xDEEMwQ1BDcEOQQ7BD0EPxgxGDMYNRg3GDkYOxg9GD8sMSwzLDUsNyw5LDssPSw/ADFAM0A1QDdAOUA7QD1AP1QxVDNUNVQ3VDlUO1Q9VD9oMWgzaDVoN2g5aDtoPWg/fDF8M3w1fDd8OXw7fD18P1AxkDOQNZA3kDmQO5A9kD+kMaQzpDWkN6Q5pDukPaQ/uDG4M7g1uDe4Obg7uD24P4wxzDPMNcw3zDnMO8w9zD/gMeAz4DXgN+A54DvgPeA/w=="
   }
  ]

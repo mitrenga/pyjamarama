@@ -1,72 +1,47 @@
 {
- "note": "panel: sklenice, jména předmětů, písmo (tools/cpc/dumprooms.py)",
- "names": 17286,
- "font": 33756,
  "segments": [
   {
-   "address": 8793,
-   "length": 96,
-   "what": "sklenice mléka, 32 × 3 B",
+   "key": "glassOfMilk",
    "bytes": "gP8Bv1X9qqqttVVVqqqttVVVX//6X//6X//6X//6X//6X//6X//6L//0L//0L//0L//0L//0L//0F//oF//oF//oF//oF//oF//oC//QC//QC//QC//QC//QCAAQB//g"
   },
   {
-   "address": 16879,
-   "length": 407,
-   "what": "jména předmětů",
+   "key": "objectNames",
    "bytes": "Uk9VTkT8+wFLRVn/QSBSQURJT/9TUVVBUkX8+gFLRVn/QSBET09S/PoBSEFORExF/0EgTUFHTkVU/0EgUE9VTkT8+QFDT0lO/0EgQkVBQ0j8+QFCQUxM/0EgUExBTlT8+QFQT1T/RlVFTCBDQU78+AFJUyD/+lRSSUFOR0xF/PgBS0VZ/0VYVElOWvz6AUdVSVNIRVL/Qk9YIEtFWf9MSUJSQVJZ/PkBVElDS0VU/0dVTiBJU/z6Af/6SEFNTUVS/0NSQVNI/PsBSEVMTUVU/0JVQ0tFVPz6AUlTIP/6U0NJU1NPUlP/Q09OVkVZT1L8+AFDT05UUk9M/0xJQlJBUln8+QFCT09L/0EgUEVOTln/QSBUT1dFTP9KT1lTVElDS/9USEUgQk9XTP9EUklWSU5H/PkBTElDRU5DRf9BIENST1NT/0lHTklUSU9O/PgBS0VZU/9USEUgTU9PTvz4AUNSWVNUQUz/Q1JZU1RBTPz5AU9SQv9QT1dFUvz7AVBBQ0v/QSBTV09SRP9DTE9DS/z7AUtFWf8="
   },
   {
-   "address": 17286,
-   "length": 64,
-   "what": "ukazatele na jména 32 předmětů",
+   "key": "objectNamePointers",
    "bytes": "70H7QQNCEEIgQilCOEJHQlVCZUJ0QoVCjUKeQqlCsEK/Qs1C1kLpQvhCAEMIQxFDGkMsQzRDRENXQ2VDckN6Qw=="
   },
   {
-   "address": 17487,
-   "length": 8,
-   "what": "ENERGY",
+   "key": "energyWord",
    "bytes": "RU5FUkdZ/xA="
   },
   {
-   "address": 17642,
-   "length": 11,
-   "what": "FULL / EMPTY",
+   "key": "fullAndEmptyWords",
    "bytes": "RlVMTP9FTVBUWf8="
   },
   {
-   "address": 33828,
-   "length": 176,
-   "what": "písmo $83DC – co se tiskne",
+   "key": "panelFont1",
    "bytes": "AQAPOWdvz/+AAPD8/v7//xjDvb3DGBgYAAIBAQICBQUA/wB//PDCwRjnAP8AGBgAAP8A/h/vY6MAQICAQECgoAsLCwsLCwsLgICAjo6AgICBAgQYGCAgQQEBAXFxAQEB0NDQ0NDQ0NAFBQICAQEAAsHB8fx/AP8AQJjYAP8A/wCDQw8//gD/AKCgQECAgABABwcPDx4cOHDgwIAAAAAAAAcDAQAAAAAA4ODw8Hg4HA4="
   },
   {
-   "address": 34012,
-   "length": 8,
-   "what": "písmo $83DC – co se tiskne",
+   "key": "panelFont2",
    "bytes": "AAAAAAAAAAA="
   },
   {
-   "address": 34028,
-   "length": 40,
-   "what": "písmo $83DC – co se tiskne",
+   "key": "panelFont3",
    "bytes": "HxgDAwwfEyzgYAAA4PCYWCwsLCwsLCwsLCwsLCwsdgD///8AAAAAAA=="
   },
   {
-   "address": 34076,
-   "length": 48,
-   "what": "písmo $83DC – co se tiskne",
+   "key": "panelFont4",
    "bytes": "bv/a21vn5n+2/yZqamom/7b/I+or6yL//2fe0lrm/3b/aqIqqqr/uv4j7yP6I/+2"
   },
   {
-   "address": 34148,
-   "length": 32,
-   "what": "písmo $83DC – co se tiskne",
+   "key": "panelFont5",
    "bytes": "OHgYGBgYGAB8xgYccMD+AHzGBhwGxnwAHDxszP4MDAA="
   },
   {
-   "address": 34220,
-   "length": 560,
-   "what": "písmo $83DC – co se tiskne",
+   "key": "panelFont6",
    "bytes": "AA8fP39/f38A/////////wDw+Pz+/v7+ADx+fn5+PAAADx8/P39/AADw+Pz8/v4AGBgY5+cYGBh8xsb+xsbGAPzGxvzGxvwAfMbAwMDGfAD4zMbGxsz4AP7AwPjAwP4A/sDA+MDAwAB8xsDAzsZ8AMbGxv7GxsYAfhgYGBgYfgB+GBgYGNhwAMbM2PDYzMYAYGBgYGBgfgDG7v7WxsbGAMbm9t7OxsYAfMbGxsbGfAD8xsb8wMDAAHzGxsbWznwC/MbG/NjMxgB8xsB8BsZ8AH4YGBgYGBgAxsbGxsbGfADGxsbGbDgQAMbGxtb+7kQAxmw4EDhsxgDMzMx4MDAwAAAAAH4AAAAA//8APwAPDw///wD/AP//////APwA8PDwAP9efgA8ACwsLCwsLCwsLAA8AH4APAAsLCwsLF7//wD//39/AD8AH////v4A/AD4AP8AfjwYGBgsLCwsXl5eXiwsLDwYGBgYGBg8PEL//wD/AP///wAA/z8gX7+/gEA/nE6n0+n0+v2cTicTCQQCAYBAIJDI5HI5//8A/////////wD///784IBAIJDI5HQkiHAAAAAAAACAoKCgoKCggCAgICRkZOrrAAADBx9////g/Ff/Vf9V/wABg+dd/1X/wMBg4FD4WPycvr+/n5+OAO/j5+9jby4A//////////9V/1X/Vf9V/5+wr6qlr7Cf/wD/qlX/AP8ALCwsLCwsLCwkGDwkJDwYD3/V/1X/Vf8="
   }
  ]

@@ -62,15 +62,13 @@ def main():
             words_end += 1
         words_end += 1
     S.data_file(os.path.join(args.dir, 'panel.json'),
-                'panel hry: text, sklenice mléka, jména předmětů (tools/dumppanel.py)',
-                [(text, end, 'text panelu pro $E18F'),
-                 (GLASS, GLASS + 96, 'plná sklenice mléka, 32 řádků po 3 B'),
-                 (lo, hi, 'jména 32 předmětů pro $E5C1'),
-                 (NAMES, NAMES + 2 * OBJECTS, 'ukazatele na jména předmětů'),
-                 (WORDS, words_end, 'FULL, EMPTY'),
-                 (FONT + 8 * FONT_FIRST, FONT + 8 * (FONT_LAST + 1), 'písmo textů, znaky $1F–$5F')],
-                {'text': text, 'glass': GLASS, 'names': NAMES, 'font': FONT, 'objects': names,
-                 'vessels': vessels})
+                [(text, end, 'panelText'),                                  # text panelu pro $E18F
+                 (GLASS, GLASS + 96, 'fullGlassOfMilk'),                    # 32 řádků po 3 B
+                 (lo, hi, 'objectNames'),                                   # jména 32 předmětů pro $E5C1
+                 (NAMES, NAMES + 2 * OBJECTS, 'objectNamePointers'),
+                 (WORDS, words_end, 'fullAndEmptyWords'),                   # FULL, EMPTY
+                 # písmo textů, znaky $1F–$5F
+                 (FONT + 8 * FONT_FIRST, FONT + 8 * (FONT_LAST + 1), 'panelFont')])
     print('nadoby:', vessels, [names[n] for n in vessels])
 
 

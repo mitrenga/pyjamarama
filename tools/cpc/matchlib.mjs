@@ -40,7 +40,7 @@ export function newRenderer() {
   const memory = renderer.memory;
   for (const file of DATA) {
     renderer.load(file.segments);
-    for (const [address, value] of (file.operands || [])) { memory[address] = value; }
+    renderer.preset(file.operands);
   }
   renderer.init2000();
   renderer.calls.length = 0;

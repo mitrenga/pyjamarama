@@ -82,7 +82,7 @@ const memory = new Uint8Array(0x10000);
 const logic = new GameRules(memory);
 for (const file of DATA) {
   logic.load(file.segments);
-  for (const [address, value] of (file.operands || [])) { memory[address] = value; }
+  logic.preset(file.operands);
 }
 let depth = 0, draws = 0, drawn = [], feed = null;
 logic.random = () => {

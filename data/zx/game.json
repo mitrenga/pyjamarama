@@ -1,293 +1,195 @@
 {
- "note": "hra: skripty místností, tabulky a výchozí hodnoty proměnných (tools/dumpgame.py)",
- "scripts": 33478,
  "segments": [
   {
-   "address": 33294,
-   "length": 3,
-   "what": "ukázková hra: ukazatel do skriptu a příznak",
+   "key": "demoState",
    "bytes": "BfkA"
   },
   {
-   "address": 33478,
-   "length": 60,
-   "what": "ukazatele na skripty 30 místností",
+   "key": "roomScriptPointers",
    "bytes": "j4WfhcKF5oUJhiuGT4aJhrOGEocjh0iHaId4h52HtofWhwGIHohBiGKIhIiaiL+I2Ij0iBuJPoleiXeJ"
   },
   {
-   "address": 33634,
-   "length": 96,
-   "what": "prázdná sklenice mléka, 32 řádků po 3 bajtech",
+   "key": "emptyGlassOfMilk",
    "bytes": "gAABgAABgAABgAABgAABgAABQAACQAACQAACQAACQAACQAACQAACIAAEIAAEIAAEIAAEIAAEIAAEEAAIEAAIEAAIEAAIEAAIEAAICAAQCAAQCAAQCAAQCAAQCAAQB//g"
   },
   {
-   "address": 33937,
-   "length": 64,
-   "what": "sebrané předměty: 32 × (značka, cena v procentech)",
+   "key": "collectedObjects",
    "bytes": "AAAAAAAEAAIABAADAAEAAQADAAIAAwACAAIABAADAAIAAwACAAEAAgACAAIAAQABAAIAAQACAAMAAgADAAEABA=="
   },
   {
-   "address": 34031,
-   "length": 4,
-   "what": "proměnné hry: výchozí hodnoty",
+   "key": "stepCounter",
    "bytes": "AAAAAA=="
   },
   {
-   "address": 34191,
-   "length": 1024,
-   "what": "skripty místností: podmínky $FD akce $FE, konec $FF",
+   "key": "roomScripts",
    "bytes": "ATqI/QH+AAig/QIR6Jj+/wFImP0B/gDIiP0CAgiY/gAASP0CBdiY/gDoiAj9AgMumP7/AZiYAgv9Af4ACIj9AgHImP4A6Ij9AgQImP4AOIj9AgPomP7/Acxw/QH+AOiICP0CAjiY/gAwiP0CAeiY/gAIiP0CBgiY/v8BeJj9Af4AeIgG/Qn+AOiY/QIJ6Jj+AAiIAgP9AgLomP7/AWiY/QH+AOiY/QIBEEj+ACiIAhT9AgwgmP4ACIj9AgromP7/AXiY/QH+ACiYAhD9Bv4ACIgCEP0G/gDomAIQ/Qb+ACiY/QIJCJj+AAiI/QIDCJj+AOiY/QIHEEj+/wFgmP0B/gAASP0CBt6Y/gDoiAgE/QII6JgMAv4AwpgCCAP9EAIZMIj+/wEIgAIO/QAO/gA9iP0KAwwA/gBtiP0KAQwB/gCdiP0KAAwC/gDNiP0KAgwD/gDoiAgFA/0LAhYImP4A6IgFAv0LAhAImP4A6IgFAf0LAg8ImP4A6IgFAP0LAgfomP7/Acgo/QH+AHCY/Q8CDmCY/v8Bhmj9Af4AUIgCAv0CCwiY/gDoiAj9AgUImP4ACIj9Ag3omP7/AUiY/QH+Ag0CHf0E/gAIiP0CClCY/gDoiP0CDCCY/v8BsJj9Af4AIIj9AgUomP7/AcB4Ahr9ABr+AOiI/QIKCJj+AAiI/QIO6Jj+AABI/QIQ1Jj+/wGMaP0B/gDoiP0CDQiY/gAIiP0CD+iY/v8BkHACE/0AE/4A6IgI/QIOCJj+AAiIBP0CCOiYDAH+/wEygP0B/gDomP0CDRBI/gAIiAT9AgjomAwD/gBoiP0CEeiY/gHAiP0S/v8BdHACDP0ADP4A6IgI/QIQaJj+ALGI/QISCJj+/wHAgAIF/QAF/gAIiP0CEbGY/gDoiP0CEwiY/gB4YAf9Dv7/AXiY/QH+AAiI/QIS6Jj+AOiI/QIUuZj+AhABWJj9A/7/ATiY/QH+AYqYAh/9FP4AuYj9AhPomP4A6IgI/QIVCJj+/wFgmP0B/gAIiP0CFOiY/gDUiP0T/v8B3pj9Af4ACIgE/QII6JgMAP4A6Ij9AhcYmP4AuIj9AhoImP7/AXho/QH+ABiI/QIW6Jj+ALRA/QIYMGj+/wFkaAIY/QAY/gAQaP0CF5hQ/gDhYP0CHIAo/v8BRoj9Af4A6Hj9Ah0QmP4AEogCCAIN/QX+ABKIAgj9EQgCB7CY/v8BaHD9Af4ACIj9Aha4mP4A6IgCCf0CGwiY/gIIATaY/Qf+/wGwcP0B/gINAh39BP4ACIj9AhromP4AmJj9AgQymP7/ATKI/QH+AOig/QIA8Cj+AACI/QIV0Jj+/wGoYP0B/gAIiP0CGeiI/gBAiAIE/Q3+/w=="
   },
   {
-   "address": 35280,
-   "length": 2,
-   "what": "proměnné hry: výchozí hodnoty",
+   "key": "pockets",
    "bytes": "AAE="
   },
   {
-   "address": 44105,
-   "length": 1,
-   "what": "proměnné hry: výchozí hodnoty",
+   "key": "lastDirection",
    "bytes": "AQ=="
   },
   {
-   "address": 44416,
-   "length": 1,
-   "what": "proměnné hry: výchozí hodnoty",
+   "key": "blinkCounter",
    "bytes": "AQ=="
   },
   {
-   "address": 44726,
-   "length": 1,
-   "what": "proměnné hry: výchozí hodnoty",
+   "key": "stepCounted",
    "bytes": "AA=="
   },
   {
-   "address": 44923,
-   "length": 36,
-   "what": "skok: 12 × (dx, dy, fáze)",
+   "key": "jumpTable",
    "bytes": "AvwAAvwCAvwEAvwEAvwGAvwGAgQIAgQIAgQKAgQKAgQMAgQO"
   },
   {
-   "address": 45024,
-   "length": 2,
-   "what": "ukazatel šumu výbuchu",
+   "key": "noisePointer",
    "bytes": "AIA="
   },
   {
-   "address": 45070,
-   "length": 405,
-   "what": "texty konce hry: CONGRATULATIONS, YOU DIPSTICK",
+   "key": "endTexts",
    "bytes": "/kYgQyBPIE4gRyBSIEEgVCBVIEwgQSBUIEkgTyBOIFMgIfzhBf5DV0FMTFknUyBXT0tFTiBVUC4gRk9SIFRIRSBGSVJTVPzhBFRJTUUgIElOICBISVMgTElGRSBIRSAgV0lMTCAgQkX84QRFQVJMWSBGT1IgV09SSy78+AX+RE5PVyBXQVRDSCBPVVQgRk9S/PAE/kUnTElGRSBPRiBXQUxMWSf/+4vB/jhQUkVTUyBBICBLRVkgVE8gQ09OVElOVUX//kZZT1UgRElQU1RJQ0shIEJFQ0FVU0UgWU9VIERJRE4nVPzgA1dBS0UgV0FMTFkgRk9SIFdPUkssICBISVMgR0FGRkVS/OADSEFTIEdJVkVOIEhJTSBUSEUgRUxCT1ch/OgF/kRJVCdTIEFMTCBZT1VSIEZBVUxULvzsBf5DWU9VJ0QgIEJFVFRFUiAgSEFWRSBBTk9USEVSICBHTyz84ANBTkQgTUFLRSAgU1VSRSBUSEFUIFlPVSBXQUtFIEhJTfzgA1VQIFRISVMgVElNRS7/"
   },
   {
-   "address": 45510,
-   "length": 74,
-   "what": "text konce hry: kroky a procenta; příznak úvodních nul",
+   "key": "statsText",
    "bytes": "/kNXQUxMWSBIQVMgV0FMS0VE/PkFUEFDRVP88gVBTkQgIEhBUyAgU09MVkVE/PkE/kcl/kP89gRPRiBUSEUgQURWRU5UVVJF/wA="
   },
   {
-   "address": 46854,
-   "length": 1690,
-   "what": "závěr: 10 položek, jejich seznamy znaků a řetězec hodin",
+   "key": "finale",
    "bytes": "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"
   },
   {
-   "address": 48978,
-   "length": 11,
-   "what": "hlídač východu: místnost, ukazatel, kruh místností",
+   "key": "exitGuard",
    "bytes": "CFW/EQ8DBwEUCv8="
   },
   {
-   "address": 49202,
-   "length": 76,
-   "what": "dno místnosti a místo návratu Wallyho, 2 × 38",
+   "key": "roomFloorsAndReturns",
    "bytes": "iJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYaIiYmIiYmJiYmJiYmJiAWBCwQKAQ4JCQEFBYWBBwkOBQaOAQEEBAMIgQgCARICg8SGSCyA=="
   },
   {
-   "address": 49803,
-   "length": 472,
-   "what": "písmo textu, znaky $20–$5A",
+   "key": "textFont",
    "bytes": "AAAAAAAAAAAAMDAwMAAwMABmZmYAAAAAAGho/mj+aGgAGP7Y/hb+GADm5g584M7OAAAAAAAAAAAAGBgYMAAAAAB+YGBwcHB+AH4GBg4ODn4AEFQ4/jhUEAA4ODj+ODg4AAAAABgYGDAAAADg/gAAAAAAAAAAADg4AAYOHDhw4MAAPGZmZmZmPAAcPCwMDAw+ADxmBgwYMn4APGYGHAZmPAAMHCxMfgwMAH5gfAYGZjwADBgwfGZmPAB+BgwYMDAwADxmZjxmZjwAPGZmPgwYMAAAMDAAODgAAAAAGBgAGDgAHj5gwGA+HgAAfHwAfHwAAPD4DAYM+PAA/sLCHhgAGAAAAAAAAAAAADxmZn5mZmYAfGZmfGZmfAA8ZmBgYGY8AHhsZmZmbHgAfmBgeGBgfgB8YGB4YGBgADxmYGBuZjwAZmZmfmZmZgA8GBgYGBg8AD4MDAxsbDgAZmx4cHhsZgBgYGBgYGB+AGZ+fmZmZmYAZmZ2fm5mZgA8ZmZmZmY8AHxmZnxgYGAAPGZmZmZsNgB8ZmZ8aGxmADxiYDwGRjwAfhgYGBgYGABmZmZmZmY8AGZmZmZmPBgAZmZmZn5+ZgBmZjwYPGZmAGZmPBgYGBgAfgYMGDBgfg=="
   },
   {
-   "address": 57845,
-   "length": 38,
-   "what": "barva stírání, 38 místností",
+   "key": "wipeColours",
    "bytes": "BUZGR0ZGREdGRkZGRkZGRkZGRkNGRkdEQ0dGRwVGRAVDR0YFREM="
   },
   {
-   "address": 58902,
-   "length": 70,
-   "what": "proměnné hry: výchozí hodnoty",
+   "key": "roomRoutines1",
    "bytes": "YuZm5mrmdOZ45nzmgOaE5ojmjOaW5prmnual5qnmrea05r7mxebJ5s3m0ebY5tzm4+bn5vHm+Ob/5gbnGecZ5xnnGecZ5w=="
   },
   {
-   "address": 58974,
-   "length": 2,
-   "what": "proměnné hry: výchozí hodnoty",
+   "key": "roomRoutines2",
    "bytes": "Gec="
   },
   {
-   "address": 59205,
-   "length": 1,
-   "what": "směr magnetického zámku",
+   "key": "magneticLockDirection",
    "bytes": "AQ=="
   },
   {
-   "address": 59412,
-   "length": 15,
-   "what": "místnost 28: pět kapek (x, y, rychlost)",
+   "key": "room28Drops",
    "bytes": "CGgBOHgCaGgBmW4CwHgB"
   },
   {
-   "address": 59546,
-   "length": 1,
-   "what": "místnost 28: fáze ohně",
+   "key": "room28FirePhase",
    "bytes": "gQ=="
   },
   {
-   "address": 59590,
-   "length": 200,
-   "what": "balon místnosti 0: znaky a jejich rozložení",
+   "key": "balloonChars",
    "bytes": "AAAAAAAAAAAAAAADBx8/fwAf//////////////////8A+P///////wAAAMDg+Pz+AAEDBwcPHx8/Pz9/f39/f39/f39/Pz8/Hx8PBwcDAQB/Px8HAwAAAP///////x8A////////+AD+/PjgwAAAAPj48ODgwIAA/v7+/v78/Pz8/Pz+/v7+/gCAwODg8Pj4ABEQAw8OAAUDAwMDAw0EAwMDAwMMAwMDAwMDAwIDAwMDAwsBAwMDAwMKAAYHAwgJAAAAAAAAAAA="
   },
   {
-   "address": 59829,
-   "length": 1,
-   "what": "balon místnosti 0: odpočet",
+   "key": "balloonCountdown",
    "bytes": "KA=="
   },
   {
-   "address": 60168,
-   "length": 10,
-   "what": "tři svislí nepřátelé (x, y, dy) a fáze",
+   "key": "verticalEnemies",
    "bytes": "AAACAAACAAACkw=="
   },
   {
-   "address": 60326,
-   "length": 1,
-   "what": "mucholapky: fáze",
+   "key": "flytrapPhase",
    "bytes": "dQ=="
   },
   {
-   "address": 60462,
-   "length": 2,
-   "what": "místnost 15: dvě polohy",
+   "key": "room15Positions",
    "bytes": "SH4="
   },
   {
-   "address": 60611,
-   "length": 7,
-   "what": "místnost 3: fáze a dva běžci (x, y, směr)",
+   "key": "room3Runners",
    "bytes": "e4iAATKoAA=="
   },
   {
-   "address": 60905,
-   "length": 2,
-   "what": "místnosti 26 a 27: poloha a odpočet",
+   "key": "pistons",
    "bytes": "MGQ="
   },
   {
-   "address": 61005,
-   "length": 45,
-   "what": "jídlo: seznam (místnost, x, sprite) dokola a ukazatel",
+   "key": "foodList",
    "bytes": "AtCGD6CHFbCIEUCJCaiKGoiLF0CM/wmoihqIixdAjALQhg+ghxWwiBFAiU3u"
   },
   {
-   "address": 61167,
-   "length": 3,
-   "what": "místnosti 1 a 7: fáze a poloha",
+   "key": "room1And7State",
    "bytes": "jQgw"
   },
   {
-   "address": 61270,
-   "length": 6,
-   "what": "dva chodci (x, y), fáze a počítadlo",
+   "key": "walkers",
    "bytes": "CIh4qJAC"
   },
   {
-   "address": 61394,
-   "length": 13,
-   "what": "tři letci (x, y, dx, dy) a fáze",
+   "key": "flyers",
    "bytes": "ZBT+/vBQAv4wMAICuw=="
   },
   {
-   "address": 61573,
-   "length": 37,
-   "what": "měsíc: šest nepřátel (x, dx, řada), výchozí stav a fáze",
+   "key": "moonEnemies",
    "bytes": "3P4AxP4ArP4A3P4YxP4YrP4Y3P4AxP4ArP4A3P4YxP4YrP4YmQ=="
   },
   {
-   "address": 61796,
-   "length": 2,
-   "what": "proměnné hry: výchozí hodnoty",
+   "key": "objectFlags",
    "bytes": "AAA="
   },
   {
-   "address": 61893,
-   "length": 4,
-   "what": "míč: x, y, dy, fáze",
+   "key": "ball",
    "bytes": "ZDIEsw=="
   },
   {
-   "address": 62012,
-   "length": 28,
-   "what": "vyskakující nepřítel: odpočet, místa (místnost, x, y), fáze",
+   "key": "popUpEnemy",
    "bytes": "KAJoqAlAqA1gqBCgqBSoqBiIeBsgkAzYiP8ABQ=="
   },
   {
-   "address": 62136,
-   "length": 51,
-   "what": "vložená hra: 24 nepřátel (x, y), směr",
+   "key": "arcadeEnemies",
    "bytes": "CjgKWAp4IjgiWCJ4Ojg6WDp4UjhSWFJ4ajhqWGp4gjiCWIJ4mjiaWJp4sjiyWLJ4/wEA"
   },
   {
-   "address": 62347,
-   "length": 7,
-   "what": "vložená hra: fáze nepřátel, ukazatel, posun dolů",
+   "key": "arcadeEnemyState",
    "bytes": "dXZ1erjyAA=="
   },
   {
-   "address": 62536,
-   "length": 18,
-   "what": "vložená hra: sprite bomby, sedm vln (fáze od–do), ukazatel vlny",
+   "key": "arcadeWaves",
    "bytes": "wHV6e3+TmZmbrbOzu7u//0v0"
   },
   {
-   "address": 62688,
-   "length": 1,
-   "what": "vložená hra: zbývá nepřátel",
+   "key": "arcadeEnemiesLeft",
    "bytes": "GA=="
   },
   {
-   "address": 62723,
-   "length": 2,
-   "what": "vložená hra: střela",
+   "key": "arcadeShot",
    "bytes": "//8="
   },
   {
-   "address": 62889,
-   "length": 19,
-   "what": "vložená hra: šest výbuchů",
+   "key": "arcadeExplosions",
    "bytes": "/wAA/wAA/wAA/wAA/wAA/wAA/g=="
   },
   {
-   "address": 63006,
-   "length": 9,
-   "what": "vložená hra: tři bomby",
+   "key": "arcadeBombs",
    "bytes": "/wAA/wAA/wAA"
   },
   {
-   "address": 63749,
-   "length": 859,
-   "what": "ukázková hra: skript – 0 vlevo, 1 vpravo, $FE / $FD raketa, jinak skok; $FF místnost x y; $FF $FF konec",
+   "key": "demoScript",
    "bytes": "/wEISAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAQEBAQEBAQEBAgEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAf8D6JgAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/BgiYAQEBAQEBAQEBAQIBAQEBAQECAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQECAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/BwhIAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAf7/GSiIAQEBAQEBAQEBAQEBAQIBAQEBAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD9/wfImAEBAQEBAQEBAQEBAQEBAQEB/xYImAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAf8XEJgBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgEBAQEBAQEBAgEBAQECAQIBAQEBAQEBAQEBAf8YEHABAQEBAQEBAQEBAQECAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQICAQEBAQEBAQEBAQEBAQEBAQEBAQEBAgEB/xPomAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//w=="
   },
   {
-   "address": 64608,
-   "length": 2,
-   "what": "proměnné hry: výchozí hodnoty",
+   "key": "energyCounter",
    "bytes": "LAE="
   }
  ]

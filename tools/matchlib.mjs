@@ -41,9 +41,8 @@ export function newLogic() {
   const logic = new GameLogic(new Uint8Array(0x10000).fill(0xA5));
   for (const file of DATA.concat([GAME])) {
     logic.load(file.segments);
-    for (const [address, value] of (file.operands || []).concat(file.state || [])) {
-      logic.memory[address] = value;
-    }
+    logic.preset(file.operands);
+    logic.preset(file.state);
   }
   return logic;
 }
@@ -64,9 +63,8 @@ export function newRules() {
   const rules = new GameRules(new Uint8Array(0x10000).fill(0xA5));
   for (const file of DATA.concat([GAME])) {
     rules.load(file.segments);
-    for (const [address, value] of (file.operands || []).concat(file.state || [])) {
-      rules.memory[address] = value;
-    }
+    rules.preset(file.operands);
+    rules.preset(file.state);
   }
   return rules;
 }
@@ -83,9 +81,8 @@ export function newRenderer() {
   const renderer = new RoomRenderer(new Uint8Array(0x10000).fill(0xA5));
   for (const file of DATA) {
     renderer.load(file.segments);
-    for (const [address, value] of (file.operands || []).concat(file.state || [])) {
-      renderer.memory[address] = value;
-    }
+    renderer.preset(file.operands);
+    renderer.preset(file.state);
   }
   return renderer;
 }

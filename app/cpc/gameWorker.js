@@ -469,9 +469,7 @@ function newGame(initData) {
     }
     renderer.load(file.segments);
     // the state the original keeps in the operands of its instructions
-    (file.operands || []).forEach(function(pair) {
-      state.memory[pair[0]] = pair[1];
-    });
+    renderer.preset(file.operands);
   });
   state.renderer = renderer;
   var test = initData.test || {};

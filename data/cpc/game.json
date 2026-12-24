@@ -1,606 +1,399 @@
 {
- "note": "Pyjamarama (CPC): hra – úseky paměti originálu pro app/cpc/gameLogic.js a gameRules.js, co čte ukázková hra, hra bez nepřátel, celá hra a nepřátelé po druzích (tools/cpc/dumpgame.py)",
- "demo": {
-  "passes": 1005,
-  "titleUs": 6951062,
-  "demoUs": 106935796,
-  "passUsMedian": 79874,
-  "frames": 5326,
-  "waits": 3742
- },
  "segments": [
   {
-   "address": 8449,
-   "length": 62,
-   "what": "sklenice: obrázky a proměnné",
+   "key": "glassData1",
    "bytes": "eSmWKbwpzSlSK3MrYStcKyNA2CniKS4qmyq7KtYq6irPKvEqBSsdK2srSCvqIf1GEysMK4ArnCs4TRZWpj0="
   },
   {
-   "address": 8733,
-   "length": 60,
-   "what": "sklenice: obrázky a proměnné",
+   "key": "glassData2",
    "bytes": "VSVlJYglrCXPJfElFSZPJnsm2ibrJhAnMCdAJ2YnfyehJ84n6ycOKC8oUShnKI4opyjDKOooDSk2KWEp"
   },
   {
-   "address": 8889,
-   "length": 96,
-   "what": "sklenice: obrázky a proměnné",
+   "key": "glassData3",
    "bytes": "gAABgAABgAABgAABgAABgAABQAACQAACQAACQAACQAACQAACQAACIAAEIAAEIAAEIAAEIAAEIAAEEAAIEAAIEAAIEAAIEAAIEAAICAAQCAAQCAAQCAAQCAAQCAAQB//g"
   },
   {
-   "address": 9304,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData1",
    "bytes": "AA=="
   },
   {
-   "address": 9306,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData2",
    "bytes": "AA=="
   },
   {
-   "address": 9308,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData3",
    "bytes": "BA=="
   },
   {
-   "address": 9310,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData4",
    "bytes": "Ag=="
   },
   {
-   "address": 9312,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData5",
    "bytes": "BA=="
   },
   {
-   "address": 9314,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData6",
    "bytes": "Aw=="
   },
   {
-   "address": 9316,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData7",
    "bytes": "AQ=="
   },
   {
-   "address": 9318,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData8",
    "bytes": "AQ=="
   },
   {
-   "address": 9320,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData9",
    "bytes": "Aw=="
   },
   {
-   "address": 9322,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData10",
    "bytes": "Ag=="
   },
   {
-   "address": 9324,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData11",
    "bytes": "Aw=="
   },
   {
-   "address": 9326,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData12",
    "bytes": "Ag=="
   },
   {
-   "address": 9328,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData13",
    "bytes": "Ag=="
   },
   {
-   "address": 9330,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData14",
    "bytes": "BA=="
   },
   {
-   "address": 9332,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData15",
    "bytes": "Aw=="
   },
   {
-   "address": 9334,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData16",
    "bytes": "Ag=="
   },
   {
-   "address": 9336,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData17",
    "bytes": "Aw=="
   },
   {
-   "address": 9338,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData18",
    "bytes": "Ag=="
   },
   {
-   "address": 9340,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData19",
    "bytes": "AQ=="
   },
   {
-   "address": 9342,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData20",
    "bytes": "Ag=="
   },
   {
-   "address": 9344,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData21",
    "bytes": "Ag=="
   },
   {
-   "address": 9346,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData22",
    "bytes": "Ag=="
   },
   {
-   "address": 9348,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData23",
    "bytes": "AQ=="
   },
   {
-   "address": 9350,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData24",
    "bytes": "AQ=="
   },
   {
-   "address": 9352,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData25",
    "bytes": "Ag=="
   },
   {
-   "address": 9354,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData26",
    "bytes": "AQ=="
   },
   {
-   "address": 9356,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData27",
    "bytes": "Ag=="
   },
   {
-   "address": 9358,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData28",
    "bytes": "Aw=="
   },
   {
-   "address": 9360,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData29",
    "bytes": "Ag=="
   },
   {
-   "address": 9362,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData30",
    "bytes": "Aw=="
   },
   {
-   "address": 9364,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData31",
    "bytes": "AQ=="
   },
   {
-   "address": 9366,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData32",
    "bytes": "BA=="
   },
   {
-   "address": 9557,
-   "length": 1010,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData33",
    "bytes": "ASaA/QH+AAmg/QIRiZj+/wEvmP0B/gBsiP0CAgqY/gAASP0CBYiY/gCPiAj9AgMdmP7/AWOYAgv9Af4AA4j9AgF9mP4AkYj9AgQKmP4AF4b9AgOImP7/AX5w/QH+AJGICP0CAiOY/gAeiP0CAYmY/gADiP0CBgqY/v8BTpj9Af4AS4gG/Qn+AJGY/QIJiZj+AAOIAgP9AgKJmP7/AT2Y/QH+AJGY/QIBC0j+ABmIAhT9AgwUmP4AA4j9AgqImP7/AU2Y/QH+ABuaAhD9Bv4AA4gCEP0G/gCYmAIQ/Qb+ABua/QIJCpj+AAOI/QIDCpj+AJiY/QIHC0j+/wEwmP0B/gABSP0CBoeY/gCPiAgE/QIIiJgKAAwC/gB6mAIIA/0QAhkeiP7/AQSAAg79AA7+AB6I/QoDDAD+ADyI/QoBDAH+AFqI/QoADAL+AHiI/QoCDAP+AJGICAUD/QsCFgqY/gCRiAUC/QsCEAqY/gCRiAUB/QsCDwqY/gCRiAUA/QsCB4iY/v8Bgyj9Af4AQZj9DwIOPJj+/wFgaP0B/gAyiAIC/QILCpj+AJGICP0CBQqY/gADiP0CDYiY/v8BL5j9Af4CDQId/QT+AAOI/QIKMpj+AJGI/QIMFJj+/wFgmP0B/gAUiP0CBRmY/v8BZoACGgn9ABr+AJGI/QIKCpj+AAOI/QIOiJj+AABI/QIQipj+/wFSaP0B/gCRiP0CDQqY/gADiP0CD4iY/v8BVHACE/0AE/4AkYgI/QIOCpj+AAOIBP0CCIiYCgEMAf7/ASGA/QH+AJuY/QINC0j+AAOIBP0CCIiYCgIMA/4AQYj9AhGImP4BeIj9Ev7/AUZuAgz9AAz+AJGICP0CEEGY/gBviP0CEgqY/v8BeJACBf0ABf4AA4j9AhFvmP4AkYj9AhMKmP4ARGAH/Q7+/wFMmP0B/gADiP0CEoiY/gCRiP0CFHSY/gIQATeY/QP+/wElmP0B/gFWmAIf/RT+AHSI/QITiJj+AJGICP0CFQqY/v8BIJj9Af4AA4j9AhSImP4AhIj9E/7/AYqY/QH+AAOIBP0CCIiYCgMMAP4AkYj9AhcPmP4Ac4j9AhoKmP7/AUpo/QH+AA+I/QIWiZj+AHFA/QIYHmj+/wFBaAIY/QAY/gAKaP0CF19Q/gCIUP0CHEoo/v8BLoj9Af4AkXj9Ah0LmP4AC4gCCAIN/QX+AAuIAgj9EQgCB26Y/v8BO3D9Af4AA4j9AhZzmP4AkYgCCf0CGwqY/gIIASKY/Qf+/wFwcP0B/gINAh39BP4AA4j9AhqJmP4AX5j9AgQfmP4AY5j9AgQfmP7/ASGA/QH+AI+a/QIAiSj+AJU="
   },
   {
-   "address": 10568,
-   "length": 8,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData34",
    "bytes": "/QIAiSj+AJs="
   },
   {
-   "address": 10577,
-   "length": 40,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData35",
    "bytes": "/QIAiSj+AAiB/QIViZj+/wFmYP0B/gADiP0CGYeI/gAykQIE/Q3+/w=="
   },
   {
-   "address": 12487,
-   "length": 1,
-   "what": "předměty, skripty místností, panel",
+   "key": "scriptData36",
    "bytes": "AA=="
   },
   {
-   "address": 12630,
-   "length": 308,
-   "what": "texty obrazovek konce, kroky a procenta",
+   "key": "endTexts1",
    "bytes": "/oD5ARggQ09OR1JBVFVMQVRJT05TISEh/Ggk/qhXQUxMWSdTIFdPS0VOIFVQISEhIfxgGEZPUiBPTkNFIEhFIFdJTEwgR0VU/GAYVE8gSElTIFdPUksgT04gVElNRS78YCT+oE5PVyBXQVRDSCBPVVQgRk9SLi4u/HAo/ggnTElGRSBPRiBXQUxMWSEn//6A+QEYICBZT1UgRElQU1RJQ0sgISEh/HAYV0FMTFknUyAgR0FGRkVSICBIQVP8YBhHSVZFTiBISU0gVEhFIEVMQk9XLvxgGP6gSVQnUyBBTEwgWU9VUiBGQVVMVC78YCj+qFlPVSAgSEFEIEJFVFRFUiBNQUtF/GAYU1VSRSBUSEFUIE5FWFQgIFRJTUX8YBhZT1UgV0FLRSBISU0gVVAgISEhIf8="
   },
   {
-   "address": 12950,
-   "length": 74,
-   "what": "texty obrazovek konce, kroky a procenta",
+   "key": "endTexts2",
    "bytes": "/qhXQUxMWSBIQVMgV0FMS0VE/MgoUEFDRVP8kChBTkQgIEhBUyAgU09MVkVE/Mgg/iAv/qj8sCBPRiBUSEUgQURWRU5UVVJF/wA="
   },
   {
-   "address": 13533,
-   "length": 1,
-   "what": "texty obrazovek konce, kroky a procenta",
+   "key": "endTexts3",
    "bytes": "AA=="
   },
   {
-   "address": 13537,
-   "length": 1,
-   "what": "texty obrazovek konce, kroky a procenta",
+   "key": "endTexts4",
    "bytes": "AA=="
   },
   {
-   "address": 13833,
-   "length": 1041,
-   "what": "skript ukázkové hry",
+   "key": "demoScript",
    "bytes": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDAAAAAAD/A4mYAQEBAQEDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAwAAAAAAAP8GCJgCAgMAAAAAAAAAAAAAAAAAAAACAgICAgMAAAAAAAAAAAAAAAABAwAAAAAAAAAA/wcISAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC/v8ZFogCAgICAgICAgEBAQEBAQEBAQH8/xYImAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAwICAgMAAAAAAAD/GApoAgICAgICAwICAgICAgICAgICAgICAgICAwICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDAAAAAAAAAAAAAgL/E4iYAQEBAQEBAQEBAwEBAQEBAQEBAQEBAQEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAwAAAAAAAP8MFZgCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgEBAQEBAQEBAQEBAQAAAAAAAAAAAAABAQEBAQEBAQEBAQEBAQEBAf8LiJgBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAAAAAAAAAAAAAAAAAAAAAAwEBAQEBAQEBAQEBAQEBAQEBAQEBAQMAAAAAAAD/FQqYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAwAAAAAAAP8SiJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAQEBAQEBAQEBAQEDAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAQEBAQEBAQEBAQMBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQMAAAAA/xSPmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD9"
   },
   {
-   "address": 15850,
-   "length": 102,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData1",
    "bytes": "+wA+/ggAAQIDBPz7AQUGBwgJ+/xy/zC3tzC/sbexAP//AP8btbEA//8A/2kqSgD//wD/2aqKDO3tDP2dra29vbG/MLe3ALW1tf8A//8Aampp/wD//wCpqqr/AP//AK2tnf0M7e0A"
   },
   {
-   "address": 16408,
-   "length": 11,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData2",
    "bytes": "CBtAEQ8DBwEUCv8="
   },
   {
-   "address": 16710,
-   "length": 37,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData3",
    "bytes": "iJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYaIiYmICYmJiYmJiYmA=="
   },
   {
-   "address": 16748,
-   "length": 37,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData4",
    "bytes": "UDcKbihkCoxaWgoyNzcKRlqMJ0GMCgooKB5VCkgUChQZJS0+UQ=="
   },
   {
-   "address": 17708,
-   "length": 74,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData5",
    "bytes": "eEV8RYBFikWORZJFlkWaRZ5FokWsRbBFtEW7Rb9Fw0XKRdRF20XfReNF50XuRfJF+UX9RQpGEUYYRh9GMkYyRjJGMkYyRjJGMkY="
   },
   {
-   "address": 18025,
-   "length": 1,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData6",
    "bytes": "AQ=="
   },
   {
-   "address": 18222,
-   "length": 9,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData7",
    "bytes": "DXgCK2gBX24C"
   },
   {
-   "address": 18387,
-   "length": 1,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData8",
    "bytes": "gQ=="
   },
   {
-   "address": 18465,
-   "length": 153,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData9",
    "bytes": "eP//////////Aw8/f//////A8Pz+//////////9/Pw8D//////788MAAAAAAAAEDAwAAAAAAgMDAAwMBAAAAAADAwIAAAAAAAAcHDw8PHx8f4ODw8PD4+PgfHx8PDw8HB/j4+PDw8ODgPz8/Pz9/f3/8/Pz8/P7+/n9/fz8/Pz8//v7+/Pz8/Px/f39/f39/f/7+/v7+/v7+"
   },
   {
-   "address": 18619,
-   "length": 52,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData10",
    "bytes": "+yJI/ggFAQIG/PwBCQAACvz8AQ0AAA78/AERAAAS/PwBDwAAEPz8AQsAAAz8/AEHAwQI/w=="
   },
   {
-   "address": 19127,
-   "length": 1,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData11",
    "bytes": "kw=="
   },
   {
-   "address": 19276,
-   "length": 1,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData12",
    "bytes": "dQ=="
   },
   {
-   "address": 19574,
-   "length": 1,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData13",
    "bytes": "AQ=="
   },
   {
-   "address": 19577,
-   "length": 1,
-   "what": "místnosti: návrat po ztrátě života, tabulka rutin, nepřátelé",
+   "key": "roomData14",
    "bytes": "AA=="
   },
   {
-   "address": 19985,
-   "length": 43,
-   "what": "nepřátelé a zařízení místností, jídlo: proměnné a seznamy",
+   "key": "enemyData1",
    "bytes": "AoKGD2SHFW6IESiJCWmKGlWLFyiM/wlpihpVixcojAKChg9khxVuiBEoiQ=="
   },
   {
-   "address": 20148,
-   "length": 1,
-   "what": "nepřátelé a zařízení místností, jídlo: proměnné a seznamy",
+   "key": "enemyData2",
    "bytes": "jQ=="
   },
   {
-   "address": 20300,
-   "length": 2,
-   "what": "nepřátelé a zařízení místností, jídlo: proměnné a seznamy",
+   "key": "enemyData3",
    "bytes": "kAI="
   },
   {
-   "address": 20457,
-   "length": 2,
-   "what": "nepřátelé a zařízení místností, jídlo: proměnné a seznamy",
+   "key": "enemyData4",
    "bytes": "//8="
   },
   {
-   "address": 20461,
-   "length": 2,
-   "what": "nepřátelé a zařízení místností, jídlo: proměnné a seznamy",
+   "key": "enemyData5",
    "bytes": "Af8="
   },
   {
-   "address": 20465,
-   "length": 3,
-   "what": "nepřátelé a zařízení místností, jídlo: proměnné a seznamy",
+   "key": "enemyData6",
    "bytes": "AQG7"
   },
   {
-   "address": 20676,
-   "length": 19,
-   "what": "nepřátelé a zařízení místností, jídlo: proměnné a seznamy",
+   "key": "enemyData7",
    "bytes": "bP4AWP4ARP4AbP4YWP4YRP4YmQ=="
   },
   {
-   "address": 20994,
-   "length": 1,
-   "what": "nepřátelé a zařízení místností, jídlo: proměnné a seznamy",
+   "key": "enemyData8",
    "bytes": "sw=="
   },
   {
-   "address": 21137,
-   "length": 22,
-   "what": "nepřátelé a zařízení místností, jídlo: proměnné a seznamy",
+   "key": "enemyData9",
    "bytes": "KAI6qAkoqA00qBBkqBhTeBsSkAx3iw=="
   },
   {
-   "address": 21161,
-   "length": 1,
-   "what": "nepřátelé a zařízení místností, jídlo: proměnné a seznamy",
+   "key": "enemyData10",
    "bytes": "BQ=="
   },
   {
-   "address": 21401,
-   "length": 1,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData1",
    "bytes": "/w=="
   },
   {
-   "address": 21617,
-   "length": 2,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData2",
    "bytes": "gVM="
   },
   {
-   "address": 21836,
-   "length": 23,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData3",
    "bytes": "wHV6e3+TmZmbrbOzu7u//xMMBhoQDRk="
   },
   {
-   "address": 22073,
-   "length": 1,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData4",
    "bytes": "/w=="
   },
   {
-   "address": 22270,
-   "length": 1,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData5",
    "bytes": "/w=="
   },
   {
-   "address": 22273,
-   "length": 1,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData6",
    "bytes": "/w=="
   },
   {
-   "address": 22276,
-   "length": 1,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData7",
    "bytes": "/w=="
   },
   {
-   "address": 22279,
-   "length": 1,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData8",
    "bytes": "/w=="
   },
   {
-   "address": 22282,
-   "length": 1,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData9",
    "bytes": "/w=="
   },
   {
-   "address": 22285,
-   "length": 1,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData10",
    "bytes": "/w=="
   },
   {
-   "address": 22288,
-   "length": 1,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData11",
    "bytes": "/g=="
   },
   {
-   "address": 22512,
-   "length": 2,
-   "what": "vložená hra: nepřátelé, vlny, výbuchy, pumy",
+   "key": "arcadeData12",
    "bytes": "LAE="
   },
   {
-   "address": 22604,
-   "length": 36,
-   "what": "Wally: tabulka skoku a proměnné",
+   "key": "wallyData1",
    "bytes": "AvwAAvwCAvwEAvwEAvwGAvwGAgQIAgQIAgQKAgQKAgQMAgQO"
   },
   {
-   "address": 22940,
-   "length": 1,
-   "what": "Wally: tabulka skoku a proměnné",
+   "key": "wallyData2",
    "bytes": "AQ=="
   },
   {
-   "address": 23308,
-   "length": 1,
-   "what": "Wally: tabulka skoku a proměnné",
+   "key": "wallyData3",
    "bytes": "AQ=="
   },
   {
-   "address": 24735,
-   "length": 16,
-   "what": "závěr: řádky běžícího textu a barvy",
+   "key": "finaleData1",
    "bytes": "AIAIiCCgKKgAgAiIIKAoqA=="
   },
   {
-   "address": 24754,
-   "length": 49,
-   "what": "závěr: řádky běžícího textu a barvy",
+   "key": "finaleData2",
    "bytes": "Q3BDcJ1wiJ5wwnD4cKD5cPlwU3EgVHFdca5xqK9xzXEhciAiciVylHIolXKVcvtyiA=="
   },
   {
-   "address": 28739,
-   "length": 90,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData1",
    "bytes": "BVGuBVGuBVWqAFGuBVinAFWqBVykAFinBV+gAFykBWOeAF+gBWabAGOeBWqaAGabCm6aAGqaCnGbAG6aBnWdAHGb/nShAHWd/XSh/XSh/XSh/XSh/XSh/HSh"
   },
   {
-   "address": 28830,
-   "length": 90,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData2",
    "bytes": "A1GtA1GtA1WlAFGtA1ieAFWlA1yWAFieA1+QAFyWA2OKAF+QA2aFAGOKBWqCAGaFBW2BAGqCCnGDAG2BBnWJAHOD/nSSAHWJ/XSS/XSS/XSS/XSS/XSS/HSS"
   },
   {
-   "address": 28921,
-   "length": 90,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData3",
    "bytes": "BE+uBE+uBEuqAE+uBEinAEuqBESkAEinBEGhAESkBD2eAEGhBDqbAD2eBDaaADqbCTKaADaaCS+bADKaBiudAC+b/iShACud/SSh/SSh/SSh/SSh/SSh/CSh"
   },
   {
-   "address": 29012,
-   "length": 205,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData4",
    "bytes": "Ak+tAk+tAkulAE+tAkieAEulAkSWAEieAkGQAESWAj2KAEGQAjqFAD2KBDaCADqFBDOBADaCCS+DADOBBiuJAC2D/iSSACuJ/SSS/SSS/SSS/SSS/SSS/CSS/wFRrgFRrgVVqgBRrgVYpQBVqgVcoQBYpQVfnQBcoQVjmQBfnQVmlQBjmQVqkgBmlQVujwBqkgVxjABujwV1igBxjAh4iQB1igp8iQB4iQp/iQB8iQaDiwB/if6CjgCDiwCCjv2Cjv2Cjv2Cjv2CjvyCjg=="
   },
   {
-   "address": 29218,
-   "length": 217,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData5",
    "bytes": "AU+uAU+uBEuqAE+uBEilAEuqBEShAEilBEGdAEShBD2ZAEGdBDqVAD2ZBDaSADqVBDKPADaSBC+MADKPBCuKAC+MByiJACuKCSSJACiJCSGJACSJBh2LACGJ/haOAB2LABaO/RaO/RaO/RaO/RaO/BaO/wFYrwFYrwFYnQBYrwFYiABYnQFYeABYiAFYaABYeAFYXABYaAFYUgBYXAFYSABYUgJXQgBYSARUOgBXQgdQPgBUOglOSABQPgZNUABOSP5IUgBNUPxIUv1IUv1IUv1IUv1IUvxIUg=="
   },
   {
-   "address": 29436,
-   "length": 128,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData6",
    "bytes": "AAAAAAAAAAAIHBwICAAIAGBwMAAIAAgABg4MABAAEAAAAGBwOBAEAQAABg4cCCCAABAAEBA4OBA4eGwABAAEABweNgAgACAAADZg4cDAAAAAbAaHAwMAAAMMDAAiRMzMICBgZAQEBgYAgERiYgIDAwAAABgyMAAAAAAAGEwMAAA="
   },
   {
-   "address": 34020,
-   "length": 8,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData7",
    "bytes": "MDAwMAAwMAA="
   },
   {
-   "address": 34068,
-   "length": 8,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData8",
    "bytes": "ABgYGDAAAAA="
   },
   {
-   "address": 34124,
-   "length": 24,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData9",
    "bytes": "AAAAAAAAODgA5uYOfODOznzGztbmxnwA"
   },
   {
-   "address": 34180,
-   "length": 40,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData10",
    "bytes": "/sDA/AbGfAB8xsD8xsZ8AP4GDBgwMDAAfMbGfMbGfAB8xsZ+BsZ8AA=="
   },
   {
-   "address": 38429,
-   "length": 59,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData11",
    "bytes": "7IT+iPz//wT8//8E/P//BPwHAAT8/wEE/P8BBPz+/f4IBPz+/wT8/v8E/P7/BPz+AQT8/gEE/P4BBP8="
   },
   {
-   "address": 42997,
-   "length": 18,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData12",
    "bytes": "gQEBAAAADwAAggIAAAAGDwAA"
   },
   {
-   "address": 43024,
-   "length": 75,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData13",
    "bytes": "gQQEwgEADwAAggUDAAAADwAAhAYA3AAUDwAAgQcAyAADAAAAgQgFeAAFBgAAhAkAeAAFDwAAggoHPAAADwAAggsIPAAACAAAgQ0K"
   },
   {
-   "address": 43101,
-   "length": 5,
-   "what": "tvary spritů, řetězce, tabulka řádků, příznak kroku",
+   "key": "shapeData14",
    "bytes": "AA8AAAA="
   }
  ]

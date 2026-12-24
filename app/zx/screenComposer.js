@@ -30,8 +30,12 @@ export class ScreenComposer {
   constructor(data) {
     this.data = data;
     this.charsets = {};
-    Object.keys(data.charsets).forEach((address) => {
-      var set = data.charsets[address];
+    // the strings name a set by its address (`$FB lo hi`), the data by a key
+    data.charsets.forEach((set) => {
+      var address = ScreenComposer.CHARSETS[set.key];
+      if (address === undefined) {
+        throw new Error('ScreenComposer: no place in the memory for the character set '+set.key);
+      }
       this.charsets[address] = {first: set.first, glyphs: ScreenComposer.base64(set.glyphs)};
     });
     // ★ the operand of `LD DE,nn` at `$C130`: the set in force
@@ -145,5 +149,14 @@ export class ScreenComposer {
   } // title
 
 } // ScreenComposer
+
+/**
+ * Where the character sets of data/zx/screen.json live in the original's
+ * memory: the key of a set and the address the strings call it by
+ * (tools/dumpscreen.py holds the keys against this table).
+ */
+ScreenComposer.CHARSETS = {
+  titleFont: 0xC18B
+};
 
 export default ScreenComposer;

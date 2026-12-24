@@ -13,6 +13,8 @@ import base64, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pyjlib as L                                                # noqa: E402
+sys.path.insert(0, os.path.join(L.ROOT, '..', 'svision', 'tools', 'retro'))
+import datakeys as K                                              # noqa: E402
 
 L.skoolkit_path()
 from skoolkit.simulator import Simulator                          # noqa: E402
@@ -165,28 +167,43 @@ def code_bytes():
     return out
 
 
-def data_file(path, note, parts, extra=None):
-    """Zapíše datový soubor z úseků paměti: `parts` = [(začátek, konec, co)].
+# tabulka aplikace klíč → adresa (`svision/tools/retro/datakeys.py`): datové soubory nesou
+# jen klíče; kde úsek v paměti originálu leží, ví jen `RoomRenderer.MEMORY`
+MEMORY = K.Table(L.ROOT, 'app/zx/roomRenderer.js', 'RoomRenderer.MEMORY')
+
+
+def check_keys(pairs):
+    """`pairs` = [(klíč, adresa)]: každý klíč je v tabulce aplikace na téže
+    adrese. Jinak vypíše řádky, které do ní patří, a skončí."""
+    MEMORY.check(pairs)
+
+
+def segment_range(segment):
+    """Úsek datového souboru → (začátek, konec) v paměti originálu."""
+    return MEMORY.range(segment)
+
+
+def values(pairs):
+    """[(klíč, adresa)] → `[{key, value}]` s bajty z obrazu paměti: stav
+    v operandech instrukcí a stav, který program čte a nikdy nezapíše."""
+    return MEMORY.values(pairs, L.memory_image())
+
+
+def value_addresses(data):
+    """Adresy bajtů `operands` a `state` datového souboru."""
+    return MEMORY.value_addresses(data)
+
+
+def data_file(path, parts, extra=None):
+    """Zapíše datový soubor z úseků paměti: `parts` = [(začátek, konec, klíč)].
+
+    V souboru je jen klíč a bajty; adresu klíče drží `RoomRenderer.MEMORY`
+    aplikace a nástroj ji proti ní hlídá. Poznámky v datech nejsou – co
+    úsek je, říká jeho klíč a komentář u něj v nástroji.
 
     Úsek nesmí zasahovat do instrukcí; operandy se stavem se zapisují přes
-    `extra['operands']` (adresa → hodnota), ne jako úsek."""
-    import json
-    image = L.memory_image()
-    code = code_bytes()
-    segments, total = [], 0
-    for start, end, what in sorted(parts):
-        bad = [a for a in range(start, end) if a in code]
-        if bad:
-            raise SystemExit('usek $%04X-$%04X (%s) zasahuje do kodu na $%04X'
-                             % (start, end - 1, what, bad[0]))
-        segments.append({'address': start, 'length': end - start, 'what': what,
-                         'bytes': b64(image[start:end])})
-        total += end - start
-    result = {'note': note}
-    result.update(extra or {})
-    result['segments'] = segments
-    with open(path, 'w') as f:
-        json.dump(result, f, indent=1, ensure_ascii=False)
-        f.write('\n')
-    print('%d useku, %d B -> %s' % (len(segments), total, os.path.relpath(path, L.ROOT)))
+    `extra['operands']` (`values()`), ne jako úsek."""
+    result = K.write(path, MEMORY, L.memory_image(), code_bytes(), parts, extra)
+    print('%d useku, %d B -> %s' % (len(result['segments']), sum(end - start for start, end, _ in parts),
+                                    os.path.relpath(path, L.ROOT)))
     return result

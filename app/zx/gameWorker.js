@@ -447,9 +447,8 @@ function newGame(initData) {
     logic.load(file.segments);
     // the state the original keeps in the operands of its instructions,
     // and the state it reads and never writes
-    (file.operands || []).concat(file.state || []).forEach(function(pair) {
-      state.memory[pair[0]] = pair[1];
-    });
+    logic.preset(file.operands);
+    logic.preset(file.state);
   });
   state.logic = logic;
   // ★ the register R (`$ADA3`, `$E853`, `$F41C`, `$B6AF`); ? the game's own

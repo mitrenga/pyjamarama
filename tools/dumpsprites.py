@@ -39,12 +39,11 @@ def main():
     count = (END - SPRITES) // 32
     assert SPRITES + 32 * count == END
     S.data_file(os.path.join(args.dir, 'sprites.json'),
-                'tabulka řádků a sprity originálu (tools/dumpsprites.py)',
-                [(LINES, SPRITES, 'adresy 192 řádků videopaměti + 2'),
-                 (SPRITES, END, '%d spritů 16 × 16, 32 B na sprite' % count)],
-                {'lines': LINES, 'sprites': SPRITES, 'count': count, 'objectBase': 0x50,
-                 # ★ řádek spritu je slovo ($AAEC); horní bajt program nikdy nezapisuje
-                 'state': [[0xAAED, M[0xAAED]]]})
+                [(LINES, SPRITES, 'screenLineTable'),     # adresy 192 řádků videopaměti + 2
+                 (SPRITES, END, 'sprites')],              # sprity 16 × 16, 32 B na sprite
+                # ★ řádek spritu je slovo ($AAEC); horní bajt program nikdy nezapisuje
+                {'state': S.values([('spriteLineHigh', 0xAAED)])})
+    print('%d spritu' % count)
 
 
 if __name__ == '__main__':

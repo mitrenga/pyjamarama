@@ -474,7 +474,7 @@ if ((!process.env.PYJ_RECORDS || process.env.PYJ_DEMO) && fs.existsSync(path.joi
 }
 
 // ------------------------------------------------------------ start v místnosti
-const GAME = DATA['c64/game'].segments.find((segment) => segment.address === 0x434A);
+const GAME = DATA['c64/game'].segments.find((segment) => segment.key === 'roomFloorsAndReturns');
 const PLACES = bytes(GAME.bytes);
 for (let room = 0; room < 30; room++) {
   const worker = newWorker();

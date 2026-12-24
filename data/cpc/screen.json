@@ -1,5 +1,4 @@
 {
- "note": "Pyjamarama (CPC): obrazovky mimo hru – úseky paměti originálu pro app/cpc/screenComposer.js (tools/cpc/dumpscreen.py)",
  "title": {
   "mode": 0,
   "border": 0,
@@ -39,139 +38,105 @@
   ],
   "border": 0,
   "operands": [
-   [
-    8271,
-    121
-   ],
-   [
-    8272,
-    33
-   ]
+   {
+    "key": "fontLow",
+    "value": 121
+   },
+   {
+    "key": "fontHigh",
+    "value": 33
+   }
   ],
   "segments": [
    {
-    "address": 8569,
-    "length": 336,
+    "key": "loadingData1",
     "bytes": "AAABAQMHBw8AcPz+8/39/gAAAAAAgIDADx4eHh4+Pj1//5+Pj4eHB0BAYKCgoKCgPT09fX9/f38HDx+f/////6CgoODAwICAf3////r6+/3//vxwAAAAAP39/f39/f39fX19fX17djwEDgoaGjo6OggcFCY6Ojo6Oz89Hw8PBwd8fHjo6NjQ0AcHBwcPDz//0LCgoGDAgIADDx8/Pz8/H//+/vz44MAADB4zNT07HgwAMD89PTs6Ojo6Oj48PDw8PDw8fHx8fHx0dHR0dPT09Bw/f39/f38/9Ozo2PCg4MAAAAAAAAcPHwAAAADwmKjoPz8/f397dmzo2NDQ0NDQ8Ojo6Ojo7ff/8PDw8PDw+Pj//39/fz8PBvjo6MjouJAA/iBNSUtST1pHRU7//ohQUkVTRU5UU//7TSX+oAoL/P4BDA38/gEO/P8BD/z/ARD/"
    },
    {
-    "address": 9149,
-    "length": 656,
+    "key": "loadingData2",
     "bytes": "AMAAyADQANgA4ADoAPAA+FDAUMhQ0FDYUOBQ6FDwUPigwKDIoNCg2KDgoOig8KD48MDwyPDQ8Njw4PDo8PDw+EDBQMlA0UDZQOFA6UDxQPmQwZDJkNGQ2ZDhkOmQ8ZD54MHgyeDR4Nng4eDp4PHg+TDCMMow0jDaMOIw6jDyMPqAwoDKgNKA2oDigOqA8oD60MLQytDS0NrQ4tDq0PLQ+iDDIMsg0yDbIOMg6yDzIPtww3DLcNNw23DjcOtw83D7wMPAy8DTwNvA48DrwPPA+xDEEMwQ1BDcEOQQ7BD0EPxgxGDMYNRg3GDkYOxg9GD8sMSwzLDUsNyw5LDssPSw/ADFAM0A1QDdAOUA7QD1AP1QxVDNUNVQ3VDlUO1Q9VD9oMWgzaDVoN2g5aDtoPWg/fDF8M3w1fDd8OXw7fD18P1AxkDOQNZA3kDmQO5A9kD+kMaQzpDWkN6Q5pDukPaQ/uDG4M7g1uDe4Obg7uD24P4wxzDPMNcw3zDnMO8w9zD/gMeAz4DXgN+A54DvgPeA/yBw0JDQ0vf9+f7//39/f3+A4DDQ2Ojo+D8/P39/e/vr+Pz09LS0tLYDAwcHBwUGA+vr27OjZ8+PmtrbXU1tp6IPDAcAAAAAAGDAgAAAAAAAAAAAAAAnbm8AAAAAAMBgsP////+/Pz4+2Ojs9PQkPBgeGhobHR0dHQ0PDw8PD0/93f36+up2HAAQPCQ1d3z+/wAAAICQuOjIAAABAQMDBw///////////+jo6Pj4+PjoHx49PTsqNhyenj46emZ8MOz2+/39fXM+eEzW+vr6+vr6+vr6+319fX19Pz8/Pz8/Pz8/Hx4eHg4ODg4ODAwIAAAAHDZrfX19f39/fz4cAAA="
    },
    {
-    "address": 9813,
-    "length": 253,
+    "key": "loadingData3",
     "bytes": "+3kh/iAAAQL8/QEDBAX8/QEGBwj8/QEJCvz+AQv8/wEM//t5If6ADQ78/gEPEPz+ARES/P0BExT/+3kh/ogV/P8BFvz/ARf8/wEY/P8BGfz+ARob//t5If4IHB38/gEeH/z+ASAh/P4BIiP/+00l/oIREvz9ARMUFfz9ARYXGP/7TSX+qBn8/wEa/P8BG/z/ARz8/wEd/P8BHvz/AR//+00l/igA/P8BAQL8/gEDBPz9AQUGB/z+AQgJ/wReVSYADH53JgAcbo4mACR2qiYANH70JgBEfqomAFN2sCIAXIaqJgByhsEmAISGqiYAlG7VJgAsKJkiATBapSIA/w=="
    },
    {
-    "address": 10101,
-    "length": 8,
+    "key": "loadingData4",
     "bytes": "/sDA+MDA/gA="
    },
    {
-    "address": 10117,
-    "length": 8,
+    "key": "loadingData5",
     "bytes": "fMbAwM7GfAA="
    },
    {
-    "address": 10133,
-    "length": 8,
+    "key": "loadingData6",
     "bytes": "fhgYGBgYfgA="
    },
    {
-    "address": 10149,
-    "length": 8,
+    "key": "loadingData7",
     "bytes": "xszY8NjMxgA="
    },
    {
-    "address": 10165,
-    "length": 32,
+    "key": "loadingData8",
     "bytes": "xu7+1sbGxgDG5vbezsbGAHzGxsbGxnwA/MbG/MDAwAA="
    },
    {
-    "address": 10205,
-    "length": 24,
+    "key": "loadingData9",
     "bytes": "/MbG/NjMxgB8xsB8BsZ8AH4YGBgYGBgA"
    },
    {
-    "address": 10269,
-    "length": 8,
+    "key": "loadingData10",
     "bytes": "AAAAfgAAAAA="
    }
   ]
  },
  "segments": [
   {
-   "address": 8263,
-   "length": 16,
-   "what": "16 per hry (čísla barev firmwaru)",
+   "key": "inks",
    "bytes": "ABgUBhoSEwgYGBgYGBgYGA=="
   },
   {
-   "address": 14909,
-   "length": 861,
-   "what": "seznam titulky, řetězce a díly nápisu",
+   "key": "titleList",
    "bytes": "IHDQkNDS9/35/v//f39/f4DgMNDY6Oj4Pz8/f397++v4/PT0tLS0tgMDBwcHBQYD6+vbs6Nnz4+a2ttdTW2nog8MBwAAAAAAYMCAAAAAAAAAAAAAACdubwAAAAAAwGCw/////78/Pj7Y6Oz09CQ8GB4aGhsdHR0dDQ8PDw8PT/3d/fr66nYcABA8JDV3fP7/AAAAgJC46MgAAAEBAwMHD///////////6Ojo+Pj4+OgfHj09Oyo2HJ6ePjp6Znww7Pb7/f19cz54TNb6+vr6+vr6+vr7fX19fX0/Pz8/Pz8/Pz8fHh4eDg4ODg4MDAgAAAAcNmt9fX1/f39/PhwAAAAAAQEDBwcPAHD8/vP9/f4AAAAAAICAwA8eHh4ePj49f/+fj4+HhwdAQGCgoKCgoD09PX1/f39/Bw8fn/////+goKDgwMCAgH9////6+vv9//78cAAAAAD9/f39/f39/X19fX19e3Y8BA4KGho6OjoIHBQmOjo6Ojs/PR8PDwcHfHx46OjY0NAHBwcHDw8//9CwoKBgwICAAw8fPz8/Px///v78+ODAAAweMzU9Ox4MADA/PT07Ojo6Ojo+PDw8PDw8PHx8fHx8dHR0dHT09PQcP39/f39/P/Ts6NjwoODAAAAAAAAHDx8AAAAA8Jio6D8/P39/e3Zs6NjQ0NDQ0PDo6Ojo6O33//Dw8PDw8Pj4//9/f38/Dwb46OjI6LiQAAQAxTwADCDnPAAcEP48ACQYGj0ANCAxPQBEIBo9AFMYTT0AXCgaPQByKGY9AIQoGj0AlBB6PQAwWpo8Af/+IFNUQVJSSU5H/Lgc/ghXQUxMWSBXRUVL/Kgq/qhCWSBNSUtST1pHRU7/+z07/iAAAQL8/QEDBAX8/QEGBwj8/QEJCvz+AQv8/wEM//s9O/6ADQ78/gEPEPz+ARES/P0BExT/+z07/ogV/P8BFvz/ARf8/wEY/P8BGfz+ARob//s9O/4IHB38/gEeH/z+ASAh/P4BIiP/+z06/igA/P8BAQL8/gEDBPz9AQUGB/z+AQgJ//s9Ov6gCgv8/gEMDfz+AQ78/wEP/P8BEP/7PTr+ghES/P0BExQV/P0BFhcY//s9Ov6oGfz/ARr8/wEb/P8BHPz/AR38/wEe/P8BH//N"
   },
   {
-   "address": 34012,
-   "length": 8,
-   "what": "písmo $83DC: znaky titulky",
+   "key": "titleFont1",
    "bytes": "AAAAAAAAAAA="
   },
   {
-   "address": 34276,
-   "length": 16,
-   "what": "písmo $83DC: znaky titulky",
+   "key": "titleFont2",
    "bytes": "fMbG/sbGxgD8xsb8xsb8AA=="
   },
   {
-   "address": 34308,
-   "length": 8,
-   "what": "písmo $83DC: znaky titulky",
+   "key": "titleFont3",
    "bytes": "/sDA+MDA/gA="
   },
   {
-   "address": 34324,
-   "length": 8,
-   "what": "písmo $83DC: znaky titulky",
+   "key": "titleFont4",
    "bytes": "fMbAwM7GfAA="
   },
   {
-   "address": 34340,
-   "length": 8,
-   "what": "písmo $83DC: znaky titulky",
+   "key": "titleFont5",
    "bytes": "fhgYGBgYfgA="
   },
   {
-   "address": 34356,
-   "length": 40,
-   "what": "písmo $83DC: znaky titulky",
+   "key": "titleFont6",
    "bytes": "xszY8NjMxgBgYGBgYGB+AMbu/tbGxsYAxub23s7GxgB8xsbGxsZ8AA=="
   },
   {
-   "address": 34412,
-   "length": 24,
-   "what": "písmo $83DC: znaky titulky",
+   "key": "titleFont7",
    "bytes": "/MbG/NjMxgB8xsB8BsZ8AH4YGBgYGBgA"
   },
   {
-   "address": 34452,
-   "length": 8,
-   "what": "písmo $83DC: znaky titulky",
+   "key": "titleFont8",
    "bytes": "xsbG1v7uRAA="
   },
   {
-   "address": 34468,
-   "length": 16,
-   "what": "písmo $83DC: znaky titulky",
+   "key": "titleFont9",
    "bytes": "zMzMeDAwMAAAAAB+AAAAAA=="
   },
   {
-   "address": 41685,
-   "length": 400,
-   "what": "adresy 200 řádků obrazu",
+   "key": "screenLineTable",
    "bytes": "AMAAyADQANgA4ADoAPAA+FDAUMhQ0FDYUOBQ6FDwUPigwKDIoNCg2KDgoOig8KD48MDwyPDQ8Njw4PDo8PDw+EDBQMlA0UDZQOFA6UDxQPmQwZDJkNGQ2ZDhkOmQ8ZD54MHgyeDR4Nng4eDp4PHg+TDCMMow0jDaMOIw6jDyMPqAwoDKgNKA2oDigOqA8oD60MLQytDS0NrQ4tDq0PLQ+iDDIMsg0yDbIOMg6yDzIPtww3DLcNNw23DjcOtw83D7wMPAy8DTwNvA48DrwPPA+xDEEMwQ1BDcEOQQ7BD0EPxgxGDMYNRg3GDkYOxg9GD8sMSwzLDUsNyw5LDssPSw/ADFAM0A1QDdAOUA7QD1AP1QxVDNUNVQ3VDlUO1Q9VD9oMWgzaDVoN2g5aDtoPWg/fDF8M3w1fDd8OXw7fD18P1AxkDOQNZA3kDmQO5A9kD+kMaQzpDWkN6Q5pDukPaQ/uDG4M7g1uDe4Obg7uD24P4wxzDPMNcw3zDnMO8w9zD/gMeAz4DXgN+A54DvgPeA/w=="
   }
  ]

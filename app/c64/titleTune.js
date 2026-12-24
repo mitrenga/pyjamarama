@@ -53,7 +53,13 @@ export class TitleTune {
     this.frequencies = TitleTune.bytes(data.frequencies.bytes);
     // the three lists, with their addresses (the cycles of an indexed read
     // depend on them)
-    this.tracks = data.tracks.map((track) => ({address: track.address, bytes: TitleTune.bytes(track.bytes)}));
+    this.tracks = data.tracks.map((track) => {
+      var address = TitleTune.MEMORY[track.key];
+      if (address === undefined) {
+        throw new Error('TitleTune: no place in the memory for the key '+track.key);
+      }
+      return {address: address, bytes: TitleTune.bytes(track.bytes)};
+    });
     this.reset();
   } // constructor
 
@@ -222,3 +228,15 @@ export class TitleTune {
   } // script
 
 } // TitleTune
+
+/**
+ * Where the three lists of data/c64/sound.json live in the original's
+ * memory: the key of a list and its address (tools/c64/dumpsound.py holds
+ * the keys against this table).
+ */
+TitleTune.MEMORY = {
+  // data/c64/sound.json (tools/c64/dumpsound.py)
+  tuneTrack1: 0x0BC8,
+  tuneTrack2: 0x0BE9,
+  tuneTrack3: 0x0CCA,
+};

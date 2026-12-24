@@ -424,9 +424,8 @@ function newGame(initData) {
     logic.load(file.segments);
     // the state the original keeps in the operands of its instructions,
     // and what the machine has in its zero page when the program starts
-    (file.operands || []).concat(file.state || []).forEach(function(pair) {
-      state.memory[pair[0]] = pair[1];
-    });
+    logic.preset(file.operands);
+    logic.preset(file.state);
   });
   state.logic = logic;
   // ★ the raster line (`$422D`); ? the game's own generator. The tools hand

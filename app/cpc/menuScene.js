@@ -61,9 +61,8 @@ export class MenuScene {
       }
       logic.load(file.segments);
       // the state the original keeps in the operands of its instructions
-      (file.operands || []).concat(file.state || []).forEach((pair) => {
-        logic.memory[pair[0]] = pair[1];
-      });
+      logic.preset(file.operands);
+      logic.preset(file.state);
     });
     // ? Wally's eyes: the scene is played once, so its chance is fixed
     var seed = 0x2F;

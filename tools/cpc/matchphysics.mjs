@@ -57,7 +57,10 @@ const RAM = 0x0040, VIDEO = 0xC000;
 const DATA = ['rooms', 'sprites', 'panel', 'game'].map((name) => json('data/cpc/'+name+'.json'));
 const inData = new Set();
 for (const file of DATA) {
-  for (const seg of file.segments) { for (let i = 0; i < seg.length; i++) { inData.add(seg.address+i); } }
+  for (const seg of file.segments) {
+    const from = RoomRenderer.address(seg.key), size = Buffer.from(seg.bytes, 'base64').length;
+    for (let i = 0; i < size; i++) { inData.add(from+i); }
+  }
 }
 
 let passes = 0, waits = 0, tests = 0, sounds = 0;
@@ -68,7 +71,7 @@ function play(name) {
   const logic = new GameLogic(new Uint8Array(0x10000).fill(0xA5));
   for (const file of DATA) {
     logic.load(file.segments);
-    for (const [address, value] of (file.operands || [])) { logic.memory[address] = value; }
+    logic.preset(file.operands);
   }
   logic.enemies = false;
   logic.init2000();

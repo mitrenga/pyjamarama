@@ -1,5 +1,4 @@
 {
- "note": "kazeta CPC: zavaděč originálu, tvar bloků, firmware a BASIC (tools/cpc/mktape.py)",
  "loader": {
   "target": 8192,
   "count": 2162,

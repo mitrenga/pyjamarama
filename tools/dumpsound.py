@@ -43,7 +43,7 @@ def main():
     covered = set()
     for name in OTHERS:
         for segment in json.load(open(os.path.join(args.dir, name + '.json')))['segments']:
-            covered.update(range(segment['address'], segment['address'] + segment['length']))
+            covered.update(range(*S.segment_range(segment)))
     rest = [a for a in range(NOISE, NOISE_END) if a not in covered]
     data = S.segments(a for a in rest if a not in code)
     filler = S.segments(a for a in rest if a in code)
@@ -58,15 +58,17 @@ def main():
     assert end <= TABLE and not any(a in code for a in range(NOTES, table_end))
     notes = (end - 1 - NOTES) // 2
 
+    # šum $AFE2: bajty $8000–$9C31, které ostatní soubory nemají – data
+    # (`segments`) a úseky instrukcí programu (`filler`: jen klíč a délka,
+    # bajty si tam remake dává vlastní)
+    fillers = [('noiseFiller%d' % (n + 1), lo, hi) for n, (lo, hi) in enumerate(filler)]
+    S.check_keys([(key, lo) for key, lo, hi in fillers])
     S.data_file(os.path.join(args.dir, 'sound.json'),
-                'Zvuk hry (M6): bajty $8000-$9C31, ze kterých šum $AFE2 bere délky pulzů a které '
-                'ostatní soubory data/zx/ nemají (segments = data; filler = úseky instrukcí programu, '
-                'jen adresy), a úvodní melodie $F678 (tune). tools/dumpsound.py',
-                [(lo, hi, 'šum $AFE2: data, která hra nečte') for lo, hi in data],
-                {'noise': {'address': NOISE, 'end': NOISE_END, 'step': 0x32},
-                 'filler': [[lo, hi] for lo, hi in filler],
-                 'tune': {'notes': {'address': NOTES, 'count': notes, 'bytes': S.b64(M[NOTES:end])},
-                          'table': {'address': TABLE, 'count': top + 1, 'bytes': S.b64(M[TABLE:table_end])}}})
+                [(lo, hi, 'noiseData') for lo, hi in data],
+                {'filler': [{'key': key, 'length': hi - lo} for key, lo, hi in fillers],
+                 # úvodní melodie $F678
+                 'tune': {'notes': {'count': notes, 'bytes': S.b64(M[NOTES:end])},
+                          'table': {'count': top + 1, 'bytes': S.b64(M[TABLE:table_end])}}})
     print('šum: %d B dat v %d úsecích, %d B instrukcí v %d úsecích (bez bajtů), ostatní soubory %d B'
           % (sum(hi - lo for lo, hi in data), len(data), sum(hi - lo for lo, hi in filler), len(filler),
              NOISE_END - NOISE - len(rest)))

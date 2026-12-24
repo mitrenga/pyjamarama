@@ -18,6 +18,8 @@ import base64, json, os, pickle, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pyjcpclib as L                                             # noqa: E402
+sys.path.insert(0, os.path.join(L.ROOT, '..', 'svision', 'tools', 'retro'))
+import datakeys as K                                              # noqa: E402
 import cpcemu                                                     # noqa: E402
 from cpcemu import PC, SP, IFF                                    # noqa: E402,F401
 
@@ -156,28 +158,23 @@ def code_bytes():
     return _CODE
 
 
-def data_file(path, note, parts, extra=None):
-    """Zapíše datový soubor z úseků paměti: `parts` = [(začátek, konec, co)].
-    Úsek nesmí zasahovat do instrukcí."""
-    image = L.memory_image()
-    code = code_bytes()
-    segs, total = [], 0
-    for start, end, what in sorted(parts):
-        bad = [a for a in range(start, end) if a in code]
-        if bad:
-            raise SystemExit('úsek $%04X-$%04X (%s) zasahuje do kódu na $%04X'
-                             % (start, end - 1, what, bad[0]))
-        segs.append({'address': start, 'length': end - start, 'what': what,
-                     'bytes': b64(image[start:end])})
-        total += end - start
-    result = {'note': note}
-    result.update(extra or {})
-    result['segments'] = segs
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, 'w') as f:
-        json.dump(result, f, indent=1, ensure_ascii=False)
-        f.write('\n')
-    print('%d úseků, %d B -> %s' % (len(segs), total, os.path.relpath(path, L.ROOT)))
+# tabulky aplikace klíč → adresa (`svision/tools/retro/datakeys.py`): úseky hry klade do
+# paměti `RoomRenderer`, obrazovky mimo hru `ScreenComposer` (program
+# a první blok kazety zvlášť), data zvuku `TitleTune`
+MEMORY = K.Table(L.ROOT, 'app/cpc/roomRenderer.js', 'RoomRenderer.MEMORY')
+SCREEN_MEMORY = K.Table(L.ROOT, 'app/cpc/screenComposer.js', 'ScreenComposer.MEMORY')
+TAPE_MEMORY = K.Table(L.ROOT, 'app/cpc/screenComposer.js', 'ScreenComposer.TAPE_MEMORY')
+TUNE_MEMORY = K.Table(L.ROOT, 'app/cpc/titleTune.js', 'TitleTune.MEMORY')
+
+
+def data_file(path, parts, extra=None, table=MEMORY):
+    """Zapíše datový soubor z úseků paměti: `parts` = [(začátek, konec, klíč)].
+    V souboru je jen klíč a bajty; adresu klíče drží tabulka aplikace
+    (`table`) a nástroj ji proti ní hlídá. Klíč, který má víc úseků,
+    dostane pořadí. Úsek nesmí zasahovat do instrukcí."""
+    result = K.write(path, table, L.memory_image(), code_bytes(), parts, extra)
+    print('%d úseků, %d B -> %s' % (len(result['segments']), sum(end - start for start, end, _ in parts),
+                                    os.path.relpath(path, L.ROOT)))
     return result
 
 
@@ -189,6 +186,13 @@ UNPACKED = (0x0041, 0x0041 + 2 * 0x0F60)     # kam `$2000` rozbalí tabulku `$60
 # stav v operandech instrukcí: sloupec a šířka spritu `$213F`, znaková sada
 # `$5E5D` / `$5C68`, znaková rutina volaná z `$5F55`
 OPERANDS = (0x2177, 0x21B7, 0x2186, 0x21C6, 0x5E79, 0x5E7A, 0x5F9E, 0x5F9F, 0x5FAE, 0x5FAF)
+# jejich klíče v datech (`operands` souboru `rooms.json`)
+OPERAND_KEYS = [('spriteColumn1', 0x2177), ('spriteColumn2', 0x21B7),
+                ('spriteLineBytes1', 0x2186), ('spriteLineBytes2', 0x21C6),
+                ('charsetLow', 0x5E79), ('charsetHigh', 0x5E7A),
+                ('repeatedCharRoutineLow', 0x5F9E), ('repeatedCharRoutineHigh', 0x5F9F),
+                ('charRoutineLow', 0x5FAE), ('charRoutineHigh', 0x5FAF)]
+assert tuple(a for _, a in OPERAND_KEYS) == OPERANDS
 CHAR_ROUTINES = (0x5E5D, 0x5C68)
 # volání firmwaru, která převod obrazovky dělá, a registry, na kterých záleží
 CALL_REGISTERS = {0xBC0E: 'A', 0xBC38: 'BC', 0xBC3E: 'HL', 0xBC32: 'ABC', 0xBB03: ''}
