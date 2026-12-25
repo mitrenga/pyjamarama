@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Obrázky strojů pro obrazovku SWITCH TO → `app/machineIcons.js`: kresby
-po bodech, jejichž znaky jmenují barvy a dává je verze
-(`SwitchModel.DRAWING`).
+"""Kresby strojů pro obrazovku SWITCH TO po bodech → čitelný zdroj
+`tools/machineIconsSource.mjs`; do aplikace je z něj komprimuje
+`tools/mkicons.mjs` (`app/machineIcons.js`).
 
-    ./tools/mkicons.py          nic nekreslí, soubor jen přepíše stejný
     ./tools/mkicons.py --cpc    kresba Amstradu CPC znovu
     ./tools/mkicons.py --c64    kresba Commodoru 64 znovu
+    node tools/mkicons.mjs      zdroj → app/machineIcons.js
 
-**Kresby se upravují ručně v souboru** a nástroj je z něj přebírá znak po
-znaku; `--cpc` a `--c64` kresbu nakreslí znovu a ruční úpravy přepíšou.
-**Kresbu ZX Spectra nástroj nedělá a nemění** (operátor 2026-12-25: je
-doladěná ručně).
+**Kresby se ladí ručně ve zdroji** a nástroj ostatní bloky přebírá znak po
+znaku; `--cpc` a `--c64` kresbu nakreslí znovu a ruční úpravy přepíšou
+(CPC operátor ručně doladil – `--cpc` vrátí starší podobu). **Kresbu ZX
+Spectra nástroj nedělá a nemění** (operátor 2026-12-25: je hotová).
 
 CPC je podle `sources/media/machines/cpc464.svg` (operátor 2026-12-25),
 C64 podle podoby stroje. Není to build aplikace.
@@ -19,10 +19,7 @@ import os
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-OUT = os.path.join(ROOT, 'app/machineIcons.js')
-
-# do tohohle obdélníku se vejde každá kresba
-WIDTH, HEIGHT = 232, 86
+OUT = os.path.join(ROOT, 'tools/machineIconsSource.mjs')
 
 # co znaky kreseb jmenují
 NAMES = {'b': 'line', 'w': 'fill', 'r': 'red', 'y': 'yellow', 'g': 'green', 'c': 'cyan', 'u': 'blue'}
@@ -46,7 +43,7 @@ FONT = {
 
 
 def kept(name):
-    """Blok `<name>: {…}` ze stávajícího `app/machineIcons.js`, znak po
+    """Blok `<name>: {…}` ze stávajícího zdroje, znak po
     znaku, bez čárky za ním – ruční úpravy kresby v souboru tak vydrží."""
     text = open(OUT).read()
     start = text.index('  %s: {\n' % name)
@@ -249,83 +246,24 @@ def main():
             blocks.append(kept(name))
             print('%s: kresba ze souboru, beze změny' % name)
     with open(OUT, 'w') as f:
-        f.write(TEMPLATE % (WIDTH, HEIGHT))
+        f.write(TEMPLATE)
         f.write(',\n'.join(blocks)+'\n')
-        f.write("};\n\nexport default MachineIcons;\n")
+        f.write("};\n\nexport default ICONS;\n")
+    print('pak: node tools/mkicons.mjs')
 
 
-TEMPLATE = """const { SpriteEntity } = await import('./svision/js/platform/canvas2D/spriteEntity.js?ver='+window.srcVersion);
-// begin code
-
-/**
- * The pictures of the machines the game has versions for, shown on the
- * screen SWITCH TO under the list (switchModel.js; the operator,
- * 2026-12-25): drawings a point a character. The ZX Spectrum the operator
- * drew by hand in this file; the Amstrad CPC and the Commodore 64 the tool
- * tools/mkicons.py drew once (the CPC after an SVG picture).
+TEMPLATE = """/**
+ * The readable drawings of the machines of the screen SWITCH TO — the
+ * source of app/machineIcons.js, which carries them compressed
+ * (tools/mkicons.mjs). A character a point, `.` for nothing; the others
+ * are keys of `names`, which name the colours the version gives
+ * (SwitchModel.DRAWING).
  *
- * **All three are edited here**: the tool copies the blocks as they are
- * and draws anew only what it is asked to (`mkicons.py --cpc`, `--c64`;
- * never the ZX Spectrum).
- *
- * The same sprites serve all three versions. A drawing has no colours of
- * its own — its characters name them (`names`: `line`, `fill`, and `red`,
- * `yellow`, `green`, `cyan`, `blue` of the stripes and the keys) and the
- * version gives them out of its palette: bright white and white on the ZX,
- * white and grey on the C64 and the CPC.
+ * **Edited by hand here**; after an edit run `node tools/mkicons.mjs`.
+ * The ZX Spectrum is finished (the operator, 2026-12-25) and no tool
+ * changes it.
  */
-export class MachineIcons {
-
-  /**
-   * Has the platform a picture?
-   * @param {string} platform - `zx`, `c64`, `cpc`.
-   * @returns {boolean}
-   */
-  static has(platform) {
-    return platform in MachineIcons.ICONS;
-  } // has
-
-  /**
-   * The size of a platform's picture.
-   * @param {string} platform - A platform that has one.
-   * @returns {{width: number, height: number}}
-   */
-  static size(platform) {
-    var sprite = MachineIcons.ICONS[platform].sprite;
-    return {width: sprite[0].length, height: sprite.length};
-  } // size
-
-  /**
-   * The picture as an entity, transparent around the machine.
-   * @param {AbstractEntity} parentEntity - Its parent.
-   * @param {string} platform - A platform that has a picture.
-   * @param {number} x - Its left edge.
-   * @param {number} y - Its top edge.
-   * @param {Object} palette - The version's colours of a drawing: {line, fill, red, yellow, green, cyan, blue}.
-   * @returns {SpriteEntity}
-   */
-  static entity(parentEntity, platform, x, y, palette) {
-    var icon = MachineIcons.ICONS[platform];
-    var colors = icon.colors;
-    if (icon.names) {
-      colors = {};
-      Object.keys(icon.names).forEach((key) => {
-        colors[key] = palette[icon.names[key]];
-      });
-    }
-    var sprite = new SpriteEntity(parentEntity, x, y, false, false, 0, 0);
-    sprite.setGraphicsData({sprite: icon.sprite, colors: colors});
-    return sprite;
-  } // entity
-
-} // MachineIcons
-
-/** the box every picture fits in */
-MachineIcons.WIDTH = %d;
-MachineIcons.HEIGHT = %d;
-
-/** the pictures: a character a point, `.` for nothing, the others keys of `colors` or of `names` */
-MachineIcons.ICONS = {
+export const ICONS = {
 """
 
 
