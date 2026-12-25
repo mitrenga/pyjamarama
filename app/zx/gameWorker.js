@@ -138,6 +138,9 @@ function reset() {
     clock: 0,
     // how long the screen shown last stays, in ms: a tick, or its sound
     holdMs: 0,
+    // a test flight that goes faster: where on the game's clock the sound
+    // that was sent last is over
+    soundEnd: 0,
     // when the last tick came (Date.now()), false before the first one
     lastTime: false,
     // ★ `$B1A3`: all keys were up since the screen of the end came
@@ -316,11 +319,19 @@ function post(shot) {
   }
   state.holdMs = Math.max(tick, shot.beeperT/T_PER_MS);
   if (state.flight && state.flight.speed > 1 && state.flight.at < state.flight.keys.length) {
-    // a test flight that goes faster is silent: the sound is placed by the
-    // game's clock, and that keeps the real time
-    shot.sounds = [];
-    shot.beeper = [];
-    shot.beeperT = 0;
+    // ? a test flight that goes faster: the sound does not hold the loop —
+    // it sounds at its own speed while the game goes on, and a sound that
+    // would start before it is over is left out (the sound is placed by the
+    // game's clock, and that keeps the real time)
+    if (shot.beeperT > 0) {
+      if (state.clock < state.soundEnd) {
+        shot.sounds = [];
+        shot.beeper = [];
+        shot.beeperT = 0;
+      } else {
+        state.soundEnd = state.clock+shot.beeperT/T_PER_MS;
+      }
+    }
     state.holdMs = tick/state.flight.speed;
   }
   var message = frame(shot);

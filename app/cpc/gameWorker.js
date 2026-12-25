@@ -388,9 +388,9 @@ function step() {
     // how many screens of the pass are still to come
     message.queued = state.queue.length;
     if (state.flight && state.flight.speed > 1 && state.flight.at < state.flight.keys.length) {
-      // a test flight that goes faster is silent: the sound is placed by
-      // the game's clock, and that keeps the real time
-      message.sounds = [];
+      // a test flight that goes faster: ★ the sound does not hold the
+      // loop, the firmware plays the sounds at their own speed while the
+      // game goes on
       message.holdMs /= state.flight.speed;
     }
     // ★ where the screen is on the game's clock: its sounds are placed by it

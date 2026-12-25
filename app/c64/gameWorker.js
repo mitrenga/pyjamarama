@@ -303,9 +303,8 @@ function post(shot) {
   }
   state.holdMs = Math.max(tick, shot.ms);
   if (state.flight && state.flight.speed > 1 && state.flight.at < state.flight.keys.length) {
-    // a test flight that goes faster is silent: the sound is placed by the
-    // game's clock, and that keeps the real time
-    shot.sid = [];
+    // a test flight that goes faster: ★ the sound does not hold the loop,
+    // the chip plays the effects at their own speed while the game goes on
     state.holdMs /= state.flight.speed;
   }
   var message = frame(shot);
