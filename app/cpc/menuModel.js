@@ -33,7 +33,7 @@ const { VolumeControl } = await import('../svision/js/platform/canvas2D/dialogs/
  *
  * **The platform** (R-065): when the server says the game has more than one
  * version (`window.appPlatforms`), the menu gets the item SWITCH TO; it opens
- * a submenu in the menu's place with the other versions and BACK, and
+ * a screen of its own with the other versions (switchModel.js), and
  * choosing a version there writes the cookie and restarts the page
  * (AbstractApp.switchPlatform).
  * With one version the item is not there.
@@ -101,15 +101,6 @@ export class MenuModel extends AbstractModel {
       // the item with that event, or the first
       selection: Math.max(0, this.menuItems.findIndex((item) => item.event.id === selectionItem))
     };
-    // SWITCH TO opens a submenu in the menu's place (the operator,
-    // 2026-12-23): the other versions by their full names and BACK. The
-    // menu shows one list or the other (showItems); `menuItems` is the one
-    // shown, `mainItems` the menu itself
-    this.mainItems = this.menuItems;
-    this.switchItems = this.platforms.filter((platform) => platform !== window.appPlatformName).map((platform) => {
-      return {t1: MenuModel.PLATFORM_NAMES[platform] || String(platform).toUpperCase(), event: {id: 'switchTo', platform: platform}, penColor: choice};
-    });
-    this.switchItems.push({t1: 'BACK', event: {id: 'closeSwitch'}, penColor: about});
     /** the look of the dialogs the menu opens (GameApp.dialogProperties) */
     this.dialogProperties = this.app.dialogProperties;
 
@@ -176,7 +167,7 @@ export class MenuModel extends AbstractModel {
     this.titleEntity = MenuTitle.entity(this.desktopEntity, this.desktopWidth, {magenta: CPCColor.brightMagenta, red: CPCColor.brightRed, green: CPCColor.brightGreen, blue: CPCColor.brightBlue});
     this.desktopEntity.addEntity(this.titleEntity);
     // the items under it, on pixel rows 28-132
-    this.showItems(this.mainItems, this.menuOptions.selection);
+    this.showItems(this.menuItems, this.menuOptions.selection);
 
     // the version is the value of the ABOUT GAME row (getMenuData); a newer
     // one on the server turns the row into UPGRADE !
@@ -193,11 +184,9 @@ export class MenuModel extends AbstractModel {
   } // initData
 
   /**
-   * Shows a list of items in the menu's place: the menu itself, or the
-   * submenu of SWITCH TO. The menu entity is made anew – it builds its
-   * rows once – with the rows as high and as far apart as the menu's own,
-   * so the submenu's rows stand where the menu's first rows do.
-   * @param {Object[]} items - `mainItems` or `switchItems`.
+   * Shows the menu's items. The menu entity is made anew – it builds its
+   * rows once.
+   * @param {Object[]} items - The items (`menuItems`).
    * @param {number} selection - The row the cursor starts on.
    */
   showItems(items, selection) {
@@ -351,27 +340,9 @@ export class MenuModel extends AbstractModel {
         return true;
 
       case 'switchPlatform':
-        // the submenu with the other versions
-        this.showItems(this.switchItems, 0);
+        // a screen of its own with the other versions (switchModel.js)
+        this.app.setModel('SwitchModel');
         return true;
-
-      case 'switchTo':
-        // the version chosen in the submenu; the page restarts and boots
-        // on it (R-065)
-        this.app.switchPlatform(event.platform);
-        return true;
-
-      case 'closeSwitch':
-        // back to the menu, the cursor on SWITCH TO
-        this.showItems(this.mainItems, Math.max(0, this.mainItems.findIndex((item) => item.event.id === 'switchPlatform')));
-        return true;
-
-      case 'keyPress':
-        // Escape leaves the submenu like BACK
-        if (this.menuItems === this.switchItems && (event.key === 'Escape' || event.key === 'GamepadExit')) {
-          return this.handleEvent({id: 'closeSwitch'});
-        }
-        break;
 
       case 'showAbout':
         // the row reads UPGRADE ! – the new version instead of the about screen
@@ -451,5 +422,5 @@ MenuModel.REMAKE_Y = 186;
 MenuModel.UPGRADE_COLOR = CPCColor.brightRed;
 /** the versions of the game as the menu names them (R-065) */
 MenuModel.PLATFORM_LABELS = {zx: 'ZX', c64: 'C64', cpc: 'CPC'};
-/** their full names, the items of the submenu of SWITCH TO */
+/** their full names, the items of the screen SWITCH TO (switchModel.js) */
 MenuModel.PLATFORM_NAMES = {zx: 'ZX SPECTRUM', c64: 'COMMODORE 64', cpc: 'AMSTRAD CPC'};

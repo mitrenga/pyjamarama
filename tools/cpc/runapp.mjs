@@ -61,6 +61,7 @@ const dir = url.pathToFileURL(ROOT+'app/cpc/');
 const { appPlatform } = await import(new URL('appPlatform.js', dir));
 const { GameApp } = await import(new URL('gameApp.js', dir));
 const { MenuModel } = await import(new URL('menuModel.js', dir));
+const { SceneryModel } = await import(new URL('sceneryModel.js', dir));
 const { MenuScene } = await import(new URL('menuScene.js', dir));
 const { MenuTitle } = await import(ROOT+'app/menuTitle.js');
 const { ScreenComposer } = await import(new URL('screenComposer.js', dir));
@@ -276,7 +277,7 @@ const wait = menu.desktopEntity.modalEntity;
 check(wait && wait.contentEntity.id == 'WaitForAudioEventEntity' && wait.x == 70 && wait.y == 67 && wait.width == 180, 'gesture window centred: '+(wait && [wait.x, wait.y, wait.width, wait.height]));
 wait.close(); pump();
 check(!menu.desktopEntity.modalEntity, 'gesture window closed');
-// SWITCH TO: a submenu with the other versions and BACK; a version chosen there switches
+// SWITCH TO: a screen of its own (switchModel.js) with the other versions, CANCEL and OK; OK switches
 // svision's own switchPlatform runs (a stand-in here once hid a missing
 // import in it): the cookie is written and the page restarts without
 // ?devPlatform=
@@ -285,33 +286,55 @@ let cookie = null, replaced = null;
 globalThis.document = new Proxy(realDocument || {}, {set: (target, key, value) => { if (key == 'cookie') { cookie = value; } else { target[key] = value; } return true; }});
 window.location = {href: 'https://example.test/pyjamarama/?devPlatform=cpc', replace: (url) => { replaced = url; }};
 {
-  const main = menu.menuEntity, names = ['ZX SPECTRUM', 'COMMODORE 64'];
+  const names = ['ZX SPECTRUM', 'COMMODORE 64'];
   menu.handleEvent({id: 'switchPlatform'});
-  const rows = () => menu.menuEntity.menuEntities.map((row) => row[0].text).join('|');
-  check(menu.menuEntity !== main && menu.desktopEntity.entities.indexOf(main) < 0 && menu.desktopEntity.entities.indexOf(menu.menuEntity) >= 0, 'SWITCH TO: the submenu in the menu\'s place');
-  check(rows() == names.concat('BACK').join('|') && menu.menuEntity.selection == 0, 'its rows: '+rows());
-  check(menu.menuEntity.x == main.x && menu.menuEntity.y == main.y && menu.menuEntity.width == main.width && menu.menuEntity.itemY(1) == main.itemY(1) && menu.menuEntity.options.itemHeight == main.options.itemHeight, 'where the menu is, the rows as high and as far apart');
+  let m = app.model;
+  check(m.id == 'SwitchModel' && m.menuEntity && m.menuEntity.parentEntity === m.panelEntity, 'SWITCH TO -> '+m.id);
+  const texts = sceneryChecks(m, 'SwitchModel');
+  const rows = () => m.menuEntity.menuEntities.map((row) => row[0].text).join('|');
+  check(texts.includes('SWITCH TO') && m.panelFonts() === app.fonts.menuFont, 'SwitchModel: the heading SWITCH TO in the menu font');
+  const heading = m.panelEntity.entities.find((entity) => entity.text == 'SWITCH TO');
+  check(heading && heading.penColor === SceneryModel.CHOICE_COLOR, 'the heading in the colour of SETTINGS');
+  check(rows() == names.join('|') && m.menuEntity.selection == 0, 'its rows: '+rows());
+  const buttons = m.panelEntity.entities.filter((entity) => entity.text == 'CANCEL' || entity.text == 'OK');
+  check(buttons.length == 2 && buttons[0].text == 'CANCEL' && buttons[0].y == buttons[1].y && buttons[0].width == buttons[1].width
+        && buttons[1].x+buttons[1].width == m.panelEntity.width-3 && buttons[0].x+buttons[0].width+2 == buttons[1].x
+        && buttons[0].y+buttons[0].height == m.panelEntity.height-2 && m.panelY+m.panelHeight == 200, 'CANCEL and OK as wide as PLAYER NAME has them, at the bottom edge of the desktop: '+buttons.map((b) => [b.text, b.x, b.y, b.width, b.height]).join(' / '));
   check(cookie === null && replaced === null, 'opening it switches nothing');
-  // the dialogs' hiding and the scene go on with the submenu
   pump();
-  check(menu.menuEntity.hide !== true && menu.sceneEntity.hide !== true, 'the submenu and the scene shown');
-  // Escape and BACK return to the menu, the cursor on SWITCH TO
+  // the picture of the machine under the bar, between the menu and the buttons
+  const icons = () => m.iconEntities.map((icon) => icon.hide === true ? '-' : icon.spriteWidth+'x'+icon.spriteHeight).join(' ');
+  check(m.iconEntities.length == 2 && icons() == '125x72 -', 'the picture of the ZX Spectrum shows: '+icons());
+  check(m.iconEntities.every((icon) => icon.x == Math.floor((m.panelEntity.width-icon.spriteWidth)/2) && icon.y >= m.menuEntity.y+2*15 && icon.y+icon.spriteHeight <= buttons[0].y), 'the pictures centred between the menu and the buttons');
+  check(JSON.stringify(m.iconEntities[0].sharedPalette) == JSON.stringify({b: CPCColor.brightWhite, c: CPCColor.brightCyan, g: CPCColor.brightGreen, r: CPCColor.brightRed, w: CPCColor.white, y: CPCColor.brightYellow}), 'the drawing of the ZX Spectrum in the CPC\'s colours: '+JSON.stringify(m.iconEntities[0].sharedPalette));
+  m.handleEvent({id: 'keyPress', key: 'ArrowDown'}); pump();
+  check(icons() == '- 178x66', 'the bar on COMMODORE 64: its picture: '+icons());
+  m.handleEvent({id: 'keyPress', key: 'ArrowUp'}); pump();
+  check(icons() == '125x72 -', 'and back: '+icons());
+  // a click on a row only chooses it
+  m.handleEvent(m.getMenuData(m, 'event', 0));
+  check(app.model === m && cookie === null && replaced === null, 'a row by itself switches nothing');
+  // Escape and CANCEL return to the menu, the cursor on SWITCH TO
   for (const leave of [{id: 'keyPress', key: 'Escape'}, {id: 'closeSwitch'}]) {
-    menu.handleEvent(leave);
-    check(menu.menuItems === menu.mainItems && menu.menuEntity.menuEntities.length == 8 && menu.menuEntity.selection == 5 && menu.menuEntity.menuEntities[5][0].text == 'SWITCH TO', (leave.key || 'BACK')+': the menu again, the cursor on SWITCH TO');
-    check(menu.desktopEntity.entities.filter((entity) => entity.id == 'MenuEntity').length == 1, 'one menu entity on the desktop');
-    menu.handleEvent({id: 'switchPlatform'});
+    m.handleEvent(leave);
+    check(app.model.id == 'MenuModel' && app.model.menuEntity.menuEntities.length == 8 && app.model.menuEntity.selection == 5 && app.model.menuEntity.menuEntities[5][0].text == 'SWITCH TO', (leave.key || 'CANCEL')+': the menu again, the cursor on SWITCH TO');
+    app.model.handleEvent({id: 'switchPlatform'});
+    m = app.model;
   }
-  // Escape in the menu itself is not the submenu's
   check(cookie === null && replaced === null, 'still nothing switched');
-  // the first row, by the menu's own event
-  menu.handleEvent(menu.getMenuData(menu, 'event', 0));
+  // the last row, then Enter = OK
+  m.handleEvent({id: 'keyPress', key: 'ArrowDown'});
+  check(m.menuEntity.selection == names.length-1, 'the arrow moves the bar: '+m.menuEntity.selection);
+  m.handleEvent({id: 'keyPress', key: 'Enter'});
 }
 await new Promise((resolve) => setTimeout(resolve, 20));
-check(cookie !== null && cookie.startsWith('pjPlatform=zx;') && cookie.includes('path=/'), 'ZX SPECTRUM in the submenu writes the cookie pjPlatform=zx: '+cookie);
+check(cookie !== null && cookie.startsWith('pjPlatform=c64;') && cookie.includes('path=/'), 'OK on the last row writes the cookie pjPlatform=c64: '+cookie);
 check(replaced == 'https://example.test/pyjamarama/', 'and restarts the page without devPlatform: '+replaced);
 check(app.switchPlatform('cpc') === false && app.switchPlatform('msx') === false, 'the running and an unknown platform are refused');
 globalThis.document = realDocument; window.location = realLocation;
+// the page would restart; here the menu comes back
+app.setModel('MenuModel');
+menu = app.model;
 
 // --- the screens off the menu
 for (const [event, id, back] of [['showAbout', 'AboutModel', 'showAbout'], ['showHallOfFame', 'HallOfFameModel', 'showHallOfFame']]) {

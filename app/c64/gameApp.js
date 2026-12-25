@@ -10,6 +10,7 @@ const { MenuModel } = await import('./menuModel.js?ver='+window.srcVersion);
 const { AboutModel } = await import('./aboutModel.js?ver='+window.srcVersion);
 const { HallOfFameModel } = await import('./hallOfFameModel.js?ver='+window.srcVersion);
 const { SettingsModel } = await import('./settingsModel.js?ver='+window.srcVersion);
+const { SwitchModel } = await import('./switchModel.js?ver='+window.srcVersion);
 const { VolumeModel } = await import('./volumeModel.js?ver='+window.srcVersion);
 const { PlayerNameModel } = await import('./playerNameModel.js?ver='+window.srcVersion);
 const { GameModel } = await import('./gameModel.js?ver='+window.srcVersion);
@@ -346,6 +347,8 @@ export class GameApp extends AbstractApp {
         selectionItem = 'showHallOfFame';
       } else if (this.model.id == 'SettingsModel') {
         selectionItem = 'setSettings';
+      } else if (this.model.id == 'SwitchModel') {
+        selectionItem = 'switchPlatform';
       } else if (this.model.id in VolumeModel.KINDS) {
         selectionItem = VolumeModel.KINDS[this.model.id].menuEvent;
       } else if (this.model.id in PlayerNameModel.KINDS) {
@@ -379,6 +382,9 @@ export class GameApp extends AbstractApp {
         break;
       case 'SettingsModel':
         this.model = new SettingsModel(this);
+        break;
+      case 'SwitchModel':
+        this.model = new SwitchModel(this);
         break;
       case 'SoundsModel':
         // the volume's screen (volumeModel.js)
