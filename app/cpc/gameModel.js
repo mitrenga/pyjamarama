@@ -132,7 +132,7 @@ export class GameModel extends AbstractModel {
           data[key] = files[key];
         }
       });
-      this.app.startWorkerSession({headless: false, seed: Date.now() & 0xFFFF, passMs: ScreenLayout.DEMO_MS, demo: true, data: data});
+      this.app.startWorkerSession({headless: false, seed: Date.now() & 0xFFFF, passMs: ScreenLayout.PASS_MS, demo: true, data: data});
       return;
     }
     // where the remake's randomness starts: the seed of the game's own

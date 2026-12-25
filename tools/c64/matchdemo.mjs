@@ -15,8 +15,8 @@
  * `$0002`–`$FFFF` a registry VIC – a že převod skončí ve stejném průchodu
  * jako skript originálu.
  *
- * Navíc čísla, která má aplikace z originálu: čekání úvodní obrazovky
- * a průchod ukázky (`ScreenLayout.TITLE_WAIT_MS`, `DEMO_MS`) proti svědkovi
+ * Navíc číslo, které má aplikace z originálu: čekání úvodní obrazovky
+ * (`ScreenLayout.TITLE_WAIT_MS`) proti svědkovi
  * VICE (`build/c64/demo/vice.json`), a že ukázka nedělá žádný zvuk hry
  * (hudbu hraje přerušení – `matchsound.mjs`).
  *
@@ -44,8 +44,6 @@ if (fs.existsSync(path.join(ROOT, VICE))) {
   const ms = (cycles) => Math.round(cycles*1000/ScreenLayout.CLOCK);
   counter.check(ScreenLayout.TITLE_WAIT_MS === Math.round(ms(vice.titleCycles)/10)*10,
                 'čekání úvodní obrazovky '+ScreenLayout.TITLE_WAIT_MS+' ms, VICE '+ms(vice.titleCycles));
-  counter.check(ScreenLayout.DEMO_MS === ms(vice.passCyclesMedian),
-                'průchod ukázky '+ScreenLayout.DEMO_MS+' ms, VICE '+ms(vice.passCyclesMedian));
   counter.check(vice.passes === index.passes, 'VICE prošel smyčkou '+vice.passes+'krát, simulátor '+index.passes);
   // simulátor nebere cykly VIC: jeho čekání je kratší, ale o jednotky procent
   const ratio = vice.titleCycles/index.titleCycles;

@@ -71,8 +71,9 @@ nechává zbytky textů svého menu, které hra nemaže a které nejsou vidět
 ★ **Ukázková hra** (`initData.demo`): místo hry běží ukázka originálu
 `$50B3` – vlastní smyčka `$50E4` nad deseti úseky skriptu (`$4CFD`), bajt na
 průchod, ovládání se nečte (`tools/c64/matchdemo.mjs`). Start je nad pamětí
-z dat po `$0A02`, bez `$4AD8`; `passMs` dává model (`ScreenLayout.DEMO_MS`
-= 64, smyčka ukázky má delší zpoždění `$4274`). Snímky mají `demo: true`
+z dat po `$0A02`, bez `$4AD8`; `passMs` dává model (`ScreenLayout.PASS_MS`
+= 40 jako hra – operátor 2026-12-25; originál má v ukázce delší zpoždění
+`$4274`, 64 ms). Snímky mají `demo: true`
 a žádné zápisy do SID (`($51)` = 1 – hraje hudba úvodu, tu dělá hlavní
 vlákno); po konci skriptu worker pošle `demoEnd` a zastaví se.
 

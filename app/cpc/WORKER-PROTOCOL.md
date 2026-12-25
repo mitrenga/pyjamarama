@@ -59,8 +59,8 @@ mezi tóny, 91,2 ms krok běžícího textu; celý závěr 19,5 s).
 v `$5FB7` a znovu před kreslením Wallyho): průchod trvá celý počet snímků,
 **medián 3 snímky = 59,9 ms** (`tools/cpc/tracerules.py`; bez nepřátel
 2 a 3 snímky). ★ Průchod smyčky vložené hry je **5 snímků = 99,8 ms**.
-? Worker tiká každých **`passMs` = 60 ms**, ve vložené hře každých
-**`arcadeMs` = 100 ms** (návrh, čeká na operátora) rekurzivním
+? Worker tiká každých **`passMs` = 60 ms** (návrh), ve vložené hře každých
+**`arcadeMs` = 60 ms** jako ve hře (operátor 2026-12-25, dřív 100) rekurzivním
 `setTimeout`, **jeden průchod na zavolání časovače, nic se nedohání**
 (R-046).
 
@@ -121,7 +121,7 @@ programu, stav titulky `$34E5` a start ukázky `$3509`; průchod je smyčka
 | `headless` | `true`: worker netiká sám, průchod dělá zpráva `tick` |
 | `seed` | semínko generátoru, 16 bitů (`?devSeed=`, R-058) |
 | `passMs` | délka průchodu v ms; výchozí 60 |
-| `arcadeMs` | délka průchodu smyčky vložené hry v ms; výchozí 100 |
+| `arcadeMs` | délka průchodu smyčky vložené hry v ms; výchozí 60 |
 | `immortal` | ? `true`: sklenice se po každém průchodu vyprázdní (`?devImmortal=1`) |
 | `pokes` | ? zápisy `[adresa, bajt]` do dat originálu před stavbou místnosti (`?devPoke=29BA:1F,51AE:1`) |
 | `data` | datové soubory hry: `{'cpc/rooms', 'cpc/sprites', 'cpc/panel', 'cpc/game'}`; bez nich zpráva `error` |

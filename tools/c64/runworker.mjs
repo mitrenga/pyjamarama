@@ -89,8 +89,8 @@ const FULL = fs.existsSync(path.join(ROOT, FULL_GAME)) ? json(FULL_GAME) : null;
 const RECORDS = INDEX.records.concat(FULL ? ['fullgame'] : []);
 const record = (name) => (name === 'fullgame' ? FULL : json('build/c64/rules/'+name+'.json'));
 const ARCADE_MS = 40;
-// ★ smyčka ukázkové hry `$50E4` má delší zpoždění (`ScreenLayout.DEMO_MS`)
-const DEMO_MS = 64;
+// ukázková hra tiká jako hra (`ScreenLayout.PASS_MS`, operátor 2026-12-25)
+const DEMO_MS = 40;
 const CYCLES_PER_MS = 985.248;
 const APP = path.join(ROOT, 'app/c64');
 const SOURCES = [SOURCE];
@@ -219,8 +219,9 @@ function replay(name) {
     check(message.id === 'frame' && Math.abs(message.clock-clock) < 1e-6, what+': hodiny hry '+message.clock+', čeká se '+clock);
     clock = message.id === 'frame' ? message.clock+message.holdMs : clock;
     if (want.ms !== undefined) {
-      check(message.id === 'frame' && Math.abs(message.holdMs-want.ms) < 0.01,
-            what+': snímek drží '+message.holdMs+' ms, čeká se '+want.ms);
+      const ms = want.moon && message.room === 25 ? 100/3 : want.ms;
+      check(message.id === 'frame' && Math.abs(message.holdMs-ms) < 0.01,
+            what+': snímek drží '+message.holdMs+' ms, čeká se '+ms);
     }
     if (want.end !== undefined) {
       check(message.end === want.end, what+': obrazovka konce '+message.end+', čeká se '+want.end);
@@ -300,6 +301,9 @@ function replay(name) {
     // ★ vložená hra nemá zpoždění: její průchod je kratší
     if (!last && final.ms === undefined) {
       final.ms = rec.passes[number+1].loop === 'a' ? ARCADE_MS : PASS_MS;
+      // ★ Měsíc (místnost 25): tři obrazovky běžného průchodu se dělí o 100 ms
+      // (operátor 2026-12-25); místnost říká snímek
+      final.moon = final.ms === PASS_MS && expected.length === 3;
     }
     expected.forEach((want, i) => {
       const message = tick(want, what+', snímek '+i);
@@ -397,7 +401,9 @@ function replayDemo() {
       const final = i === expected.length-1;
       check(out.length === (final && last ? 2 : 1), what+', snímek '+i+': zpráv '+out.length);
       check(message.id === 'frame' && message.demo === true && message.sid.length === 0, what+', snímek '+i+': snímek ukázky bez zvuku hry');
-      check(message.id === 'frame' && Math.abs(message.holdMs-(want.ms === undefined ? DEMO_MS : want.ms)) < 0.01,
+      // ★ Měsíc (místnost 25): tři obrazovky běžného průchodu se dělí o 100 ms
+      const tick = message.room === 25 && expected.length === 3 ? 100/3 : DEMO_MS;
+      check(message.id === 'frame' && Math.abs(message.holdMs-(want.ms === undefined ? tick : want.ms)) < 0.01,
             what+', snímek '+i+': drží '+message.holdMs+' ms');
       if (final) {
         visible(message, what);

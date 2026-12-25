@@ -40,7 +40,8 @@
  * of the main loop is 3 frames = 59.9 ms at its median (2 and 3 without
  * the enemies), a pass of the game within the game 5 frames = 99.8 ms
  * (tools/cpc/tracerules.py). ? The remake ticks every `passMs` = 60 ms,
- * in the game within the game every `arcadeMs` = 100 ms, by a recursive
+ * in the game within the game every `arcadeMs` = 60 ms as well (the
+ * operator, 2026-12-25), by a recursive
  * `setTimeout`, **one pass a call and nothing is caught up** (R-046): a
  * timer that comes late makes that pass longer, it never makes two passes
  * at once.
@@ -58,7 +59,7 @@
  * checked pass by pass by tools/cpc/matchdemo.mjs) — the game's own
  * routines of Wally and of thirteen rooms under a script in the place of
  * the keyboard. A pass a tick of `passMs` (the model gives
- * `ScreenLayout.DEMO_MS`, the original's median). When the script is over
+ * `ScreenLayout.PASS_MS`, the game's tick). When the script is over
  * the worker says `demoEnd` and stops.
  *
  * ★ **A blocking sequence.** The original waits for the frame flyback
@@ -93,12 +94,19 @@ var DEMO_FRAME_MS = 20;
 var DEMO_PASS_WAITS = 8;
 // ★ a line of the lift's scroll, in ms: 136 lines in 3.5 s of the original
 var DEMO_SCROLL_MS = 26;
+// ★ the room of the moon (25, `($4456)`) waits for the frame three times
+// more a pass: 8 and 9 frames, 160 to 180 ms in the original. A plain pass
+// there — one screen — stays `MOON_MS` (the operator, 2026-12-25: 150 ms;
+// a tick as everywhere before)
+var MOON_ROOM = 25;
+var MOON_MS = 150;
 
 // ? a proposal, the operator has not confirmed it (★ the original's pass
 // is 3 frames = 59.9 ms standing, mostly 4 frames walking)
 var PASS_MS = 60;
-// ? the same for the loop of the game within the game (★ 5 frames = 99.8 ms)
-var ARCADE_MS = 100;
+// the game within the game ticks as the game does (the operator,
+// 2026-12-25; ★ the original's pass is 5 frames = 99.8 ms, 100 ms before)
+var ARCADE_MS = 60;
 // ★ the video memory: `$C000`-`$FFFF`
 var VIDEO = 0xC000;
 var VIDEO_LENGTH = 0x4000;
@@ -330,6 +338,10 @@ function runPass() {
       message.holdMs = DEMO_FRAME_MS;
       state.queue.push(message);
     });
+  }
+  if (!state.queue.length && state.memory[0x4456] === MOON_ROOM && !logic.arcade && !logic.end) {
+    // the moon: a plain pass takes longer
+    tick = MOON_MS;
   }
   if (!logic.demoOver) {
     keep(state.queue.length ? DEMO_FRAME_MS : tick);

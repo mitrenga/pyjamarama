@@ -40,18 +40,19 @@ export const ScreenLayout = {
   PASS_MS: 60,
 
   // ★ A pass of the loop of the game within the game (`$55B6`) is five
-  // frames, 99.8 ms. ? The worker ticks by it there.
-  ARCADE_MS: 100,
+  // frames, 99.8 ms. The remake ticks there as in the game (the operator,
+  // 2026-12-25; 100 ms before).
+  ARCADE_MS: 60,
 
   // ★ The title (`$34FE`) looks at the keyboard 32 000 times (`KM READ
   // KEY`) and then the demo starts: 6.95 s in the simulator
   // (tools/cpc/tracedemo.py). The tune does not matter to it — it plays on
   // through the demo.
-  TITLE_WAIT_MS: 6950,
+  TITLE_WAIT_MS: 6950
 
   // ★ A pass of the demo (`$353B`) is a whole number of frames, three to
-  // five most of the time: the median is four, 79.9 ms. The worker ticks
-  // by it while the demo runs.
-  DEMO_MS: 80
+  // five most of the time: the median is four, 79.9 ms. The remake's demo
+  // ticks as the game does, every `PASS_MS` (the operator, 2026-12-25;
+  // 80 ms before).
 
 }; // ScreenLayout

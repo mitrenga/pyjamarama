@@ -343,7 +343,9 @@ function replay(name) {
           && last.pass > pass, what+': obrazovky průchodu'+(last.message ? ' ('+last.message+')' : ''));
     pass = last.pass;
     if (last.id !== 'frame') { break; }
-    const tickMs = last.arcade ? 100 : PASS_MS;
+    // vložená hra tiká jako hra, ★ běžný průchod na Měsíci (místnost 25) stojí 150 ms (operátor 2026-12-25)
+    const tickMs = last.room === 25 && !last.arcade && !last.end ? 150 : PASS_MS;
+    check(screens.length > 1 || last.end || last.holdMs === tickMs, what+': obrazovka stojí '+last.holdMs+' ms, čeká se '+tickMs);
     const other = screens.some((message) => message.holdMs !== 20 && message.holdMs !== tickMs);
     if (!rules && rec.end === 'gameOver' && number === rec.passes.length-1) {
       // záznam hry bez nepřátel končí příchodem na konec hry: worker už má jeho první obrazovku
@@ -507,7 +509,7 @@ function replayDemo() {
   const rec = json('build/cpc/demo/demo.json');
   const index = json('build/cpc/demo/index.json');
   const game = json('data/cpc/game.json');
-  const DEMO_MS = 80;
+  const DEMO_MS = 60;   // ukázka tiká jako hra (`ScreenLayout.PASS_MS`)
   const random = [];
   for (const part of [rec.start].concat(rec.passes)) {
     for (const event of part.e) {
@@ -572,7 +574,8 @@ function replayDemo() {
       check(group.length > 100 && group.slice(0, -1).every((message) => message.holdMs === 26) && group[group.length-1].holdMs === 20,
             what+': výtah – obrazovka na řádek posunu po 26 ms, je '+group.length);
     } else if (waits <= 8) {
-      check(group.length === 1 && group[0].holdMs === DEMO_MS, what+': jedna obrazovka na '+DEMO_MS+' ms, je '+group.length);
+      const ms = group[0] && group[0].room === 25 ? 150 : DEMO_MS;   // ★ Měsíc 150 ms
+      check(group.length === 1 && group[0].holdMs === ms, what+': jedna obrazovka na '+ms+' ms, je '+group.length);
     } else {
       long++;
       check(group.length === waits+1, what+': obrazovka na čekání ('+waits+') a konec, je '+group.length);
@@ -586,7 +589,8 @@ function replayDemo() {
   worker.send({id: 'tick'});
   check(worker.take().length === 0, 'ukázka: po konci worker stojí');
   // doba ukázky proti originálu (tempo je odchylka, jen ať neuteče)
-  check(Math.abs(ms*1000-index.demoUs) < index.demoUs*0.15, 'ukázka trvá '+(ms/1000).toFixed(2)+' s, originál '+(index.demoUs/1e6).toFixed(2)+' s (±15 %)');
+  // délka ukázky se proti originálu nedrží: ukázka tiká jako hra (operátor
+  // 2026-12-25), originál má průchod delší – obě délky jsou ve výpisu
   return {frames: frames, ms: ms, long: long, passes: rec.passes.length, us: index.demoUs};
 }
 if (fs.existsSync(path.join(ROOT, 'build/cpc/demo/demo.json'))) {

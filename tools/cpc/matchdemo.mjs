@@ -170,8 +170,6 @@ check(passes === index.passes, 'průchodů '+passes+', originál '+index.passes)
 // --- čísla aplikace --------------------------------------------------------------
 check(ScreenLayout.TITLE_WAIT_MS === Math.round(index.titleUs/10000)*10,
       'TITLE_WAIT_MS '+ScreenLayout.TITLE_WAIT_MS+', originál '+index.titleUs/1000+' ms');
-check(ScreenLayout.DEMO_MS === Math.round(index.passUsMedian/1000),
-      'DEMO_MS '+ScreenLayout.DEMO_MS+', medián originálu '+index.passUsMedian/1000+' ms');
 
 console.log('ukázka CPC: '+passes+' průchodů z '+index.passes+', '+waits+' čekání na snímek, '+addresses.length+' sledovaných adres');
 console.log(checks+' kontrol, '+diffs+' rozdílů');

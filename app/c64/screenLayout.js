@@ -53,14 +53,13 @@ export const ScreenLayout = {
   // ★ The title (`$5076`) waits 200 times two delays `$4260` for a key and
   // then starts the demo: 13 773 172 cycles in VICE (12 959 599 in the
   // simulator, which does not take the VIC-II's cycles away).
-  TITLE_WAIT_MS: 13980,
+  TITLE_WAIT_MS: 13980
 
   // ★ The demo has a loop of its own (`$50E4`) with a longer delay
   // (`$4274`): a plain pass takes 63 376 cycles = 64.32 ms in VICE (the
   // median of its 1 056 passes; the whole demo is 80.07 s there, with the
-  // rooms drawn and the rocket's flights). ? The remake's demo ticks every
-  // 64 ms. tools/c64/tracedemo.py --vice measures both numbers and
-  // tools/c64/matchdemo.mjs holds them.
-  DEMO_MS: 64
+  // rooms drawn and the rocket's flights). The remake's demo ticks as the
+  // game does, every `PASS_MS` (the operator, 2026-12-25; 64 ms before).
+  // tools/c64/tracedemo.py --vice measures both numbers.
 
 }; // ScreenLayout

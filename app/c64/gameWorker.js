@@ -86,6 +86,13 @@ var PASS_MS = 40;
 var ARCADE_MS = 40;
 // ★ the 6510 of a PAL Commodore 64: 985 248 cycles a second
 var CYCLES_PER_MS = 0.985248*1000;
+// ★ the room of the moon (25) takes two delays `$4260` more a pass (`$7F73`,
+// 23.3 ms each: about 84 ms a pass in the original). A plain pass there is
+// three screens — one a delay — and the three take `MOON_MS` together (the
+// operator, 2026-12-25: 100 ms as the ZX version; a tick each before, 120 ms)
+var MOON_ROOM = 25;
+var MOON_SCREENS = 3;
+var MOON_MS = 100;
 // ★ the bank of the VIC-II: `$C000`-`$FFFF`
 var BANK = 0xC000;
 var BANK_LENGTH = 0x4000;
@@ -290,6 +297,10 @@ function post(shot) {
   // step of a sequence with no delay stays as long as the original takes
   var logic = state.logic;
   var tick = logic.arcade && state.queue.length === 0 && !logic.end ? state.arcadeMs : state.passMs;
+  if (shot.tick) {
+    // a plain pass of the room of the moon
+    tick = shot.tick;
+  }
   state.holdMs = Math.max(tick, shot.ms);
   if (state.flight && state.flight.speed > 1 && state.flight.at < state.flight.keys.length) {
     // a test flight that goes faster is silent: the sound is placed by the
@@ -346,6 +357,12 @@ function pass() {
       // the game)
       if (state.queue.length === 0 || !shownLast()) {
         snapshot();
+      }
+      if (memory[0x1C] === MOON_ROOM && state.queue.length === MOON_SCREENS && !logic.arcade && !logic.end) {
+        // the moon: the pass's three screens share its time
+        state.queue.forEach(function(shot) {
+          shot.tick = MOON_MS/MOON_SCREENS;
+        });
       }
     }
   }

@@ -368,7 +368,7 @@ const demo = app.model;
 check(demo.id == 'GameModel' && demo.demo === true, 'the title\'s wait is over: the demo: '+demo.id);
 check(Math.abs(app.now-mainStart-ScreenLayout.TITLE_WAIT_MS) <= 40 && ScreenLayout.TITLE_WAIT_MS == 6950, 'the title waits '+ScreenLayout.TITLE_WAIT_MS+' ms: '+(app.now-mainStart));
 const demoInit = posted.find((m) => m.id == 'init');
-check(demoInit && demoInit.initData.demo === true && demoInit.initData.passMs == ScreenLayout.DEMO_MS && ScreenLayout.DEMO_MS == 80
+check(demoInit && demoInit.initData.demo === true && demoInit.initData.passMs == ScreenLayout.PASS_MS && ScreenLayout.PASS_MS == 60
       && Object.keys(demoInit.initData.data).sort().join() == 'cpc/game,cpc/panel,cpc/rooms,cpc/sprites', 'the demo\'s init message: '+(demoInit && Object.keys(demoInit.initData.data)));
 check(!posted.some((m) => m.id == 'controls'), 'the demo sends no controls');
 demo.drawModel = () => {};

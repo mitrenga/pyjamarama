@@ -148,7 +148,7 @@ export class GameModel extends AbstractModel {
     var seed = Number(Tool.devParam('devSeed', Date.now() & 0xFFFF)) & 0xFFFF;
     if (this.demo) {
       // ★ the demo's loop `$50E4` has a longer delay than the game's
-      this.app.startWorkerSession({headless: false, seed: seed, passMs: ScreenLayout.DEMO_MS, demo: true, data: files});
+      this.app.startWorkerSession({headless: false, seed: seed, passMs: ScreenLayout.PASS_MS, demo: true, data: files});
       return;
     }
     // ? `?devRoom=`: the room the game starts in (developer mode)

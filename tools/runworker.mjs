@@ -286,7 +286,10 @@ for (const name of RECORDS) {
             what+': '+label+' – zápisy zvuku v pořadí a do jeho délky');
       check((beeper.length > 0) === ((message.sounds || []).length > 0) && (beeper.length > 0) === (message.beeperT > 0),
             what+': '+label+' – zápisy právě se zvuky');
-      check(message.holdMs === Math.max(PASS_MS, message.beeperT/3500), what+': '+label+' stojí '+message.holdMs+' ms');
+      // ★ Měsíc (místnost 25): běžný průchod má tři obrazovky a ty se dělí
+      // o 100 ms (operátor 2026-12-25)
+      const tick = message.room === 25 && shots.length === 3 && !message.arcade && !message.end ? 100/3 : PASS_MS;
+      check(message.holdMs === Math.max(tick, message.beeperT/3500), what+': '+label+' stojí '+message.holdMs+' ms');
       check(Math.abs(message.clock-clock) < 1e-6, what+': '+label+' na hodinách '+message.clock+', čeká se '+clock);
       clock = message.clock+message.holdMs;
       return messages;

@@ -86,6 +86,13 @@ var PASS_MS = 40;
 // ★ a pass of the game within the game: 127 082 T = 36.31 ms on average
 // (tools/tracerules.py); ? the operator, 2026-12-14: the same tick everywhere for now
 var ARCADE_MS = 40;
+// ★ the room of the moon (25) takes two delays `$AC3C` more a pass (`$E6E7`,
+// 26 ms each: about 85 ms a pass in the original). A plain pass there is
+// three screens — one a delay — and the three take `MOON_MS` together (the
+// operator, 2026-12-25: 100 ms; a tick each before, 120 ms)
+var MOON_ROOM = 25;
+var MOON_SCREENS = 3;
+var MOON_MS = 100;
 // ★ the Z80 of the ZX Spectrum 48K: 3 500 000 T a second
 var T_PER_MS = 3500;
 // ★ the video memory of the ZX Spectrum: 6144 bytes of bitmap at `$4000`
@@ -303,6 +310,10 @@ function post(shot) {
   // ★ the sound holds the loop: ? a screen stays a tick, or as long as its
   // sound when that is longer
   var tick = state.logic.arcade && state.queue.length === 0 && !state.logic.end ? state.arcadeMs : state.passMs;
+  if (shot.tick) {
+    // a plain pass of the room of the moon
+    tick = shot.tick;
+  }
   state.holdMs = Math.max(tick, shot.beeperT/T_PER_MS);
   if (state.flight && state.flight.speed > 1 && state.flight.at < state.flight.keys.length) {
     // a test flight that goes faster is silent: the sound is placed by the
@@ -360,6 +371,12 @@ function pass() {
       // lost, every pass of the game within the game)
       if (state.queue.length === 0 || !shownLast()) {
         snapshot();
+      }
+      if (memory[0xE538] === MOON_ROOM && state.queue.length === MOON_SCREENS && !logic.arcade && !logic.end) {
+        // the moon: the pass's three screens share its time
+        state.queue.forEach(function(shot) {
+          shot.tick = MOON_MS/MOON_SCREENS;
+        });
       }
     }
   }
