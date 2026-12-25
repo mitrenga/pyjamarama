@@ -157,3 +157,15 @@ nového `GameModel`.
 | `demoEnd` | `session` | skript ukázkové hry skončil (★ originál jde na titulku `$B2C5`); worker se zastaví |
 | `gameOver` | `session`, `won`, `percent`, `steps` | po druhé klávese na obrazovkách konce (★ originál jde na titulku `$B2C5`): `won` = Wally je vzhůru (závěr), `percent` 0–100 a `steps` počet kroků, jak je originál spočítal (`$B210`); worker se zastaví |
 | `error` | `session`, `message` | `init` se nepovedl |
+
+? **Barvy Wallyho po bodech** (operátor 2026-12-25, `COLOURS: NO CLASH`):
+`initData.data['zx/colours']` je soubor editoru spritů svision
+(`data/zx/colours.json`); worker z něj dělá masky a `frame.wally` nese navíc
+`parts` – pro každou barvu `{pen, sprites}`: atribut pera (inkoust a BRIGHT)
+a 64 bajtů jeho dvou spritů jen s body té barvy. Kreslí se přes vrstvu
+Wallyho. Bez souboru je `parts` prázdné a Wally je celý žlutý.
+
+Ležící Wally (po ztrátě života, i když stoupá z obrazu) je sprite vrstvy
+(`frame.sprites`); jeho barvy po bodech nese `frame.spriteParts` – pole
+`{x, y, pen, sprite}` (32 bajtů jen s body té barvy, jeden sprite 16 × 16),
+nebo `null`. Zobrazení je klade přes sprity vrstvy.

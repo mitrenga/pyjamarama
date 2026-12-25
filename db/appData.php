@@ -24,6 +24,9 @@ class DataCommand {
   // - `zx/sound`   – bajty, ze kterých bere délky pulzů šum vložené hry
   //                  a které ostatní soubory nemají, a úvodní melodie
   //                  (tools/dumpsound.py)
+  // - `zx/colours` – barvy spritů po bodech pro COLOURS: NO CLASH (Wally),
+  //                  formát editoru spritů svision; upravuje ho /spriteEditor,
+  //                  tvar hlídá tools/mkcolours.mjs
   // - `c64/screen`, `c64/tape`, `c64/rooms`, `c64/sprites`, `c64/panel`,
   //   `c64/game`   – totéž pro verzi Commodore 64 (tools/c64/)
   // - `c64/sound`  – hudba úvodu verze C64: tabulka kmitočtů a tři seznamy
@@ -41,7 +44,7 @@ class DataCommand {
   // stahuje zvlášť (`dataFiles.data`).
   var $files = ['global'];
   var $platformFiles = [
-    'zx' => ['zx/screen', 'zx/tape', 'zx/loading', 'zx/rooms', 'zx/sprites', 'zx/panel', 'zx/game', 'zx/sound'],
+    'zx' => ['zx/screen', 'zx/tape', 'zx/loading', 'zx/rooms', 'zx/sprites', 'zx/panel', 'zx/game', 'zx/sound', 'zx/colours'],
     'c64' => ['c64/screen', 'c64/tape', 'c64/rooms', 'c64/sprites', 'c64/panel', 'c64/game', 'c64/sound'],
     'cpc' => ['cpc/screen', 'cpc/tape', 'cpc/rooms', 'cpc/sprites', 'cpc/panel', 'cpc/game', 'cpc/sound'],
   ];

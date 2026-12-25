@@ -151,6 +151,17 @@ export class GameAreaEntity extends ZXVideoRAMEntity {
         }
       }
     }
+    // ? the colours point by point of the sprites of the layer that have
+    // them (the lying Wally — data/zx/colours.json) over those
+    var spriteParts = data.spriteParts || [];
+    for (k = 0; k < spriteParts.length; k++) {
+      var points = [];
+      GameAreaEntity.spriteBytes(spriteParts[k].x, spriteParts[k].y, spriteParts[k].sprite, 0, 16, points);
+      this.videoRAM.setPen(spriteParts[k].pen);
+      for (i = 0; i < points.length; i++) {
+        this.videoRAM.pokeOffset(points[i].offset, points[i].bits, 'or');
+      }
+    }
     // ? Wally's silhouette: black behind him and a point round him
     var silhouette = wally ? GameAreaEntity.silhouette([{x: wally.x, y: wally.y, sprites: wally.sprites, from: 0, lines: 32}], true).filter(visible) : [];
     this.videoRAM.setPen(ScreenLayout.SILHOUETTE_ATTRIBUTE);
@@ -161,6 +172,17 @@ export class GameAreaEntity extends ZXVideoRAMEntity {
     this.videoRAM.setPen(ScreenLayout.WALLY_ATTRIBUTE);
     for (i = 0; i < layer.length; i++) {
       this.videoRAM.pokeOffset(layer[i].offset, layer[i].bits, 'or');
+    }
+    // ? and his colours point by point (data/zx/colours.json) over that
+    var parts = wally && wally.parts ? wally.parts : [];
+    for (k = 0; k < parts.length; k++) {
+      var own = [];
+      GameAreaEntity.spriteBytes(wally.x, wally.y, parts[k].sprites, 0, 32, own);
+      own = own.filter(visible);
+      this.videoRAM.setPen(parts[k].pen);
+      for (i = 0; i < own.length; i++) {
+        this.videoRAM.pokeOffset(own[i].offset, own[i].bits, 'or');
+      }
     }
     this.videoRAM.setPen(null);
     this.invalidate();

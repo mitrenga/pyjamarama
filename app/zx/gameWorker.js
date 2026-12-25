@@ -104,6 +104,7 @@ var ROOM_VARIABLES = [[0xF175, 0], [0xF167, 0], [0xF177, 0], [0xF176, 0], [0xE74
 // the data files the memory is filled with; the sound's come first (the
 // bytes of the noise the game itself does not use)
 var DATA_FILES = ['zx/sound', 'zx/rooms', 'zx/sprites', 'zx/panel', 'zx/game'];
+var COLOURS_FILE = 'zx/colours';
 
 var query = (typeof self !== 'undefined' && self.location) ? self.location.search : '';
 if (typeof importScripts === 'function') {
@@ -210,6 +211,7 @@ function snapshot() {
   var beeper = state.beeper;
   state.queue.push({screen: state.memory.slice(SCREEN, SCREEN+SCREEN_LENGTH),
                     wally: state.logic.wallyShown(), sprites: state.logic.layeredShown(),
+                    spriteParts: state.logic.layeredParts(),
                     // ★ room 29: the line the bars of the magnetic lock reach (`($F166)`)
                     lock: state.memory[0xE538] === 29 ? state.memory[0xF166] : null,
                     sounds: state.sounds,
@@ -282,6 +284,9 @@ function frame(shot) {
     // the sprites shown as a layer — the enemies and devices, Wally lying
     // and coming back — 36 bytes each (GameLogic.layeredShown), or null
     sprites: shot.sprites,
+    // ? the colours point by point of the sprites of that layer that have
+    // them (the lying Wally): {x, y, pen, sprite}, or null
+    spriteParts: shot.spriteParts,
     // ★ room 29: the bars of the magnetic lock are in the picture from the
     // line `$30` down to this one, not included (GameRules.lockE746); or null
     lock: shot.lock,
@@ -434,6 +439,10 @@ function newGame(initData) {
   state.border = 0;
   var data = initData.data || {};
   var logic = new GameRules(state.memory);
+  // ? the colours of the sprites point by point (the sprite editor's file)
+  if (data[COLOURS_FILE]) {
+    logic.loadColours(data[COLOURS_FILE]);
+  }
   DATA_FILES.forEach(function(key) {
     var file = data[key];
     if (!file || !file.segments) {

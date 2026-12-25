@@ -432,11 +432,107 @@ class GameLogic extends RoomRenderer {
   } // drawAEF8
 
   /**
+   * ? The colours of the sprites point by point (`data/zx/colours.json`,
+   * GameLogic.COLOUR_PENS): Wally's figures — his two sprites, one under
+   * the other, 16 x 32 — by GameLogic.WALLY_FIGURES. Kept as masks: for
+   * every figure and every attribute 64 bytes, as his two sprites are.
+   * @param {Object} file - The file: {colors, sprites}.
+   */
+  loadColours(file) {
+    var clips = file.sprites.wally.clips;
+    var result = {};
+    Object.keys(GameLogic.WALLY_FIGURES).forEach(function(name) {
+      var figures = GameLogic.WALLY_FIGURES[name];
+      var frames = clips[name] ? clips[name].sprites : [];
+      for (var f = 0; f < figures.length && f < frames.length; f++) {
+        var pens = {};
+        for (var y = 0; y < frames[f].length; y++) {
+          var row = frames[f][y];
+          for (var x = 0; x < row.length; x++) {
+            var pen = GameLogic.COLOUR_PENS[row[x]];
+            if (pen !== undefined) {
+              if (!pens[pen]) {
+                pens[pen] = new Uint8Array(64);
+              }
+              pens[pen][y*2+(x >> 3)] |= 0x80 >> (x & 7);
+            }
+          }
+        }
+        result[figures[f][0]+','+figures[f][1]] = Object.keys(pens).map(function(pen) {
+          return {pen: Number(pen), mask: pens[pen]};
+        });
+      }
+    });
+    this.wallyColours = result;
+    // ? and the lying Wally (GameLogic.LYING_FIGURES): two sprites side by
+    // side, 32 x 16 — for every sprite and every attribute 32 bytes
+    var lying = {};
+    var sprite = file.sprites.wallyLying;
+    Object.keys(GameLogic.LYING_FIGURES).forEach(function(name) {
+      var figures = GameLogic.LYING_FIGURES[name];
+      var frames = sprite && sprite.clips[name] ? sprite.clips[name].sprites : [];
+      for (var f = 0; f < figures.length && f < frames.length; f++) {
+        var pens = [{}, {}];
+        for (var y = 0; y < frames[f].length; y++) {
+          var row = frames[f][y];
+          for (var x = 0; x < row.length; x++) {
+            var pen = GameLogic.COLOUR_PENS[row[x]];
+            if (pen !== undefined) {
+              var half = pens[x >> 4];
+              if (!half[pen]) {
+                half[pen] = new Uint8Array(32);
+              }
+              half[pen][y*2+((x & 15) >> 3)] |= 0x80 >> (x & 7);
+            }
+          }
+        }
+        pens.forEach(function(half, n) {
+          lying[figures[f][n]] = Object.keys(half).map(function(pen) {
+            return {pen: Number(pen), mask: half[pen]};
+          });
+        });
+      }
+    });
+    this.lyingColours = lying;
+  } // loadColours
+
+  /**
+   * ? The colours point by point of the sprites of the layer that have
+   * them (the lying Wally — loadColours): for every such sprite in the
+   * picture and every colour the points of the sprite that have it.
+   * @returns {Object[]|null} {x, y, pen, sprite} — 32 bytes, as the sprite
+   *          is; null when there are none.
+   */
+  layeredParts() {
+    var colours = this.lyingColours;
+    if (!colours || this.layered.size === 0) {
+      return null;
+    }
+    var memory = this.memory;
+    var result = [];
+    this.layered.forEach(function(colour, key) {
+      var sprite = Math.floor(key/0x1000000);
+      // Wally's own figures only: a colour given (GameLogic#lying)
+      if (colour === null || !colours[sprite]) {
+        return;
+      }
+      colours[sprite].forEach(function(part) {
+        var own = new Uint8Array(32);
+        for (var i = 0; i < 32; i++) {
+          own[i] = memory[0x91EB+sprite*32+i] & part.mask[i];
+        }
+        result.push({x: key & 0xFF, y: (key >> 8) & 0xFFFF, pen: part.pen, sprite: own});
+      });
+    });
+    return result.length > 0 ? result : null;
+  } // layeredParts
+
+  /**
    * Wally as he is in the video memory right now, for a display that shows
    * him as a layer of his own (ZADANI chap. 10/3): where he is, the 64
    * bytes of his two sprites (`$91EB`) and the 15 attributes the original
    * keeps from under him (`$AE2B`).
-   * @returns {Object|null} {x, y, sprites, attributes, hidden}, or null
+   * @returns {Object|null} {x, y, sprites, attributes, parts, hidden}, or null
    *          when he is not drawn; `hidden` (when there is any) the cells
    *          something was printed over him in.
    */
@@ -450,6 +546,16 @@ class GameLogic extends RoomRenderer {
     sprites.set(memory.subarray(0x91EB+shown.top*32, 0x91EB+shown.top*32+32), 0);
     sprites.set(memory.subarray(0x91EB+shown.bottom*32, 0x91EB+shown.bottom*32+32), 32);
     var wally = {x: shown.x, y: shown.y, sprites: sprites, attributes: memory.slice(0xAE2B, 0xAE2B+15)};
+    // ? his colours point by point (the operator, 2026-12-25; loadColours):
+    // for every colour the points of his two sprites that have it
+    var colours = (this.wallyColours || {})[shown.top+','+shown.bottom] || [];
+    wally.parts = colours.map(function(colour) {
+      var own = new Uint8Array(64);
+      for (var i = 0; i < 64; i++) {
+        own[i] = sprites[i] & colour.mask[i];
+      }
+      return {pen: colour.pen, sprites: own};
+    });
     // ? the cells printed over him since (the balloon of room 0): he is
     // not in them any more — row * 32 + column
     if (this.covered && this.covered.size > 0) {
@@ -1376,6 +1482,47 @@ class GameLogic extends RoomRenderer {
   } // passB33F
 
 } // GameLogic
+
+/**
+ * ? Wally's colours point by point (COLOURS: NO CLASH; the operator,
+ * 2026-12-25) are data: `data/zx/colours.json`, in the format of svision's
+ * sprite editor (`/spriteEditor`) — his figures as rows of characters of
+ * its palette. Here the characters of that palette and the attribute each
+ * of them is: the ink and BRIGHT. tools/mkcolours.mjs holds the palette
+ * and the shape of the figures.
+ */
+GameLogic.COLOUR_PENS = {
+  'k': 0x00, 'b': 0x01, 'r': 0x02, 'm': 0x03, 'g': 0x04, 'c': 0x05, 'y': 0x06, 'w': 0x07,
+  'B': 0x41, 'R': 0x42, 'M': 0x43, 'G': 0x44, 'C': 0x45, 'Y': 0x46, 'W': 0x47
+};
+
+/**
+ * ★ Wally's figures: the two sprites of the set `$91EB` he is drawn with
+ * (GameLogic#figure), the upper and the lower — the clips of the file of
+ * his colours and the figures in them. Walking is the frames 0 to `$0E`
+ * (left) and `$10` to `$1E` (right), the jump `$20` higher; a head with the
+ * eyes shut comes over the same lower sprite. They are the pairs the
+ * original draws in its records (tools/mkcolours.mjs --seen).
+ */
+GameLogic.WALLY_FIGURES = {
+  left: [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11], [12, 13], [14, 15]],
+  right: [[16, 17], [18, 19], [20, 21], [22, 23], [24, 25], [26, 27], [28, 29], [30, 31]],
+  jumpLeft: [[32, 33], [34, 35], [36, 37], [38, 39], [40, 41], [42, 43], [44, 45], [46, 47]],
+  jumpRight: [[48, 49], [50, 51], [52, 53], [54, 55], [56, 57], [58, 59], [60, 61], [62, 63]],
+  eyesShutLeft: [[64, 3], [66, 5], [68, 7], [70, 9], [72, 11], [74, 13]],
+  eyesShutRight: [[65, 19], [67, 21], [69, 23], [71, 25], [73, 27], [75, 29]],
+  other: [[155, 156], [157, 158]]
+};
+
+/**
+ * ★ The lying Wally (GameLogic#lying — after a life is lost, and rising out
+ * of the picture): the two sprites of the set `$91EB` side by side, 32 x 16,
+ * the left one and the right one — the sprite `wallyLying` of the file of
+ * the colours, its clips and the figures in them. He lies one way only.
+ */
+GameLogic.LYING_FIGURES = {
+  lying: [[0x4D, 0x4E]]
+};
 
 /**
  * ? The own colours of the enemies and the devices of the rooms for

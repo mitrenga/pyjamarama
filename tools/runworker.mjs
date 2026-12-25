@@ -70,7 +70,8 @@ function check(ok, what) {
 const json = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 const bytes = (text) => Uint8Array.from(Buffer.from(text, 'base64'));
 const DATA = {'zx/sound': json('data/zx/sound.json'), 'zx/rooms': json('data/zx/rooms.json'), 'zx/sprites': json('data/zx/sprites.json'),
-              'zx/panel': json('data/zx/panel.json'), 'zx/game': json('data/zx/game.json')};
+              'zx/panel': json('data/zx/panel.json'), 'zx/game': json('data/zx/game.json'),
+              'zx/colours': json('data/zx/colours.json')};
 const INDEX = json('build/rules/index.json');
 // M5: celá dohraná hra od startu originálu (`tools/mkfullgame.py`,
 // `tools/traceentities.py`) – worker ji přehraje jako záznamy M4
@@ -170,6 +171,22 @@ check(first.lives === 3 && first.energy === 32, 'init: tři životy a plná skle
 check(same(first.screen, bytes(START.start.screen)), 'init: videopaměť startu hry jako originál');
 check(first.wally && first.wally.x === 0x58 && first.wally.y === 0x98, 'init: Wally na $58, $98');
 check(first.wally && first.wally.sprites.length === 64 && first.wally.attributes.length === 15, 'init: data vrstvy Wallyho');
+// barvy po bodech (data/zx/colours.json): každý bod Wallyho má právě jednu barvu
+{
+  const parts = first.wally ? first.wally.parts || [] : [];
+  let both = 0, all = true;
+  for (let i = 0; i < 64; i++) {
+    let own = 0;
+    for (const part of parts) { both += own & part.sprites[i] ? 1 : 0; own |= part.sprites[i]; }
+    all = all && own === first.wally.sprites[i];
+  }
+  check(parts.length >= 1 && both === 0 && all, 'init: barvy Wallyho po bodech – '+parts.length+' barev, každý jeho bod má právě jednu');
+  const bare = newWorker();
+  bare.send({id: 'init', session: 8, initData: {headless: true, seed: 1234, data: Object.assign({}, DATA, {'zx/colours': null})}});
+  const frame = bare.take().find((m) => m.id === 'frame');
+  check(frame && frame.wally && frame.wally.parts.length === 0 && String(frame.wally.sprites) === String(first.wally.sprites) && same(frame.screen, first.screen),
+        'init bez souboru barev: žádné barvy po bodech, obraz i vrstva tytéž');
+}
 
 await sleep(120);
 check(w.take().length === 0, 'headless: worker sám netiká');
