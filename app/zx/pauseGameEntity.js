@@ -113,7 +113,7 @@ export class PauseGameEntity extends AbstractEntity {
         
       case 'changeSoundsState':
         this.app.muted.sounds = !this.app.muted.sounds;
-        this.sendEvent(0, 0, {id: 'muteAudioBus', bus: 'game', muted: this.app.muted.sounds});
+        this.sendEvent(0, 0, {id: 'muteAudioBus', bus: 'sounds', muted: this.app.muted.sounds});
         this.sendEvent(1, 0, {id: 'refreshMenu'});
         return true;
 

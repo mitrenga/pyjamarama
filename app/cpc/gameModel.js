@@ -41,10 +41,13 @@ export class GameModel extends AbstractModel {
     super(app);
     this.id = 'GameModel';
     this.demo = !!demo;
+    // the demo: the tune the title has left playing (audioManager.js takeTune)
+    this.kept = this.demo && app.audioManager.takeTune();
+    // the tune goes on with the model that comes next: the bus stays open
+    this.carry = false;
 
     this.gameOver = false;
-    // the demo plays the title's tune on, a game the firmware's sounds (initData)
-    this.tune = false;
+    // a game plays the firmware's sounds (initData)
     this.sound = false;
     // ★ the three inputs of the original
     this.controlsState = {left: false, right: false, jump: false};
@@ -121,10 +124,13 @@ export class GameModel extends AbstractModel {
       return;
     }
     if (this.demo) {
-      // ★ the title's tune plays on through the demo (audioManager.js)
-      this.app.audioManager.openTune(true);
+      // ★ the title's tune plays on through the demo: the title has left
+      // its bus open and the prepared script goes round by itself
+      // (audioManager.js)
       this.sendEvent(0, {id: 'openAudioBus', bus: 'sounds', options: {muted: this.app.muted.sounds}});
-      this.tune = true;
+      if (!this.kept) {
+        this.sendEvent(0, {id: 'playSound', bus: 'sounds', sound: 'titleTune', options: {repeat: true}});
+      }
       // the worker gets what the game runs over, not the tune
       var data = {};
       Object.keys(files).forEach((key) => {
@@ -169,7 +175,9 @@ export class GameModel extends AbstractModel {
   shutdown() {
     super.shutdown();
     this.sendWorkerMessage({id: 'reset'});
-    this.sendEvent(0, {id: 'closeAllAudioBuses'});
+    if (!this.carry) {
+      this.sendEvent(0, {id: 'closeAllAudioBuses'});
+    }
   } // shutdown
 
   /**
@@ -401,6 +409,7 @@ export class GameModel extends AbstractModel {
       case 'demoEnd':
         // ★ `$FD` of the script: the title again, the tune plays on
         if (this.demo && this.app.model === this) {
+          this.carry = true;
           this.app.audioManager.carryTune();
           this.app.setModel('DemoTitleModel');
         }
@@ -648,9 +657,6 @@ export class GameModel extends AbstractModel {
     // R-045: counted before the needDraw branch; R-037: the loop draws only
     // when no worker message has drawn since its last pass
     this.updateFps(timestamp);
-    if (this.demo && this.tune) {
-      this.app.audioManager.playTune(timestamp);
-    }
     // ★ the firmware plays the game's sounds by the model's time; in the
     // pause it stands with the worker
     if (this.sound && !this.desktopEntity.modalEntity) {

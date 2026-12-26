@@ -103,7 +103,8 @@ await shot('06-menu-after-tape');
 // START GAME: titulka s hudbou, po ní ukázková hra, po ukázce zase titulka
 await key('Enter', 2500);
 await shot('07-title');
-const chip = () => page.evaluate(() => { const a = window.app && window.app.audioManager; const s = a && a.tuneState; return s ? {frame: s.frame, count: s.count, rounds: a.tuneRounds()} : null; });
+// the tune is a prepared script of the bus `sounds`: is it made, and is the bus open?
+const chip = () => page.evaluate(() => { const a = window.app && window.app.audioManager; const s = a && a.scripts && a.scripts.titleTune; return a ? {frames: s ? s.script.length : 0, ms: s ? s.ms : 0, bus: 'sounds' in a.buses} : null; });
 console.log('hudba po 2,5 s:', JSON.stringify(await chip()));
 await page.waitForTimeout(5500);
 for (const t of [1, 4, 8, 14, 22, 32, 45, 60, 75, 90]) {

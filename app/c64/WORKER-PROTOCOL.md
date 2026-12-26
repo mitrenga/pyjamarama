@@ -106,7 +106,8 @@ a jdou za sebou – kde v průchodu je dělá originál, převod nepočítá.
 `frame.clock` je místo snímku na hodinách hry v ms (součet `holdMs`
 předchozích snímků, opožděný časovač je posune): model podle nich dává
 zápisy modelu SID 6581 svision (`audioManager.js` `hearFrame`, sběrnice
-`game`). ★ Hlasitost čipu hra nezapisuje – hraje do stavu, který nechala
+`game`) – ? jako připravený zvuk: zápisy efektů snímku se udělají jednou
+a drží pod jménem efektů (`frameSound`, od 2026-12-26). ★ Hlasitost čipu hra nezapisuje – hraje do stavu, který nechala
 hudba úvodu (`$0A6F`); ten dodá `audioManager.js` s prvním snímkem hry.
 
 ## Číslo relace

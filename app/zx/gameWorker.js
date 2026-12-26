@@ -67,8 +67,10 @@
  * tools/matchsound.mjs holds every write against the original) and a frame
  * carries those made since the last screen (`beeper`, `beeperT`), one
  * sound after another, with the place of the frame on the game's clock
- * (`clock`, in ms): the model hands them to svision's beeper, which keeps
- * their spacing whatever the timers do.
+ * (`clock`, in ms). ? What is heard is a prepared sound (the operator,
+ * 2026-12-26): the frame names the sounds (`sounds`), the audio manager
+ * makes a list of pulses of their writes once and keeps it, and the model
+ * starts it (audioManager.js frameSound, gameModel.js hearFrame).
  *
  * ★ **The original's sound holds its loop**: the game stands while a
  * sound lasts. ? In the remake a sound that fits into a tick changes

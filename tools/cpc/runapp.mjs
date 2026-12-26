@@ -362,6 +362,11 @@ audio.titleTune = new TitleTune(tuneData);
 const tuneFrames = [];
 const realWriteChip = audio.writeChip;
 audio.writeChip = (bus, batch) => tuneFrames.push([bus, batch]);
+// what the models start on a bus (to the end of the run), and the buses that are open
+const plays = [];
+const realOpenBus = audio.openBus;
+audio.playSound = (bus, sound, options) => plays.push([bus, sound, options]);
+audio.openBus = (bus) => { audio.buses[bus] = {closeBus: () => true, continueBus: () => {}, stopBus: () => {}, pauseBus: () => {}, muteBus: () => {}, getState: () => 'running', busIsReady: () => true, error: false}; audio.audioDataCache[bus] = {}; };
 posted.length = 0;
 app.model.handleEvent({id: 'startGame'});
 const main = app.model;
@@ -373,19 +378,23 @@ check(main.screenEntity.id == 'CPCVideoRAMEntity' && main.screenEntity.hide === 
       && main.screenEntity.videoRAM.pens.join() == mainWanted.inks.join() && main.screenEntity.videoRAM.mode == 0, 'the title is the composer\'s');
 const mainStart = app.now;
 for (let t = 0; t < 1000; t += 20) { app.now += 20; main.loopModel(app.now); }
-const wantedTune = new TitleTune(tuneData).script(tuneFrames.length);
-check(tuneFrames.length >= 99 && tuneFrames.length <= 102 && tuneFrames.every((f, i) => f[0] == 'sounds' && f[1].frame === i),
-      'the tune: a frame a hundredth, a second of it: '+tuneFrames.length);
-check(tuneFrames.every((f, i) => JSON.stringify(f[1].writes) == JSON.stringify(wantedTune[i])),
-      'the tune\'s frames are the player\'s');
-check(tuneFrames.reduce((n, f) => n+f[1].writes.length, 0) > 100, 'the tune writes to the chip');
-check(audio.tuneRounds() == 0 && Math.abs(audio.tuneRoundMs()-35144) < 2 && TitleTune.ROUND_FRAMES == 3520 && TitleTune.FRAME_US == 9984,
-      'the tune\'s round: '+audio.tuneRoundMs()+' ms');
-// a hidden tab: the loop stands for five seconds, the tune goes on from where it is
-app.now += 5000; main.cancelEvent('titleWaitEnd'); main.sendEvent(ScreenLayout.TITLE_WAIT_MS-6000, {id: 'titleWaitEnd'});
-const beforeGap = tuneFrames.length;
-main.loopModel(app.now);
-check(tuneFrames.length == beforeGap+1 && tuneFrames[beforeGap][1].frame === beforeGap, 'after a gap of the loop one frame, nothing caught up');
+// ? the tune is a prepared script of the chip, made once and played over and over
+check(tuneFrames.length == 0, 'the title feeds the chip nothing by itself: '+tuneFrames.length);
+check(JSON.stringify(plays) == JSON.stringify([['sounds', 'titleTune', {repeat: true}]]), 'the title starts the prepared tune, repeated: '+JSON.stringify(plays));
+const roundScript = audio.tuneScript('titleTune');
+const wantedTune = new TitleTune(tuneData).script(2*TitleTune.ROUND_FRAMES);
+check(roundScript && roundScript.script.length == TitleTune.ROUND_FRAMES && audio.tuneScript('titleTune') === roundScript && audio.audioData('sounds', 'titleTune', false) === roundScript,
+      'the tune\'s round is made once: '+(roundScript && roundScript.script.length)+' frames');
+check(roundScript.script.every((frame, i) => JSON.stringify(frame) == JSON.stringify(wantedTune[i])), 'the round\'s frames are the player\'s under the firmware');
+check(roundScript.script.reduce((n, frame) => n+frame.length, 0) > 20000, 'the tune writes to the chip');
+// ★ the second round writes what the first does, but for the way its first hundredth gets the chip to the same bytes
+const chipAfter = (frames, chip) => { frames.forEach((frame) => frame.forEach((w) => { chip[w[1]] = w[2]; })); return chip; };
+const roundEnd = chipAfter(roundScript.script, new Array(14).fill(0));
+check(wantedTune.slice(TitleTune.ROUND_FRAMES+1).every((frame, i) => JSON.stringify(frame) == JSON.stringify(roundScript.script[i+1]))
+      && chipAfter([roundScript.script[0]], roundEnd.slice()).join() == chipAfter([wantedTune[TitleTune.ROUND_FRAMES]], roundEnd.slice()).join(),
+      'the round played again is the original\'s second round');
+check(Math.abs(audio.tuneMs('titleTune')-35144) < 2 && TitleTune.ROUND_FRAMES == 3520 && TitleTune.FRAME_US == 9984,
+      'the tune\'s round: '+audio.tuneMs('titleTune')+' ms');
 while (app.model === main && app.now-mainStart < 20000) { app.now += 20; main.loopModel(app.now); }
 const demo = app.model;
 check(demo.id == 'GameModel' && demo.demo === true, 'the title\'s wait is over: the demo: '+demo.id);
@@ -395,38 +404,34 @@ check(demoInit && demoInit.initData.demo === true && demoInit.initData.passMs ==
       && Object.keys(demoInit.initData.data).sort().join() == 'cpc/game,cpc/panel,cpc/rooms,cpc/sprites', 'the demo\'s init message: '+(demoInit && Object.keys(demoInit.initData.data)));
 check(!posted.some((m) => m.id == 'controls'), 'the demo sends no controls');
 demo.drawModel = () => {};
-const played = audio.tuneState.count, sent = tuneFrames.length;
-app.now += 20; demo.loopModel(app.now);
-const carried = tuneFrames[sent] && tuneFrames[sent][1].writes;
-check(audio.tuneState.count >= played && audio.tuneState.count <= played+2 && carried && carried.length >= 8 && carried.every((w) => w[0] == 0)
-      && carried[0][1] == 7 && [8, 9, 10].includes(carried[carried.length-1][1]),
-      'the demo takes the tune over: the chip\'s registers first, the mixer ahead, the volumes last: '+JSON.stringify(carried));
+check(plays.length == 1 && ('sounds' in audio.buses) && audio.tuneCarried === false && demo.kept === true, 'the demo takes the tune over: the bus stays open, nothing is started again');
 for (let t = 0; t < 1000; t += 20) { app.now += 20; demo.loopModel(app.now); }
-check(audio.tuneState.count >= played+99 && audio.tuneState.count <= played+103, 'the tune plays on through the demo: '+(audio.tuneState.count-played));
+check(plays.length == 1 && tuneFrames.length == 0, 'the tune plays on through the demo by itself');
 const heardBefore = tuneFrames.length;
 let demoDrawn = 0; demo.drawModel = () => { demoDrawn++; };
 app.worker.onmessage({data: {id: 'frame', session: app.workerSession, pass: 0, video: new Uint8Array(0x4000), mode: 0, inks: new Array(16).fill(0), border: 0, room: 1, demo: true, holdMs: 80}});
 check(tuneFrames.length == heardBefore && demoDrawn == 1, 'a frame of the demo is drawn and makes no sound of its own');
 posted.length = 0;
 demo.handleEvent({id: 'keyPress', key: 'Escape'});
-check(app.model.id == 'MenuModel', 'the demo: Escape goes back to the menu');
+check(app.model.id == 'MenuModel' && !('sounds' in audio.buses), 'the demo: Escape goes back to the menu, the tune\'s bus is closed');
 // the demo's end: the title again, the tune plays on; its wait ends in the demo again
 app.model.handleEvent({id: 'startGame'});
 app.model.handleEvent({id: 'titleWaitEnd'});
-check(app.model.id == 'GameModel' && app.model.demo === true && audio.tuneState.count == 0, 'START GAME again: the tune from its start');
+check(app.model.id == 'GameModel' && app.model.demo === true && plays.length == 2 && plays[1][1] == 'titleTune', 'START GAME again: the tune from its start');
 app.model.drawModel = () => {};
 for (let t = 0; t < 200; t += 20) { app.now += 20; app.model.loopModel(app.now); }
-const atEnd = audio.tuneState.count;
 app.worker.onmessage({data: {id: 'demoEnd', session: app.workerSession}});
 check(app.model.id == 'MainModel' && app.model.carried === true && app.model.tape === false, 'the demo\'s end: the title again: '+app.model.id);
 app.now += 20; app.model.loopModel(app.now);
-check(audio.tuneState.count >= atEnd && audio.tuneState.count <= atEnd+2, 'the title after the demo goes on with the tune');
+check(plays.length == 2 && ('sounds' in audio.buses) && app.model.kept === true, 'the title after the demo goes on with the tune');
 app.model.handleEvent({id: 'titleWaitEnd'});
 check(app.model.id == 'GameModel' && app.model.demo === true, 'and its wait ends in the demo again');
-// a key in the demo starts the game
+// a key in the demo starts the game, and the tune's bus is closed
 posted.length = 0;
+audio.openBus = realOpenBus;
 app.model.handleEvent({id: 'keyPress', key: 'x'});
 check(app.model.id == 'GameModel' && app.model.demo === false && posted.some((m) => m.id == 'init' && !m.initData.demo), 'a key in the demo -> the game');
+check(!('sounds' in audio.buses) && plays.length == 2, 'a key in the demo: the tune is over');
 app.model.handleEvent({id: 'keyPress', key: 'Escape'});
 app.model.desktopEntity.modalEntity.handleEvent({id: 'exitGame'});
 app.model.handleEvent({id: 'MenuModel'});
@@ -453,10 +458,15 @@ check(drawn == 1 && game.needDraw === false, 'the frame draws and clears needDra
 check(area.videoRAM.memory === video && area.videoRAM.mode == 0 && area.videoRAM.pens.join() == inks.join(), 'video memory, mode and pens out of the frame');
 check(area.videoRAM.penAt(0, 0) == 3 && area.videoRAM.penAt(1, 0) == 0 && area.videoRAM.penAt(2, 0) == 4 && area.videoRAM.penAt(1, 1) == 9, 'pixels of mode 0: '+[area.videoRAM.penAt(0, 0), area.videoRAM.penAt(1, 0), area.videoRAM.penAt(2, 0), area.videoRAM.penAt(1, 1)]);
 check(game.borderEntity.bkColor == CPCColor.color(5), 'border mauve (5): '+game.borderEntity.bkColor);
-// CPC-M6: the game's sound — the firmware's model on the bus `game`, fed by the worker's screens
+// CPC-M6: the game's sound on the bus `game` — ? prepared sounds of the firmware's model, started by
+// the worker's screens and mixed into the chip's stream: the chip's registers a hundredth after
+// another are what the firmware itself, given the same blocks, leaves in them
+const chipAfter14 = (registers, writes) => { writes.forEach((w) => { registers[w[w.length-2]] = w[w.length-1]; }); return registers.join(); };
+const streamChip = new Array(14).fill(-1), firmwareChip = Array.from(AudioManager.settled(new TitleTune(tuneData)));
+const sameChip = (from) => gameFrames.slice(from).every((f, i) => chipAfter14(streamChip, f[1].writes) == chipAfter14(firmwareChip, wantedGame[from+i]));
 const gameFrames = [];
 audio.writeChip = (bus, batch) => gameFrames.push([bus, batch]);
-check(game.sound === true && audio.gameState && audio.gameState.sound.ticker === false, 'the game opens the firmware\'s sound, no tune');
+check(game.sound === true && audio.gameState && audio.gameState.active.join() == ',,' && Object.keys(audio.blocks).length == 0, 'the game opens its sound: nothing plays, nothing prepared yet');
 const soundStart = app.now;
 for (let t = 0; t < 200; t += 20) { app.now += 20; game.loopModel(app.now); }
 const quiet = gameFrames.length;
@@ -477,8 +487,13 @@ for (let n = 0; n < gameFrames.length; n++) {
   if (n == second) { firmware.queueBlock(0xA858, finaleBlock); firmware.queueBlock(0xA810, soundBlock); }
   wantedGame.push(firmware.frame().map((w) => [0, w[0], w[1]]));
 }
-check(gameFrames.every((f, i) => JSON.stringify(f[1].writes) == JSON.stringify(wantedGame[i])), 'the game\'s frames are the firmware\'s');
-check(gameFrames[0][1].writes.length == 15 && gameFrames.slice(1, quiet).every((f) => f[1].writes.length == 0), 'the game starts with the three rests of the title\'s key');
+check(sameChip(0), 'the game\'s frames leave the chip as the firmware does');
+check(JSON.stringify(gameFrames[0][1].writes) == '[[0,7,63],[0,8,0],[0,9,0],[0,10,0]]' && gameFrames.slice(1, quiet).every((f) => f[1].writes.length == 0), 'the game starts with the chip as the three rests of the title\'s key leave it: '+JSON.stringify(gameFrames[0][1].writes));
+const preparedNames = Object.keys(audio.blocks), preparedSound = audio.blockSound(0xA810, soundBlock);
+check(preparedNames.length == 2 && preparedNames.join() == 'a810:810404c201000f0000,a858:810d0a3c00000f0000' && audio.blocks[preparedNames[0]] === preparedSound
+      && preparedSound.channels.join() == '0' && preparedSound.mask == 0x09 && preparedSound.frames.length > 5
+      && preparedSound.immediate.concat(preparedSound.frames.flat()).every((w) => [0, 1, 6, 7, 8, 11, 12, 13].includes(w[0])),
+      'the sounds are prepared once, by their block: the writes of its channel: '+preparedNames.join());
 check(gameFrames[quiet][1].writes.length >= 5 && gameFrames[second][1].writes.length >= 10
       && gameFrames.slice(quiet).reduce((n, f) => n+f[1].writes.length, 0) > 30, 'a sound of a screen starts with the next hundredth and the firmware plays it on');
 // two screens that come between two loops keep their distance on the game's clock
@@ -495,8 +510,34 @@ for (let n = burst; n < gameFrames.length; n++) {
   if (n == burst+6) { firmware.queueBlock(0xA810, soundBlock); }
   wantedGame.push(firmware.frame().map((w) => [0, w[0], w[1]]));
 }
-check(audio.gameState.heard.length == 0 && gameFrames.slice(burst).every((f, i) => JSON.stringify(f[1].writes) == JSON.stringify(wantedGame[burst+i])),
-      'screens 27 ms apart on the game\'s clock: their sounds three hundredths apart');
+check(audio.gameState.heard.length == 0 && sameChip(burst) && Object.keys(audio.blocks).length == 2,
+      'screens 27 ms apart on the game\'s clock: their sounds three hundredths apart, out of what is prepared');
+// sounds of three channels at once and a sound flushed by the next of its screen: a made-up game against the firmware
+{
+  const blocksOfGame = [[0xA7F5, [0x81, 1, 1, 0, 0, 0, 15, 0, 0]], [0xA7FE, [0x82, 2, 0, 0, 0, 6, 15, 0, 0]], [0xA807, [0x84, 3, 2, 0, 0, 0, 3, 0, 0]],
+                        [0xA810, soundBlock], [0xA819, [0x82, 5, 3, 0, 0, 0, 15, 0, 0]], [0xA822, [0x84, 6, 0, 0xDC, 0, 0x14, 15, 0, 0]],
+                        [0xA82B, [0x81, 7, 0, 0xC8, 0, 3, 0, 0, 0]], [0xA834, [0x81, 8, 5, 0x78, 0, 5, 6, 0, 0]], [0xA83D, [0x84, 9, 0, 0x78, 0, 5, 15, 0, 0]],
+                        [0xA846, [0x82, 10, 7, 0x3C, 0, 0, 15, 0, 0]], [0xA84F, [0x82, 11, 8, 0x3C, 0, 0, 8, 0, 0]], [0xA858, finaleBlock]];
+  let seed = 20261226;
+  const draw = (n) => { seed = (Math.imul(seed, 1103515245)+12345) >>> 0; return (seed >>> 8) % n; };
+  const state = audio.gameState, live = new TitleTune(tuneData);
+  const liveChip = Array.from(AudioManager.settled(live)), mixChip = new Array(14).fill(-1);
+  state.frame = 0; state.fresh = true; state.active = [null, null, null]; state.heard = []; state.base = null; state.anchor = false;
+  let differ = 0, hundredths = 0;
+  const wrote = [];
+  audio.writeChip = (bus, batch) => wrote.push(batch.writes);
+  for (let n = 0; n < 6000; n++) {
+    const sounds = [];
+    if (draw(25) == 0) { for (let k = 1+draw(3); k > 0; k--) { const b = blocksOfGame[draw(12)]; sounds.push(b[0] == 0xA858 ? [b[0], [0x81, 13, 10, draw(256), draw(3), 0, 15, 0, 0]] : b); } }
+    if (sounds.length) { audio.hearFrame({sounds: sounds}); sounds.forEach((b) => live.queueBlock(b[0], b[1])); }
+    wrote.length = 0;
+    state.anchor = 0; state.anchorFrame = state.frame; state.last = 0;
+    audio.playGame(0);
+    hundredths += wrote.length;
+    if (wrote.length != 1 || chipAfter14(mixChip, wrote[0]) != chipAfter14(liveChip, live.frame())) { differ++; }
+  }
+  check(differ == 0 && hundredths == 6000 && Object.keys(audio.blocks).length > 20, 'a made-up game of 6 000 hundredths: the prepared sounds mixed leave the chip as the firmware does: '+differ+' differ, '+Object.keys(audio.blocks).length+' sounds prepared');
+}
 check(Math.abs(gameFrames.length-(app.now-soundStart)/9.984) <= 2, 'the firmware goes by the model\'s time: '+gameFrames.length+' frames in '+(app.now-soundStart)+' ms');
 audio.writeChip = realWriteChip;
 // a frame of another session does not reach the model
@@ -634,14 +675,13 @@ check(seen.loadingAt > 0 && seen.titleAt < 0, 'LOAD TAPE: the loading screen; th
 // TapeTitleModel) — the tune once round, then the menu
 const tapeTitle = app.model;
 check(tapeTitle.id == 'MainModel' && tapeTitle.tape === true && t < 120000, 'LOAD TAPE: the title at the end: '+tapeTitle.id+' at '+t);
-const tapeTune = [];
-audio.writeChip = (bus, batch) => tapeTune.push([bus, batch]);
+const tapeTune = plays[plays.length-1];
 const tapeTitleStart = app.now;
 while (app.model === tapeTitle && app.now-tapeTitleStart < 45000) { app.now += 20; tapeTitle.loopModel(app.now); }
 check(app.model.id == 'MenuModel' && app.model.menuItems[app.model.menuOptions.selection].event.id == 'startTapeLoading',
       'LOAD TAPE: back to the menu on its item when the tune has gone round: '+app.model.id);
-check(Math.abs(app.now-tapeTitleStart-audio.tuneRoundMs()) <= 60 && tapeTune.length >= 3520 && tapeTune.length <= 3523,
-      'LOAD TAPE: the tune once round, '+tapeTune.length+' frames in '+(app.now-tapeTitleStart)+' ms');
+check(Math.abs(app.now-tapeTitleStart-audio.tuneMs('titleTune')-500) <= 60 && JSON.stringify(tapeTune) == JSON.stringify(['sounds', 'titleTune', {repeat: false}]),
+      'LOAD TAPE: the prepared tune once round, not repeated: '+JSON.stringify(tapeTune)+' in '+(app.now-tapeTitleStart)+' ms');
 // a key on that title goes back to the menu, not into a game
 app.setModel('TapeTitleModel');
 app.now += 20; app.model.loopModel(app.now);

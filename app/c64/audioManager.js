@@ -20,27 +20,34 @@ const { TitleTune } = await import('./titleTune.js?ver='+window.srcVersion);
  * is six or seven writes of one voice made by the main loop, and the chip
  * plays it on by itself. Every frame of the worker carries the writes made
  * since the last one (`sid`: `[cycle, register, byte]`, held against the
- * original by tools/c64/matchsound.mjs) and {@link AudioManager#hearFrame}
- * hands them over, placed in cycles of the 6510 from the frame's place on
- * the game's clock. ★ The game never writes the chip's volume: it plays
- * into what the title's tune left (`$0A6F`: volume 15), ? so the first
- * frame of a game is given those writes and every frame with a sound the
- * volume again (a frame lost while the worklet starts must not leave the
- * chip mute).
+ * original by tools/c64/matchsound.mjs). ? What goes to the chip is **a
+ * prepared sound** (the operator, 2026-12-26, as Three Weeks in Paradise):
+ * {@link AudioManager#frameSound} makes the stream's writes of a frame's
+ * effects once and keeps them under the effects' name, and
+ * {@link AudioManager#hearFrame} mixes them into the chip's stream, placed
+ * in cycles of the 6510 from the frame's place on the game's clock — the
+ * effects play in three voices at once, a script of its own would cut the
+ * others. ★ The game never writes the chip's volume: it plays into what
+ * the title's tune left (`$0A6F`: volume 15), ? so the first frame of a
+ * game is given those writes and every prepared sound starts with the
+ * volume (a frame lost while the worklet starts must not leave the chip
+ * mute).
  *
  * **`sounds`** is the original's title tune as its player `$0AB4` writes it
- * (titleTune.js), a frame of the chip's stream an interrupt:
+ * (titleTune.js), a frame of the chip's stream an interrupt — **prepared
+ * scripts of the chip** (the operator, 2026-12-26, as Three Weeks in
+ * Paradise), each made once and kept ({@link AudioManager#tuneScript}):
  *
- * - **the title and the demo** (mainModel.js, gameModel.js in its demo
- *   mode; the operator, 2026-12-14): {@link AudioManager#openTune} and then
- *   {@link AudioManager#playTune} from the model's loop — the interrupts
- *   that have come due by the model's time are run and their writes handed
- *   to the chip. ★ In the original the tune plays on from the title through
- *   the demo and the title after it; here every model has a bus of its own,
- *   so a model that takes the tune over ({@link AudioManager#carryTune})
- *   first sets its new chip's registers as the player left them
- * - **the sample of the SOUNDS dialog**: the tune's beginning as a script
- *   of the chip
+ * - `titleTune`: ★ a round of the tune (1 760 interrupts, 29.3 s), played
+ *   over and over on the title and through the demo (mainModel.js,
+ *   gameModel.js in its demo mode; the operator, 2026-12-14) and once at
+ *   the end of LOAD TAPE. ★ Every round writes the same but for a few
+ *   cycles in its first interrupt. ★ In the original the tune plays on
+ *   from the title through the demo and the title after it: a model that
+ *   hands the tune over ({@link AudioManager#carryTune}) leaves the bus
+ *   open and the model after it ({@link AudioManager#takeTune}) starts
+ *   nothing — the chip's worklet plays on by itself
+ * - `volumeSample`, the sample of the SOUNDS dialog: the tune's beginning
  *
  * **Any other bus** is svision's pulse handlers: prepared lists of pulses,
  * the shape a tape has — `{fragments, pulses, volume, events}`. ★ The C64
@@ -89,8 +96,6 @@ export class AudioManager extends AbstractAudioManager {
   static get PERIOD() { return 16422; }
   /** ★ the tune's length in interrupts: after them the player is where it started (29.3 s) */
   static get TUNE_INTERRUPTS() { return 1760; }
-  /** a model's loop that stood this long (a hidden tab) does not catch the tune up, in ms */
-  static get TUNE_GAP_MS() { return 250; }
 
   constructor(app) {
     super(app);
@@ -106,122 +111,72 @@ export class AudioManager extends AbstractAudioManager {
     this.titleTune = null;
     // a game's first frame has not been heard yet
     this.fresh = true;
-    // the tune as the title and the demo play it (openTune), or null
-    this.tuneState = null;
+    // the prepared scripts of the bus `sounds` by name: {script, ms}
+    this.scripts = {};
+    // the prepared sounds of the game by the name of a frame's effects (frameSound)
+    this.effects = {};
     // the model that comes next takes the tune over (carryTune)
     this.tuneCarried = false;
   } // constructor
 
   /**
-   * The model that comes next goes on with the tune where this one leaves
-   * it (the title → the demo → the title).
+   * The model that comes next goes on with the tune (the title → the demo
+   * → the title): the model that says so leaves the bus `sounds` open.
    */
   carryTune() {
     this.tuneCarried = true;
   } // carryTune
 
   /**
-   * The title's tune for a model that has just opened the bus `sounds`:
-   * from its start (★ `$506B`: `$0A6F` and the timer), or — `carried`, and
-   * the model before said {@link AudioManager#carryTune} — on from where
-   * it is.
-   * @param {boolean} [carried] - Go on with the tune under way.
+   * A model takes over the tune the model before it has left playing.
+   * @returns {boolean} True when the tune plays on: nothing is to be started.
    */
-  openTune(carried) {
-    var tune = this.getTitleTune();
-    var state = this.tuneState;
-    if (carried && this.tuneCarried && state && tune) {
-      // a new bus, a new chip: its registers first
-      state.fresh = true;
-      state.anchor = false;
-    } else {
-      if (tune) {
-        tune.reset();
-      }
-      // interrupts run, frames of the stream sent, the chip's registers as
-      // the player has left them (-1: never written)
-      this.tuneState = {count: 0, frame: 0, registers: new Int16Array(0x19).fill(-1),
-                        fresh: true, started: false, anchor: false, anchorFrame: 0, last: 0};
-    }
+  takeTune() {
+    var carried = this.tuneCarried && ('sounds' in this.buses);
     this.tuneCarried = false;
-  } // openTune
+    return carried;
+  } // takeTune
 
   /**
-   * How many times the tune has gone round since {@link AudioManager#openTune}
-   * started it.
-   * @returns {number}
+   * A sound of the bus `sounds` as a script of the chip, made once:
+   * `titleTune` (★ a round of the title's tune — the chip set by `$0A6F`
+   * and the 1 760 interrupts of the player `$0AB4`) and `volumeSample`
+   * (its beginning, then the volume down).
+   * @param {string} sound - The name.
+   * @returns {Object|boolean} `{script, ms}`, or false without data/c64/sound.json.
    */
-  tuneRounds() {
-    return this.tuneState ? Math.floor(this.tuneState.count/AudioManager.TUNE_INTERRUPTS) : 0;
-  } // tuneRounds
-
-  /** @returns {number} What a round of the tune takes, in ms. */
-  tuneRoundMs() {
-    var tune = this.getTitleTune();
-    return Math.round(AudioManager.TUNE_INTERRUPTS*(tune ? tune.period : AudioManager.PERIOD)*1000/ScreenLayout.CLOCK);
-  } // tuneRoundMs
-
-  /**
-   * ★ The tune's player up to now: every interrupt of timer A that has
-   * come due by the model's time (`$0AB4`, a period of 16 422 cycles) is
-   * run and its writes go to the chip of the bus `sounds`, a frame of its
-   * stream an interrupt. The first frame of a tune is the writes of
-   * `$0A6F`; the first frame of a bus that takes a tune over is the
-   * chip's registers as the player has left them. A model that was not
-   * called for a while (a hidden tab) goes on from where the tune is —
-   * nothing is caught up.
-   * @param {number} now - The model's time, in ms.
-   */
-  playTune(now) {
-    var tune = this.getTitleTune();
-    var state = this.tuneState;
-    if (!tune || !state) {
-      return;
-    }
-    var periodMs = tune.period*1000/ScreenLayout.CLOCK;
-    if (state.anchor === false || now-state.last > AudioManager.TUNE_GAP_MS) {
-      state.anchor = now;
-      state.anchorFrame = state.frame;
-    }
-    state.last = now;
-    var due = state.anchorFrame+Math.floor((now-state.anchor)/periodMs)+1;
-    var i;
-    while (state.frame < due) {
-      var writes = [];
-      if (state.fresh) {
-        state.fresh = false;
-        if (!state.started) {
-          state.started = true;
-          var start = TitleTune.start().writes;
-          for (i = 0; i < start.length; i += 3) {
-            writes.push([start[i], start[i+1], start[i+2]]);
-          }
-        } else {
-          // the volume first, a voice's control register last
-          var order = [0x18, 0x17, 0x15, 0x16];
-          for (var voice = 0; voice < 3; voice++) {
-            order.push(7*voice, 7*voice+1, 7*voice+2, 7*voice+3, 7*voice+5, 7*voice+6, 7*voice+4);
-          }
-          for (i = 0; i < order.length; i++) {
-            if (state.registers[order[i]] >= 0) {
-              writes.push([0, order[i], state.registers[order[i]]]);
-            }
-          }
-        }
+  tuneScript(sound) {
+    if (!(sound in this.scripts)) {
+      var tune = this.getTitleTune();
+      if (!tune) {
+        return false;
+      }
+      var frames;
+      if (sound == 'titleTune') {
+        frames = tune.script(AudioManager.TUNE_INTERRUPTS, false);
+        // ★ `$0A6F` goes with the first interrupt, so that a round is 1 760
+        // frames: a script starts on a cleared chip, so only what the
+        // routine sets is left of it — and a round later the chip has
+        // those very bytes, the script played again changes nothing
+        var start = frames.shift().filter((write) => write[2] !== 0).map((write) => [0, write[1], write[2]]);
+        frames[0] = start.concat(frames[0]);
       } else {
-        var irq = tune.irq().writes;
-        state.count++;
-        for (i = 0; i < irq.length; i += 3) {
-          writes.push([irq[i], irq[i+1], irq[i+2]]);
-        }
+        frames = tune.script(AudioManager.SAMPLE_INTERRUPTS, true);
       }
-      for (i = 0; i < writes.length; i++) {
-        state.registers[writes[i][1]] = writes[i][2];
-      }
-      this.writeChip('sounds', {frame: state.frame, writes: writes});
-      state.frame++;
+      this.scripts[sound] = {script: frames, ms: frames.length*tune.period*1000/ScreenLayout.CLOCK};
     }
-  } // playTune
+    return this.scripts[sound];
+  } // tuneScript
+
+  /**
+   * How long a script of the bus `sounds` plays.
+   * @param {string} sound - `titleTune` or `volumeSample`.
+   * @returns {number} Milliseconds, 0 without the data.
+   */
+  tuneMs(sound) {
+    var script = this.tuneScript(sound);
+    return script ? script.ms : 0;
+  } // tuneMs
 
   /** a new game: its first frame sets the chip as the title leaves it */
   resetGame() {
@@ -229,9 +184,40 @@ export class AudioManager extends AbstractAudioManager {
   } // resetGame
 
   /**
+   * ? The effects of a frame of the worker, prepared: the writes the chip's
+   * stream is given for them — the volume first (? again with every sound,
+   * should the first frame have been lost), then the original's writes
+   * with their cycles from the frame's start. Made once and kept under
+   * the effects' name: every effect is its registers and bytes in hex, the
+   * effects of a frame joined by `+`. ★ An effect of the original starts
+   * by taking its voice's gate down (the control register written with
+   * nought) and is the same bytes every time.
+   * @param {Array} sid - `[cycle, register, byte]` a write.
+   * @returns {Object} `{name, writes}`.
+   */
+  frameSound(sid) {
+    var hex = function(byte) {
+      return ('0'+byte.toString(16).toUpperCase()).slice(-2);
+    };
+    var name = '';
+    for (var i = 0; i < sid.length; i++) {
+      var first = sid[i][2] === 0 && (sid[i][1] === 0x04 || sid[i][1] === 0x0B || sid[i][1] === 0x12);
+      name += (first && i > 0 ? '+' : '')+hex(sid[i][1])+hex(sid[i][2]);
+    }
+    if (!(name in this.effects)) {
+      this.effects[name] = {name: name, writes: [[0, 0x18, 0x0F]].concat(sid.map((write) => [write[0], write[1], write[2]]))};
+    }
+    return this.effects[name];
+  } // frameSound
+
+  /**
    * ★ The sound of a frame of the worker (C64-M6): the original's writes
-   * to the SID (`sid`: `[cycle, register, byte]` from the frame's start),
-   * placed from the frame's place on the game's clock (`clock`, in ms).
+   * to the SID (`sid`: `[cycle, register, byte]` from the frame's start) —
+   * ? the prepared sound of its effects ({@link AudioManager#frameSound})
+   * mixed into the chip's stream at the frame's place on the game's clock
+   * (`clock`, in ms). ★ The effects play in the chip's three voices at
+   * once, so a prepared sound is not a script of its own: a script would
+   * clear the chip and cut the other voices.
    * @param {Object} data - The `frame` message.
    */
   hearFrame(data) {
@@ -239,21 +225,16 @@ export class AudioManager extends AbstractAudioManager {
     if (!this.fresh && !sid.length) {
       return;
     }
-    var writes = [];
-    var i;
+    var writes = sid.length ? this.frameSound(sid).writes : [];
     if (this.fresh) {
-      // ★ `$0A6F`: what the chip is when the title is over
+      // ★ `$0A6F`: what the chip is when the title is over (the volume is in it)
       this.fresh = false;
       var start = TitleTune.start().writes;
-      for (i = 0; i < start.length; i += 3) {
-        writes.push([0, start[i+1], start[i+2]]);
+      var first = [];
+      for (var i = 0; i < start.length; i += 3) {
+        first.push([0, start[i+1], start[i+2]]);
       }
-    } else {
-      // ? the volume again, should the first frame have been lost
-      writes.push([0, 0x18, 0x0F]);
-    }
-    for (i = 0; i < sid.length; i++) {
-      writes.push(sid[i]);
+      writes = first.concat(writes.slice(1));
     }
     this.writeChip('game', {frame: data.clock, writes: writes});
   } // hearFrame
@@ -368,6 +349,9 @@ export class AudioManager extends AbstractAudioManager {
       return data;
     }
 
+    if (bus == 'sounds' && sound == 'titleTune') {
+      return this.tuneScript(sound);
+    }
     if (bus == 'sounds' && sound == 'volumeSample') {
       return this.volumeSample();
     }
@@ -385,9 +369,9 @@ export class AudioManager extends AbstractAudioManager {
    * @returns {Object} A script of the chip: `{script: [[[cycle, register, value], …], …]}`.
    */
   volumeSample() {
-    var tune = this.getTitleTune();
-    if (tune) {
-      return {script: tune.script(AudioManager.SAMPLE_INTERRUPTS, true)};
+    var script = this.tuneScript('volumeSample');
+    if (script) {
+      return script;
     }
     var frames = [];
     for (var f = 0; f < 60; f++) {

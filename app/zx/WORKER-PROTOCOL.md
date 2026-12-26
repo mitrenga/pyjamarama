@@ -91,8 +91,13 @@ originálu na port `$FE`** s časem v T-stavech – `tools/matchsound.mjs` drž�
 každý zápis proti originálu. Snímek nese zápisy zvuků od minulého snímku
 (`beeper` = `[T, bajt, T, bajt, …]` od začátku snímku, zvuky za sebou;
 `beeperT` = jejich délka) a své místo na **hodinách hry** (`clock`, ms).
-Model je předá beeperu svision (`audioManager.js` `hearFrame`, sběrnice
-`game`), který rozestupy zápisů drží na zvukovém vlákně.
+? Co zní, je **připravený zvuk** (operátor 2026-12-26, jako Three Weeks in
+Paradise): zvuky snímku (`sounds`) dají jméno `game:…`, správce zvuku
+z jeho zápisů jednou udělá seznam pulzů, drží ho v cache sběrnice
+(`audioManager.js` `frameSound`, `audioDataCache`) a model ho jen spouští
+na sběrnici `sounds` (`GameModel.hearFrame`); další snímek s týmiž zvuky
+ho bere z cache. Šum má ve jménu ukazatel – zní tak, jak ho ukazatel udělal
+poprvé.
 
 ★ **Zvuk originálu drží smyčku** – hra po dobu zvuku stojí. ? Zvuk, který
 se vejde do tiku, na tempu nic nemění (tik je průměrný průchod originálu

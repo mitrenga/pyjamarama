@@ -33,9 +33,11 @@ const { SpriteTool } = await import('../svision/js/spriteTool.js?ver='+window.sr
  * screen and the same sound, no controls. It comes after the title's tune
  * (mainModel.js) and goes back to the title when its script ends.
  *
- * **M6: the sound.** Every frame carries the original's writes of port
- * `$FE` its sounds are; they go to the beeper of the bus `game`
- * (audioManager.js hearFrame).
+ * **M6: the sound.** ? A frame names the sounds its screen has made and
+ * the audio manager has them prepared — a list of pulses made once of the
+ * original's writes of port `$FE` and kept in the bus's cache
+ * (audioManager.js frameSound); the model only starts it, on the bus
+ * `sounds` (the operator, 2026-12-26, as Three Weeks in Paradise).
  *
  * ★ The original has three controls (`$AE25`): left, right and jump — keys
  * O, P and M by default, a Sinclair or a Kempston joystick, or keys of the
@@ -101,10 +103,9 @@ export class GameModel extends AbstractModel {
     this.app.stack.flashState = false;
     this.sendEvent(330, {id: 'changeFlashState'});
 
-    // ★ the game's sound: the beeper fed with the original's writes of
-    // port `$FE` (audioManager.js hearFrame)
-    this.app.audioManager.resetGame();
-    this.sendEvent(0, {id: 'openAudioBus', bus: 'game',
+    // ? the game's sounds are prepared by the audio manager and only
+    // started here, as the worker's frames name them (hearFrame)
+    this.sendEvent(0, {id: 'openAudioBus', bus: 'sounds',
                        options: {muted: this.app.muted.sounds}});
 
     this.gameAreaEntity = new GameAreaEntity(this.desktopEntity, 0, 0);
@@ -381,6 +382,18 @@ export class GameModel extends AbstractModel {
     this.desktopEntity.addModalEntity(new PauseGameEntity(this.desktopEntity, 48, 64, 160, 72, 'PAUSE GAME', 'GameOverModel'));
   } // pauseGame
 
+  /**
+   * ? What a frame sounds like: the sounds its screen has made, one after
+   * another as one prepared sound of the bus `sounds`.
+   * @param {Object} data - The `frame` message.
+   */
+  hearFrame(data) {
+    var sound = this.app.audioManager.frameSound('sounds', data);
+    if (sound) {
+      this.sendEvent(0, {id: 'playSound', bus: 'sounds', sound: sound, options: false});
+    }
+  } // hearFrame
+
   handleWorkerMessage(event) {
     var data = event.data;
     switch (data.id) {
@@ -394,8 +407,8 @@ export class GameModel extends AbstractModel {
           this.fps.room = data.room;
           this.showFps();
         }
-        // ★ M6: what the frame sounds like goes to the beeper's stream
-        this.app.audioManager.hearFrame(data);
+        // ★ M6: what the frame sounds like
+        this.hearFrame(data);
         if (this.gameAreaEntity) {
           this.gameAreaEntity.setFrame(data);
         }

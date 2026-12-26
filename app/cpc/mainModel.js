@@ -31,10 +31,12 @@ const { CPCColor } = await import('../svision/js/platform/canvas2D/cpc/cpcColor.
  * the end of the tune — once round, 35.1 s — both go back to the menu: no
  * game and no demo from there.
  *
- * The tune is the original's player under the model of the firmware's
- * sound manager, fed to svision's AY a hundredth of a second at a time
- * (audioManager.js `playTune`, the bus `sounds`). The menu has already had
- * the gesture the browser wants for audio.
+ * The tune is a prepared script of svision's AY — a round of the
+ * original's player under the model of the firmware's sound manager,
+ * played over and over (audioManager.js `tuneScript`, the bus `sounds`;
+ * once at the end of LOAD TAPE). The model that goes on to the demo leaves
+ * the bus open and the tune plays on. The menu has already had the gesture
+ * the browser wants for audio.
  */
 export class MainModel extends AbstractModel {
 
@@ -54,7 +56,7 @@ export class MainModel extends AbstractModel {
 
     this.screenEntity = null;
     // the data are here and the tune plays
-    this.playing = false;
+    this.carry = false;
     // the wait is over and the next model is on its way
     this.over = false;
   } // constructor
@@ -71,6 +73,9 @@ export class MainModel extends AbstractModel {
     this.screenEntity.hide = true;
     this.desktopEntity.addEntity(this.screenEntity);
     this.showColors();
+
+    // the title after the demo: the tune the demo has left playing
+    this.kept = this.carried && this.app.audioManager.takeTune();
 
     // the title and the tune: at once from localStorage, or from the
     // server when they are missing there (R-062)
@@ -108,17 +113,18 @@ export class MainModel extends AbstractModel {
     this.screenEntity.hide = false;
     this.showColors();
 
-    // ★ `$A465`: the tune — from its start, or on from where the demo left
-    // it; {@link MainModel#loopModel} feeds it a hundredth at a time
+    // ★ `$A465`: the tune — a prepared script from its start, over and
+    // over (once at the end of LOAD TAPE), or the one the demo has left
+    // playing
     var audio = this.app.audioManager;
-    audio.openTune(this.carried);
     this.sendEvent(0, {id: 'openAudioBus', bus: 'sounds', options: {muted: this.app.muted.sounds}});
-    this.playing = true;
+    if (!this.kept) {
+      this.sendEvent(0, {id: 'playSound', bus: 'sounds', sound: 'titleTune', options: {repeat: !this.tape}});
+    }
 
     if (this.tape) {
-      // the tune once round; the timer is for a tune that is not there to
-      // be counted (no data)
-      this.sendEvent(audio.tuneRoundMs()+MainModel.TUNE_MARGIN_MS, {id: 'titleTuneEnd'});
+      // the tune once round
+      this.sendEvent((audio.tuneMs('titleTune') || MainModel.TUNE_MS)+MainModel.TUNE_MARGIN_MS, {id: 'titleTuneEnd'});
     } else {
       // ★ `$34FE`: 32 000 looks at the keyboard
       this.sendEvent(ScreenLayout.TITLE_WAIT_MS, {id: 'titleWaitEnd'});
@@ -127,7 +133,9 @@ export class MainModel extends AbstractModel {
 
   shutdown() {
     super.shutdown();
-    this.sendEvent(0, {id: 'closeAllAudioBuses'});
+    if (!this.carry) {
+      this.sendEvent(0, {id: 'closeAllAudioBuses'});
+    }
   } // shutdown
 
   handleEvent(event) {
@@ -142,6 +150,7 @@ export class MainModel extends AbstractModel {
         // ★ `$3509`: no key came — the demo, and the tune plays on
         if (!this.over && !this.tape) {
           this.over = true;
+          this.carry = true;
           this.app.audioManager.carryTune();
           this.app.setModel('DemoModel');
         }
@@ -210,20 +219,12 @@ export class MainModel extends AbstractModel {
 
   loopModel(timestamp) {
     super.loopModel(timestamp);
-    if (this.playing && !this.over) {
-      var audio = this.app.audioManager;
-      audio.playTune(timestamp);
-      if (this.tape && audio.tuneRounds() >= 1) {
-        // the end of LOAD TAPE: the tune has gone round once
-        this.over = true;
-        this.app.setModel('MenuModel');
-        return;
-      }
-    }
     this.drawModel();
   } // loopModel
 
 } // MainModel
 
-/** how long after the tune's length the timer ends the title of LOAD TAPE when the tune itself did not */
-MainModel.TUNE_MARGIN_MS = 1000;
+/** how long after the tune's length the title of LOAD TAPE ends: the bus takes a while to start playing */
+MainModel.TUNE_MARGIN_MS = 500;
+/** the tune's round without its data, in ms */
+MainModel.TUNE_MS = 35144;

@@ -52,6 +52,8 @@ export class GameModel extends AbstractModel {
     // original's script, any key starts a game, and at the script's end
     // the title comes back (MainModel)
     this.demo = !!demo;
+    // the tune goes on with the model that comes next: the bus stays open
+    this.carry = false;
     this.gameOver = false;
     // ★ the three inputs of the original
     this.controlsState = {left: false, right: false, jump: false};
@@ -100,10 +102,14 @@ export class GameModel extends AbstractModel {
     // writes (audioManager.js hearFrame)
     if (this.demo) {
       // ★ the demo: the title's tune plays on (`$51` keeps the game's own
-      // sounds silent) — {@link GameModel#loopModel} feeds it
-      this.app.audioManager.openTune(true);
+      // sounds silent) — the title has left its bus open and the prepared
+      // script goes round by itself
+      var kept = this.app.audioManager.takeTune();
       this.sendEvent(0, {id: 'openAudioBus', bus: 'sounds',
                          options: {muted: this.app.muted.sounds}});
+      if (!kept) {
+        this.sendEvent(0, {id: 'playSound', bus: 'sounds', sound: 'titleTune', options: {repeat: true}});
+      }
     } else {
       this.app.audioManager.resetGame();
       this.sendEvent(0, {id: 'openAudioBus', bus: 'game',
@@ -171,7 +177,9 @@ export class GameModel extends AbstractModel {
   shutdown() {
     super.shutdown();
     this.sendWorkerMessage({id: 'reset'});
-    this.sendEvent(0, {id: this.demo ? 'closeAllAudioBuses' : 'stopAllAudioBuses'});
+    if (!this.carry) {
+      this.sendEvent(0, {id: this.demo ? 'closeAllAudioBuses' : 'stopAllAudioBuses'});
+    }
   } // shutdown
 
   sendWorkerMessage(event) {
@@ -411,6 +419,7 @@ export class GameModel extends AbstractModel {
         // ★ the demo's script is over: the original's title again
         // (`$5076`), and the tune plays on
         if (this.demo && this.app.model === this) {
+          this.carry = true;
           this.app.audioManager.carryTune();
           this.app.setModel('DemoTitleModel');
         }
@@ -650,10 +659,6 @@ export class GameModel extends AbstractModel {
 
   loopModel(timestamp) {
     super.loopModel(timestamp);
-    if (this.demo) {
-      // ★ the title's tune plays on through the demo
-      this.app.audioManager.playTune(timestamp);
-    }
 
     if (this.desktopEntity.modalEntity) {
       this.desktopEntity.modalEntity.loopEntity(timestamp);
