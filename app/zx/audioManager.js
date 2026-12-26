@@ -280,12 +280,16 @@ export class AudioManager extends AbstractAudioManager {
     var sampleRate = this.getSampleRate();
     var level = this.volumeLevel(this.volume.sounds);
     var tape = /^tape(Block|Pilot|Noise)(\d+)$/.exec(sound);
+    // every sound is made once and kept in the bus's cache (the tape's
+    // blocks, the key's click and the SOUNDS sample too — the operator,
+    // 2026-12-26); they carry the slider's level, a slider moved empties
+    // the cache (refreshVolume)
     if (tape) {
-      return this['tape'+tape[1]+'Sound'](sampleRate, level, Number(tape[2]));
+      return this.keep(bus, sound, this['tape'+tape[1]+'Sound'](sampleRate, level, Number(tape[2])));
     }
     switch (sound) {
-      case 'keyboardSound': return ZXMachineSounds.keyClick(sampleRate, level);
-      case 'volumeSample': return this.volumeSample(sampleRate, level);
+      case 'keyboardSound': return this.keep(bus, sound, ZXMachineSounds.keyClick(sampleRate, level));
+      case 'volumeSample': return this.keep(bus, sound, this.volumeSample(sampleRate, level));
       case 'titleTune': return this.keep(bus, sound, this.titleTuneSound(sampleRate, level));
     }
     return false;
