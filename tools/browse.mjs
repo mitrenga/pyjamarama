@@ -5,7 +5,7 @@
  * klávesa → hra →
  * chůze, skok, přechod místnosti → COLOURS: ORIGINAL → místnost
  * s nepřáteli (`?devImmortal=1`) → poslední život (`?devPoke=`) → obrazovky
- * konce originálu → GameOverModel.
+ * konce originálu → titulka.
  *
  *   ./tools/browse.mjs
  *
@@ -201,7 +201,7 @@ expect(state.running && state.lives === 3 && rules.energy === 32, 'devImmortal: 
 await page.close();
 
 // poslední život a poslední dílek sklenice: krok → ztráta života →
-// obrazovky konce originálu → GameOverModel
+// obrazovky konce originálu → titulka (MainModel)
 page = await open('?devSeed=1&devPoke=FC60:1,FC61:0,F16A:1F');
 await page.waitForTimeout(10000);
 await start(page);
@@ -224,7 +224,7 @@ await page.keyboard.press(' ');
 await page.waitForTimeout(2500);
 state = await shot(page, '13-game-over');
 rules = await end(page);
-expect(!rules.running, 'po druhé klávese worker stojí a hra je v GameOverModel');
+expect(!rules.running, 'po druhé klávese worker stojí a hra je na titulce');
 await page.waitForTimeout(6000);
 await shot(page, '14-after-game-over');
 await page.close();

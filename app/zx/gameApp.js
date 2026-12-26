@@ -14,7 +14,6 @@ const { SwitchModel } = await import('./switchModel.js?ver='+window.srcVersion);
 const { VolumeModel } = await import('./volumeModel.js?ver='+window.srcVersion);
 const { PlayerNameModel } = await import('./playerNameModel.js?ver='+window.srcVersion);
 const { GameModel } = await import('./gameModel.js?ver='+window.srcVersion);
-const { GameOverModel } = await import('./gameOverModel.js?ver='+window.srcVersion);
 const { TapeLoadingModel } = await import('./tapeLoadingModel.js?ver='+window.srcVersion);
 const { ZXErrorEntity } = await import('../svision/js/platform/canvas2D/zx/zxErrorEntity.js?ver='+window.srcVersion);
 const { Tool } = await import('../svision/js/tool.js?ver='+window.srcVersion);
@@ -23,7 +22,7 @@ const { ZXColor } = await import('../svision/js/platform/canvas2D/zx/zxColor.js?
 
 /**
  * Pyjamarama application shell of the ZX version, a ZX game on ZXPlatform.
- * LoadingModel -> MenuModel -> GameModel (the game) -> GameOverModel, plus
+ * LoadingModel -> MenuModel -> GameModel (the game) -> MainModel (the title), plus
  * TapeLoadingModel, and the screens on SceneryModel off the menu:
  * PlayerNameModel, HallOfFameModel, VolumeModel (SOUNDS), SettingsModel and
  * AboutModel.
@@ -355,11 +354,6 @@ export class GameApp extends AbstractApp {
       case 'DemoModel':
         // ★ the original's demo: the game's screen, the worker walks Wally
         this.model = new GameModel(this, true);
-        break;
-      case 'GameOverModel':
-        // the game is over either way: lost, or left through EXIT GAME; the
-        // score is stored in both cases (R-049, as manicminer / booty)
-        this.model = new GameOverModel(this, 'MenuModel');
         break;
       case 'TapeLoadingModel':
         this.model = new TapeLoadingModel(this);

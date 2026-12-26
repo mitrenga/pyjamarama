@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS rg_pj_hallOfFame (
   `ndx` BIGINT(20) NOT NULL AUTO_INCREMENT,
   `name` CHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `score` BIGINT(20) NOT NULL,
+  `paces` INT(11) NOT NULL DEFAULT 0,
+  `completed` INT(11) NOT NULL DEFAULT 0,
   `created` TIMESTAMP NOT NULL,
   PRIMARY KEY (`ndx`),
   INDEX `score` (`score`),

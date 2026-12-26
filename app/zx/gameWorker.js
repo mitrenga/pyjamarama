@@ -337,6 +337,11 @@ function post(shot) {
     state.holdMs = tick/state.flight.speed;
   }
   var message = frame(shot);
+  if (!state.logic.demo) {
+    var now = standing();
+    message.percent = now.percent;
+    message.paces = now.steps;
+  }
   postMessage(message, [message.screen.buffer]);
 } // post
 
@@ -393,6 +398,7 @@ function pass() {
       }
     }
   }
+  announceResult();
   post(state.queue.shift());
   if (logic.demoOver && state.queue.length === 0) {
     // ★ the demo's script is over: the original goes to its title (`$B2C5`)
@@ -408,6 +414,50 @@ function pass() {
                  percent: result.percent, steps: result.steps});
   }
 } // pass
+
+/**
+ * How the game stands now: the percentage and the steps the original's
+ * screen of the end would show. ★ The percentage is the original's own
+ * routine run ahead of its time; what it changes in the memory is put back.
+ * Every frame of the game carries it, so that EXIT GAME of the pause can
+ * store a game left unfinished (operator 2026-12-26).
+ */
+function standing() {
+  var logic = state.logic;
+  var memory = state.memory;
+  var steps = 0;
+  var address;
+  for (address = 0x84F2; address >= 0x84EF; address--) {
+    steps = steps*100+(memory[address] >> 4)*10+(memory[address] & 0x0F);
+  }
+  // ★ `$84F4` counts the marks of the objects down while it reads them
+  var marks = [];
+  for (address = 0x8491; address < 0x84D1; address++) {
+    marks.push(memory[address]);
+  }
+  var a = GameRules.addDaa(logic.percent84F4(), memory[0x84F3]);
+  for (address = 0x8491; address < 0x84D1; address++) {
+    memory[address] = marks[address-0x8491];
+  }
+  return {percent: a === 0x99 ? 100 : (a >> 4)*10+(a & 0x0F), steps: steps};
+} // standing
+
+/**
+ * The game has just found its end — no life left, or Wally awake: `result`
+ * with what the original's screen of the steps and the percentage will
+ * show two keys later, at once and once. The model stores it in the hall
+ * of fame (operator 2026-12-26). ? The percentage is the original's own
+ * routine run ahead of its time; what it changes in the memory is put back.
+ */
+function announceResult() {
+  var logic = state.logic;
+  if (!logic.end || logic.demo || state.resultSession === state.session) {
+    return;
+  }
+  state.resultSession = state.session;
+  var now = standing();
+  postMessage({id: 'result', session: state.session, won: logic.won, percent: now.percent, steps: now.steps});
+} // announceResult
 
 function schedule() {
   if (!state.running || state.paused || state.headless) {

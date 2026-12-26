@@ -15,7 +15,6 @@ const { VolumeModel } = await import('./volumeModel.js?ver='+window.srcVersion);
 const { PlayerNameModel } = await import('./playerNameModel.js?ver='+window.srcVersion);
 const { MainModel } = await import('./mainModel.js?ver='+window.srcVersion);
 const { GameModel } = await import('./gameModel.js?ver='+window.srcVersion);
-const { GameOverModel } = await import('./gameOverModel.js?ver='+window.srcVersion);
 const { TapeLoadingModel } = await import('./tapeLoadingModel.js?ver='+window.srcVersion);
 const { ZXErrorEntity } = await import('../svision/js/platform/canvas2D/zx/zxErrorEntity.js?ver='+window.srcVersion);
 const { Tool } = await import('../svision/js/tool.js?ver='+window.srcVersion);
@@ -25,7 +24,7 @@ const { CPCColor } = await import('../svision/js/platform/canvas2D/cpc/cpcColor.
 /**
  * Pyjamarama application shell of the CPC version, a CPC game on
  * CPCPlatform. CPCBootModel -> MenuModel -> GameModel (the game) ->
- * GameOverModel, plus TapeLoadingModel, HallOfFameModel and AboutModel off
+ * MainModel (the title), plus TapeLoadingModel, HallOfFameModel and AboutModel off
  * the menu.
  *
  * **One game, three versions** (R-065): the server picks the platform from
@@ -408,11 +407,6 @@ export class GameApp extends AbstractApp {
       case 'DemoModel':
         // the original's demo: the game's model with nobody at the keys
         this.model = new GameModel(this, true);
-        break;
-      case 'GameOverModel':
-        // the game is over either way: lost, or left through EXIT GAME; the
-        // score is stored in both cases (R-049)
-        this.model = new GameOverModel(this, 'MenuModel');
         break;
       case 'TapeLoadingModel':
         this.model = new TapeLoadingModel(this);

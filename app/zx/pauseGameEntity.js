@@ -118,6 +118,10 @@ export class PauseGameEntity extends AbstractEntity {
         return true;
 
       case 'exitGame':
+        // a game left unfinished stores how it stands (GameModel.leaveGame)
+        if (typeof this.app.model.leaveGame === 'function') {
+          this.app.model.leaveGame();
+        }
         this.app.setModel(this.exitModel);
         return true;
     }

@@ -594,10 +594,12 @@ check(pause.getMenuData(pause, 't2', 1) == 'ON', 'pause: SOUNDS ON');
 }
 pause.handleEvent({id: 'changeSoundsState'});
 check(app.muted.sounds === true && pause.getMenuData(pause, 't2', 1) == 'MUTE', 'pause: SOUNDS MUTE');
+const left = [];
+game.fetchData = (...args) => left.push(args);
+game.standing = {percent: 12, steps: 345};
 pause.handleEvent({id: 'exitGame'});
-check(app.model.id == 'GameOverModel' && posted.some((m) => m.id == 'reset'), 'EXIT GAME: game over and the worker reset');
-app.model.handleEvent({id: 'MenuModel'});
-check(app.model.id == 'MenuModel', 'game over -> menu');
+check(app.model.id == 'MenuModel' && posted.some((m) => m.id == 'reset'), 'EXIT GAME: the menu and the worker reset: '+app.model.id);
+check(left.length == 1 && left[0][0] == 'saveGame.db' && left[0][2].score === 12 && left[0][2].completed === 0 && left[0][2].paces === 345, 'EXIT GAME: the game left is stored: '+JSON.stringify(left));
 
 // --- the audio manager
 const am = app.audioManager;

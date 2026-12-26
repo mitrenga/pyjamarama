@@ -259,6 +259,11 @@ function post() {
   var message = frame();
   delete message.soundCount;
   message.clock = state.clock;
+  if (!state.demo) {
+    var now = standing();
+    message.percent = now.percent;
+    message.paces = now.steps;
+  }
   postMessage(message, [message.video.buffer]);
 } // post
 
@@ -333,6 +338,7 @@ function runPass() {
   logic.onFlyback = null;
   logic.onScroll = null;
   logic.onDelay = null;
+  announceResult();
   if (screens.length > DEMO_PASS_WAITS) {
     screens.forEach(function(message) {
       message.holdMs = DEMO_FRAME_MS;
@@ -374,6 +380,46 @@ function steps() {
 } // steps
 
 /**
+ * How the game stands now: the percentage and the steps the original's
+ * screen of the end would show. ★ The percentage is the original's own
+ * routine run ahead of its time; what it changes in the memory is put back.
+ * Every frame of the game carries it, so that EXIT GAME of the pause can
+ * store a game left unfinished (operator 2026-12-26).
+ */
+function standing() {
+  var logic = state.renderer;
+  var memory = state.memory;
+  // ★ `$24BA` counts the marks of the objects down while it reads them
+  var marks = [];
+  var address;
+  for (address = 0x2457; address < 0x2497; address++) {
+    marks.push(memory[address]);
+  }
+  var a = GameRules.addDaa(logic.percent24BA(), memory[0x24B9]);
+  for (address = 0x2457; address < 0x2497; address++) {
+    memory[address] = marks[address-0x2457];
+  }
+  return {percent: a === 0x99 ? 100 : (a >> 4)*10+(a & 0x0F), steps: steps()};
+} // standing
+
+/**
+ * The game has just found its end — no life left, or Wally awake: `result`
+ * with what the original's screen of the steps and the percentage will
+ * show two keys later, at once and once. The model stores it in the hall
+ * of fame (operator 2026-12-26). ? The percentage is the original's own
+ * routine run ahead of its time; what it changes in the memory is put back.
+ */
+function announceResult() {
+  var logic = state.renderer;
+  if (!logic.end || state.demo || state.resultSession === state.session) {
+    return;
+  }
+  state.resultSession = state.session;
+  var now = standing();
+  postMessage({id: 'result', session: state.session, won: !!logic.won, percent: now.percent, steps: now.steps});
+} // announceResult
+
+/**
  * The next screen out; when the demo's script is over, `demoEnd`, when the
  * original's screens of the end are over, `gameOver`.
  * @returns {number} How long the screen stays, in ms; 0 at the end.
@@ -396,6 +442,11 @@ function step() {
     // ★ where the screen is on the game's clock: its sounds are placed by it
     message.clock = state.clock;
     state.clock += message.holdMs;
+    if (!state.demo) {
+      var now = standing();
+      message.percent = now.percent;
+      message.paces = now.steps;
+    }
     postMessage(message, [message.video.buffer]);
     hold = message.holdMs;
   }

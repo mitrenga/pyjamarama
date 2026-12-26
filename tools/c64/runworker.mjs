@@ -97,8 +97,25 @@ const SOURCES = [SOURCE];
 
 function newWorker() {
   const messages = [];
+  let early = null;
   const sandbox = {
-    postMessage: (message) => messages.push(structuredClone(message)),
+    postMessage: (message) => {
+      const copy = structuredClone(message);
+      // ? `result`: výsledek hned, jak hra pozná konec – právě jednou, před snímky konce, a týž, jaký pak nese `gameOver`
+      if (early && early.session !== copy.session) { early = null; }
+      if (copy.id === 'result') {
+        check(early === null, 'result přijde jen jednou');
+        early = Object.assign(copy, {frames: 0});
+        return;
+      }
+      if (early && copy.id === 'frame') { early.frames++; }
+      if (copy.id === 'gameOver') {
+        check(early !== null && early.won === copy.won && early.percent === copy.percent && early.steps === copy.steps && early.frames >= 1,
+              'result před obrazovkami konce a stejný jako gameOver: '+JSON.stringify(early)+' × '+JSON.stringify(copy));
+        early = null;
+      }
+      messages.push(copy);
+    },
     setTimeout, clearTimeout, Date, Math, console, Uint8Array, atob,
     importScripts: (...files) => files.forEach((file) => {
       const name = path.join(APP, file.split('?')[0]);
