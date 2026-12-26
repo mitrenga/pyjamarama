@@ -113,6 +113,8 @@ export class PauseGameEntity extends AbstractEntity {
         // ? the game's own bus comes with its sound (M6); until then the
         // switch is kept for it
         this.sendEvent(0, 0, {id: 'muteAudioBus', bus: 'game', muted: this.app.muted.sounds});
+        // the title's tune (the panel OPTIONS of MainModel)
+        this.sendEvent(0, 0, {id: 'muteAudioBus', bus: 'sounds', muted: this.app.muted.sounds});
         this.sendEvent(1, 0, {id: 'refreshMenu'});
         return true;
 

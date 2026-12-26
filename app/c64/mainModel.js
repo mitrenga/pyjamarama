@@ -1,5 +1,6 @@
 const { AbstractModel } = await import('../svision/js/abstractModel.js?ver='+window.srcVersion);
 const { BorderEntity } = await import('./borderEntity.js?ver='+window.srcVersion);
+const { PauseGameEntity } = await import('./pauseGameEntity.js?ver='+window.srcVersion);
 const { ScreenComposer } = await import('./screenComposer.js?ver='+window.srcVersion);
 const { ScreenLayout } = await import('./screenLayout.js?ver='+window.srcVersion);
 const { C64BitmapEntity } = await import('../svision/js/platform/canvas2D/c64/c64BitmapEntity.js?ver='+window.srcVersion);
@@ -26,7 +27,9 @@ const { C64Color } = await import('../svision/js/platform/canvas2D/c64/c64Color.
  * demo left it).
  *
  * ? Any key, click, touch or gamepad button starts the game; Escape and
- * GamepadExit go back to the remake's menu.
+ * GamepadExit (and the X in the border's corner) open the remake's panel
+ * OPTIONS — RESUME, the sound, EXIT to the remake's menu — as manicminer's
+ * MainModel; the title goes on under it.
  *
  * **The end of LOAD TAPE** (`new MainModel(app, true)`, the application's
  * `TapeTitleModel`; the operator, 2026-12-14) is the same screen with the
@@ -63,8 +66,10 @@ export class MainModel extends AbstractModel {
   } // constructor
 
   newBorderEntity() {
-    // no X in the border: a click or a touch anywhere starts the game
-    return new BorderEntity(false, false);
+    // the X in the corner sends keyPress Escape → the OPTIONS panel, for the
+    // mouse and the touchscreen, which have no Escape; a click or a touch
+    // anywhere else starts the game
+    return new BorderEntity(true, false);
   } // newBorderEntity
 
   init() {
@@ -137,6 +142,19 @@ export class MainModel extends AbstractModel {
     }
 
     var input = this.app.inputEventsManager;
+    if (this.desktopEntity.modalEntity) {
+      switch (event.id) {
+        // the OPTIONS panel is open: the keys are the panel's, and the
+        // title's end waits until the panel has gone
+        case 'keyPress':
+        case 'keyRelease':
+          return false;
+        case 'titleTuneEnd':
+        case 'titleWaitEnd':
+          this.sendEvent(MainModel.OPTIONS_WAIT_MS, {id: event.id});
+          return true;
+      }
+    }
     switch (event.id) {
 
       case 'titleWaitEnd':
@@ -161,7 +179,14 @@ export class MainModel extends AbstractModel {
         switch (event.key) {
           case 'Escape':
           case 'GamepadExit':
-            this.app.setModel('MenuModel');
+            // the remake's panel, as manicminer's MainModel: RESUME, the
+            // sound and EXIT to the menu. At the end of LOAD TAPE every key
+            // is the menu
+            if (this.tape) {
+              this.app.setModel('MenuModel');
+            } else {
+              this.desktopEntity.addModalEntity(new PauseGameEntity(this.desktopEntity, 80, 64, 160, 72, 'OPTIONS', 'MenuModel'));
+            }
             return true;
           case 'Mouse1':
           case 'Mouse2':
@@ -221,3 +246,5 @@ export class MainModel extends AbstractModel {
 MainModel.TUNE_MARGIN_MS = 500;
 /** the tune's round without its data, in ms */
 MainModel.TUNE_MS = 29335;
+/** how long the end of the title waits before it looks again whether the OPTIONS panel has gone, in ms */
+MainModel.OPTIONS_WAIT_MS = 250;

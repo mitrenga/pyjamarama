@@ -429,6 +429,27 @@ app.model.handleEvent({id: 'titleWaitEnd'});
 check(app.model.id == 'GameModel' && app.model.demo === true, 'and its wait ends in the demo again');
 app.worker.onmessage({data: {id: 'demoEnd', session: app.workerSession}});
 audio.writeChip = realWriteChip;
+// Escape (and the X of the border) on the title: the panel OPTIONS, as manicminer; the title goes on under it
+{
+  const title = app.model;
+  title.drawModel = () => {};
+  check(title.id == 'MainModel' && title.borderEntity.escapeEntity != null, 'the title has the X in its border');
+  title.handleEvent({id: 'keyPress', key: 'Escape'});
+  const panel = title.desktopEntity.modalEntity;
+  check(app.model === title && panel && panel.id == 'PauseGameEntity' && panel.title == 'OPTIONS' && panel.exitModel == 'MenuModel', 'Escape on the title -> the panel OPTIONS');
+  title.handleEvent({id: 'keyPress', key: 'x'});
+  title.handleEvent({id: 'titleWaitEnd'});
+  check(app.model === title && title.desktopEntity.modalEntity === panel, 'under the panel a key starts no game and the wait\'s end waits');
+  panel.handleEvent({id: 'closePauseGame'});
+  for (let t = 0; t < 600 && app.model === title; t += 20) { app.now += 20; title.loopModel(app.now); }
+  check(app.model.id == 'GameModel' && app.model.demo === true, 'RESUME closes the panel and the wait\'s end comes: the demo');
+  app.model.handleEvent({id: 'keyPress', key: 'Escape'});
+  app.model.handleEvent({id: 'startGame'});
+  app.model.handleEvent({id: 'keyPress', key: 'Escape'});
+  app.model.desktopEntity.modalEntity.handleEvent({id: 'exitGame'});
+  check(app.model.id == 'MenuModel' && !('sounds' in audio.buses), 'EXIT GAME of the panel -> the menu, the tune\'s bus is closed');
+  app.model.handleEvent({id: 'startGame'});
+}
 // a key on the title starts the game, and the tune's bus is closed
 posted.length = 0;
 audio.playSound = realPlaySound;
