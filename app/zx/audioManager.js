@@ -247,7 +247,7 @@ export class AudioManager extends AbstractAudioManager {
     }
 
     if (this.unsupportedAudioBus == false) {
-      this.unsupportedAudioBus = Tool.readCookie('unsupportedAudioBus', false);
+      this.unsupportedAudioBus = Tool.readCookie('unsupportedAudioHandler', false);
     }
 
     switch (this.unsupportedAudioBus) {
@@ -255,11 +255,11 @@ export class AudioManager extends AbstractAudioManager {
         audioHandler = new AudioWorkletHandler(this.app);
         break;
       case 'AudioWorkletHandler':
-        Tool.writeCookie('unsupportedAudioBus', 'AudioWorkletHandler');
+        Tool.writeCookie('unsupportedAudioHandler', 'AudioWorkletHandler');
         audioHandler = new AudioScriptProcessorHandler(this.app);
         break;
       default:
-        Tool.writeCookie('unsupportedAudioBus', 'AudioScriptProcessorHandler');
+        Tool.writeCookie('unsupportedAudioHandler', 'AudioScriptProcessorHandler');
         audioHandler = new AudioSilentHandler(this.app);
         break;
     }

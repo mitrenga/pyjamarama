@@ -448,16 +448,20 @@ export class AudioManager extends AbstractAudioManager {
     }
 
     if (this.unsupportedAudioBus == false) {
-      this.unsupportedAudioBus = Tool.readCookie('unsupportedAudioBus', false);
+      this.unsupportedAudioBus = Tool.readCookie('unsupportedAudioHandler', false);
     }
 
     if (bus == 'sounds' || bus == 'game') {
       // the chip in a worklet: no fallback, a browser without AudioWorklet
       // stays silent
-      if (this.unsupportedAudioBus !== false) {
-        if (this.unsupportedAudioBus == 'AudioChipHandler') {
-          this.unsupportedAudioBus = 'AudioWorkletHandler';
-        }
+      // ★ the chip that did not come up (its files, its worklet) is silent
+      // for this session only: it says nothing about AudioWorklet, so it is
+      // not what the other buses go by, and no cookie remembers it
+      if (this.unsupportedAudioBus == 'AudioChipHandler') {
+        this.chipFailed = true;
+        this.unsupportedAudioBus = Tool.readCookie('unsupportedAudioHandler', false);
+      }
+      if (this.chipFailed || this.unsupportedAudioBus !== false) {
         return new AudioSilentHandler(this.app);
       }
       Object.assign(options, AudioManager.CHIP_OPTIONS);
@@ -471,11 +475,11 @@ export class AudioManager extends AbstractAudioManager {
         audioHandler = new AudioWorkletHandler(this.app);
         break;
       case 'AudioWorkletHandler':
-        Tool.writeCookie('unsupportedAudioBus', 'AudioWorkletHandler');
+        Tool.writeCookie('unsupportedAudioHandler', 'AudioWorkletHandler');
         audioHandler = new AudioScriptProcessorHandler(this.app);
         break;
       default:
-        Tool.writeCookie('unsupportedAudioBus', 'AudioScriptProcessorHandler');
+        Tool.writeCookie('unsupportedAudioHandler', 'AudioScriptProcessorHandler');
         audioHandler = new AudioSilentHandler(this.app);
         break;
     }
