@@ -100,11 +100,11 @@ export class GameApp extends AbstractApp {
       theme: {
         penColor: CPCColor.brightWhite,
         valueColor: CPCColor.brightCyan,
-        buttonPenColor: CPCColor.black,
-        buttonColor: CPCColor.orange,
+        buttonPenColor: CPCColor.brightWhite,
+        buttonColor: CPCColor.brightMagenta,
         buttonHoverColor: CPCColor.red,
         buttonClickColor: CPCColor.white,
-        closeButtonColor: CPCColor.brightCyan,
+        closeButtonColor: CPCColor.brightBlue,
         okButtonColor: CPCColor.green,
         okButtonPenColor: CPCColor.brightWhite,
         stepButtonColor: CPCColor.blue,
@@ -132,15 +132,17 @@ export class GameApp extends AbstractApp {
       // of the remap, of the gamepad list and of the gesture for audio in
       // the same colours
       remapKeys: {
-        frameColor: CPCColor.orange, titleColor: CPCColor.black, bkColor: CPCColor.black,
+        // no frame and no bar under the title, which has the colour of the
+        // heading SETTINGS (SceneryModel.CHOICE_COLOR)
+        frameWidth: 0, frameColor: CPCColor.black, titleColor: CPCColor.brightYellow, bkColor: CPCColor.black,
         theme: {
           penColor: CPCColor.brightWhite,
           valueColor: CPCColor.brightCyan,
-          buttonPenColor: CPCColor.black,
-          dangerButtonColor: CPCColor.orange,
+          buttonPenColor: CPCColor.brightWhite,
+          dangerButtonColor: CPCColor.brightMagenta,
           buttonHoverColor: CPCColor.red,
           buttonClickColor: CPCColor.white,
-          closeButtonColor: CPCColor.brightCyan,
+          closeButtonColor: CPCColor.brightBlue,
           selectionColor: CPCColor.brightCyan,
           selectionPenColor: CPCColor.black,
           selectionHoverColor: CPCColor.brightWhite,
@@ -149,7 +151,7 @@ export class GameApp extends AbstractApp {
           clickColor: '#ffffff2e'
         }
       },
-      selectingGamepad: {frameColor: CPCColor.orange, bkColor: CPCColor.black},
+      selectingGamepad: {frameWidth: 0, frameColor: CPCColor.orange, bkColor: CPCColor.black},
       // the gesture for audio: black on yellow, as the ZX version's
       waitForAudioEvent: {frameColor: CPCColor.black, bkColor: CPCColor.brightYellow, theme: {penColor: CPCColor.black}}
     });

@@ -92,6 +92,16 @@ export class GameApp extends AbstractApp {
     this.fonts.c64Fonts8x8Proportional.addSpace('␣', {width: 3, breaking: false, stretch: false});
     this.fonts.c64Fonts8x8LowerProportional.addSpace('␣', {width: 3, breaking: false, stretch: false});
 
+    // ? The buttons have white letters (operator 2027-01-01), so they do not
+    // light up in white under the mouse, as the platform has it
+    // (C64Platform.initCanvasElement): in the middle grey, and darker when
+    // pressed — the platform's click colour is that grey
+    this.stack.ButtonEntity = this.stack.ButtonEntity || {clickColor: {}, hoverColor: {}};
+    C64Color.colorsNames.forEach((name) => {
+      this.stack.ButtonEntity.hoverColor[C64Color[name]] = C64Color.grey;
+      this.stack.ButtonEntity.clickColor[C64Color[name]] = C64Color.darkGrey;
+    });
+
     // ? The look of the dialogs the menu opens (R-056, C64DialogProperties:
     // a window of 288 x 176 in the middle of the picture, the machine's 8x8
     // font) — the ZX version's colours out of the sixteen of this machine:
@@ -104,11 +114,11 @@ export class GameApp extends AbstractApp {
       theme: {
         penColor: C64Color.white,
         valueColor: C64Color.cyan,
-        buttonPenColor: C64Color.black,
+        buttonPenColor: C64Color.white,
         buttonColor: C64Color.lightRed,
         buttonHoverColor: C64Color.red,
         buttonClickColor: C64Color.grey,
-        closeButtonColor: C64Color.cyan,
+        closeButtonColor: C64Color.blue,
         okButtonColor: C64Color.green,
         okButtonPenColor: C64Color.white,
         stepButtonColor: C64Color.blue,
@@ -136,15 +146,17 @@ export class GameApp extends AbstractApp {
       // of the remap, of the gamepad list and of the gesture for audio in
       // the same colours
       remapKeys: {
-        frameColor: C64Color.lightRed, titleColor: C64Color.black, bkColor: C64Color.black,
+        // no frame and no bar under the title, which has the colour of the
+        // heading SETTINGS (SceneryModel.CHOICE_COLOR)
+        frameWidth: 0, frameColor: C64Color.black, titleColor: C64Color.yellow, bkColor: C64Color.black,
         theme: {
           penColor: C64Color.white,
           valueColor: C64Color.cyan,
-          buttonPenColor: C64Color.black,
+          buttonPenColor: C64Color.white,
           dangerButtonColor: C64Color.lightRed,
           buttonHoverColor: C64Color.red,
           buttonClickColor: C64Color.grey,
-          closeButtonColor: C64Color.cyan,
+          closeButtonColor: C64Color.blue,
           selectionColor: C64Color.cyan,
           selectionPenColor: C64Color.black,
           selectionHoverColor: C64Color.white,
@@ -153,7 +165,7 @@ export class GameApp extends AbstractApp {
           clickColor: '#ffffff2e'
         }
       },
-      selectingGamepad: {frameColor: C64Color.lightRed, bkColor: C64Color.black},
+      selectingGamepad: {frameWidth: 0, frameColor: C64Color.lightRed, bkColor: C64Color.black},
       // the gesture for audio: black on yellow, as the ZX version's
       waitForAudioEvent: {frameColor: C64Color.black, bkColor: C64Color.yellow, theme: {penColor: C64Color.black}}
     });

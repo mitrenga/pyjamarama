@@ -30,7 +30,7 @@ export class AboutModel extends SceneryModel {
     // white, the buttons (the operator, 2026-12-23)
     this.addTitle(['ABOUT GAME', 'GAME STATS', 'SYSTEM INFO'], {id: 'clickLabel'}, {member: 'titleBar', penColor: SceneryModel.ABOUT_COLOR});
     panel.addEntity(new TextEntity(panel, this.panelFonts(), 0, SceneryModel.TOP, w, h-8*8, this.aboutText, CPCColor.white, false, {align: 'center', textWrap: true, member: 'aboutText'}));
-    this.addButton(0, 82, 'MORE INFO', {id: 'openAboutURL'}, ['Enter', 'GamepadOK'], CPCColor.brightGreen, CPCColor.black);
+    this.addButton(0, 82, 'MORE INFO', {id: 'openAboutURL'}, ['Enter', 'GamepadOK'], CPCColor.green, CPCColor.brightWhite);
     // CLOSE as the panels of svision have it (GameApp.dialogProperties)
     var theme = this.app.dialogProperties.theme;
     this.addButton('right', 52, 'CLOSE', {id: 'closeAbout'}, ['Escape', 'GamepadExit'], theme.closeButtonColor, theme.buttonPenColor);
