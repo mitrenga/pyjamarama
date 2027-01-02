@@ -20,6 +20,12 @@ export class SettingsModel extends SceneryModel {
     super(app);
     this.id = 'SettingsModel';
 
+    // SETTINGS takes the full width of the desktop (the other screens keep
+    // 8 px on either side): the right-hand part is then wide enough for
+    // the widest text of the panel, CONTROL IS DISABLED of the mouse
+    this.panelX = 0;
+    this.panelWidth = 256;
+
     this.settingsEntity = null;
   } // constructor
 

@@ -480,12 +480,22 @@ export class GameModel extends AbstractModel {
   /**
    * Maps a key or gamepad event onto a control action. The keyboard keys are
    * **only** the configured ones (`app.controls.keyboard` — the arrows
-   * and SPACE to jump by default, remapped from SETTINGS);
+   * and SPACE to jump by default, remapped from SETTINGS) and, when the
+   * player has enabled the mouse, its configured buttons;
    * the gamepad keys are the fixed names the library gives its buttons.
    * @param {string} key - The event key.
    * @returns {string|false} The action, or false.
    */
   controlAction(key) {
+    // a mouse button, when the mouse is enabled in SETTINGS: only a click
+    // that no entity has taken (the X of the border, the pause menu) — the
+    // input manager keeps `false` in its map for such a button
+    var mouse = this.app.controls.mouse;
+    if (mouse.enable && this.app.inputEventsManager.keysMap[key] === false) {
+      if (key === mouse.left) { return 'left'; }
+      if (key === mouse.right) { return 'right'; }
+      if (key === mouse.jump) { return 'jump'; }
+    }
     var kb = this.app.controls.keyboard;
     var is = (configured) => configured === key
       || (typeof configured === 'string' && configured.length == 1 && configured.toUpperCase() === key);

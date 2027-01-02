@@ -94,11 +94,20 @@ export class GameApp extends AbstractApp {
     // The remake's defaults are the arrow keys and SPACE to jump
     // (getControls()), and **every key comes from SETTINGS** — nothing is
     // accepted beside the configured keys, so the remap dialog always tells
-    // the truth. The mouse is not offered for the game: it serves the
-    // buttons and the menu.
+    // the truth. The mouse buttons are a game control too, when the
+    // player enables them in SETTINGS (as manicminer, jetsetwilly): a click
+    // that no button of the screen has taken is left, right or jump.
     this.controlsOptions = {
       keyboard: {
         device: 'keyboard',
+        keys: [
+          {action: 'left', label: 'LEFT'},
+          {action: 'right', label: 'RIGHT'},
+          {action: 'jump', label: 'JUMP'}
+        ]
+      },
+      mouse: {
+        device: 'mouse',
         keys: [
           {action: 'left', label: 'LEFT'},
           {action: 'right', label: 'RIGHT'},
@@ -195,6 +204,7 @@ export class GameApp extends AbstractApp {
 
     this.controls = {
       keyboard: this.getControls('keyboard'),
+      mouse: this.getControls('mouse'),
       touchscreen: this.getControls('touchscreen'),
       gamepads: this.getControls('gamepads')
     };
@@ -223,6 +233,11 @@ export class GameApp extends AbstractApp {
         // original's own are O, P and M (`$AE25`).
         result = {left: 'ArrowLeft', right: 'ArrowRight', jump: ' '};
         break;
+      case 'mouse':
+        // off until the player enables it in SETTINGS; the left button
+        // walks left, the right one right and the middle one jumps
+        result = {enable: false, left: 'Mouse1', right: 'Mouse2', jump: 'Mouse4'};
+        break;
       case 'touchscreen':
         result = {supported: false, type: 'leftJump'};
         break;
@@ -233,6 +248,7 @@ export class GameApp extends AbstractApp {
 
     switch (device) {
       case 'keyboard':
+      case 'mouse':
       case 'touchscreen':
         var cfgString = Tool.readCookie(device, false);
         if (cfgString !== false) {
