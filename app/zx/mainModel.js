@@ -45,6 +45,10 @@ export class MainModel extends AbstractModel {
   constructor(app, tape) {
     super(app);
     this.id = 'MainModel';
+    // ? a key held since before the title came — Enter kept down through
+    // the screen of the end — is not a new press: the title stays until a
+    // key is pressed anew (the operator, 2027-01-01)
+    this.autorepeatKeys = false;
 
     this.tape = !!tape;
 
